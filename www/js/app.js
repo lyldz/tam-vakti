@@ -455,15 +455,27 @@ class TamVaktiApp {
     const yOf = (alt) => alt >= 0 ? Y0 - Math.min(alt, 80) * K : Y0 - Math.max(alt, -75) * 0.7;
     const nowMin = now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
 
-    // Eğri: 10 dakikalık adımlarla + günün tepe yüksekliği ve gündüz dolgu alanı
-    let dBase = "", dPassed = "", dDayFill = "";
-    let maxDayAlt = 10, dayStartX = null, dayLastX = null;
-    for (let m = 0; m <= 1440; m += 10) {
-      const a = altAt(m);
-      if (a > maxDayAlt) maxDayAlt = a;
-      const x = xOf(m), y = yOf(a);
-      const pt = `${x.toFixed(1)} ${y.toFixed(1)}`;
-      dBase += (m === 0 ? "M " : " L ") + pt;
+    // Eğri: 10 dakikalık adımlar gün+konum başına bir kez hesaplanır, dakikada yalnızca geçen yay ve güneş güncellenir
+    const cacheKey = `${dayStart.getFullYear()}-${dayStart.getMonth()}-${dayStart.getDate()}_${lat.toFixed(3)}_${lon.toFixed(3)}`;
+    if (!this._solarBaseCache || this._solarBaseCache.key !== cacheKey) {
+      let dBaseCalc = "";
+      let maxAltCalc = 10;
+      const pts = [];
+      for (let m = 0; m <= 1440; m += 10) {
+        const a = altAt(m);
+        if (a > maxAltCalc) maxAltCalc = a;
+        const x = xOf(m), y = yOf(a);
+        const pt = `${x.toFixed(1)} ${y.toFixed(1)}`;
+        dBaseCalc += (m === 0 ? "M " : " L ") + pt;
+        pts.push({ m, a, x, pt });
+      }
+      this._solarBaseCache = { key: cacheKey, dBase: dBaseCalc, maxDayAlt: maxAltCalc, pts };
+    }
+    const { dBase, maxDayAlt, pts } = this._solarBaseCache;
+    let dPassed = "", dDayFill = "";
+    let dayStartX = null, dayLastX = null;
+    for (let i = 0; i < pts.length; i++) {
+      const { m, a, x, pt } = pts[i];
       if (m <= nowMin) {
         dPassed += (dPassed ? " L " : "M ") + pt;
         if (a > 0) {
@@ -675,6 +687,12 @@ class TamVaktiApp {
     const set = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
     set("detailModalTitle", this.prayerDisplayName(key));
     set("detailModalTime", (this.currentTimes && this.currentTimes[key]) || "--:--");
+    const infoEl = document.getElementById("detailModalInfo");
+    if (infoEl) {
+      const infoTxt = this.prayerInfoText ? this.prayerInfoText(key, this.isFriday) : "";
+      infoEl.textContent = infoTxt;
+      infoEl.classList.toggle("hidden", !infoTxt);
+    }
     this.refreshDetailAlerts();
     document.getElementById("detailModal").classList.remove("hidden");
   }

@@ -96,18 +96,19 @@ object Widgets {
         val city = Store.city(app)
         val inKerahat = isKerahatNow(d)
 
-        push(app, mgr, PrayerWidget::class.java, R.layout.widget_prayer) { v -> fillClassic(v, d, city) }
+        val cityLabel = if (d.tomorrow) "$city • Yarın" else city
+        push(app, mgr, PrayerWidget::class.java, R.layout.widget_prayer) { v -> fillClassic(v, d, cityLabel, inKerahat) }
         push(app, mgr, SmallWidget::class.java, R.layout.widget_small) { v ->
-            v.setTextViewText(R.id.w_name, d.next?.let { "${nextLabel(it)} ${it.time}" } ?: "Tam Vakti")
+            v.setTextViewText(R.id.w_name, d.next?.let { "${nextLabel(it)} ${it.time}" } ?: "Uygulamayı açın")
             countdown(v, d.next)
         }
         push(app, mgr, RowWidget::class.java, R.layout.widget_row) { v -> fillCells(v, d) }
         push(app, mgr, ListWidget::class.java, R.layout.widget_list) { v ->
-            v.setTextViewText(R.id.w_city, if (d.tomorrow) "$city • Yarın" else city)
+            v.setTextViewText(R.id.w_city, cityLabel)
             fillCells(v, d)
         }
         push(app, mgr, LargeWidget::class.java, R.layout.widget_large) { v ->
-            v.setTextViewText(R.id.w_city, if (d.tomorrow) "$city • Yarın" else city)
+            v.setTextViewText(R.id.w_city, cityLabel)
             v.setTextViewText(R.id.w_name, d.next?.let { nextLabel(it) } ?: "Tam Vakti")
             v.setTextViewText(
                 R.id.w_time,
@@ -117,12 +118,24 @@ object Widgets {
             fillCells(v, d)
         }
         push(app, mgr, ClockWidget::class.java, R.layout.widget_clock) { v ->
-            v.setTextViewText(R.id.w_name, d.next?.let { "${nextLabel(it)} ${it.time}  •  " } ?: "Uygulamayı bir kez açın")
+            v.setTextViewText(
+                R.id.w_name,
+                d.next?.let {
+                    if (inKerahat) "${nextLabel(it)} ${it.time} • Kerahat  •  "
+                    else "${nextLabel(it)} ${it.time}  •  "
+                } ?: "Uygulamayı bir kez açın"
+            )
             countdown(v, d.next)
         }
         push(app, mgr, MinimalWidget::class.java, R.layout.widget_minimal) { v ->
-            v.setTextViewText(R.id.w_name, d.next?.let { "${nextLabel(it)} ${it.time}  •  " } ?: "Tam Vakti")
-            v.setTextViewText(R.id.w_city, city)
+            v.setTextViewText(
+                R.id.w_name,
+                d.next?.let {
+                    if (inKerahat) "${nextLabel(it)} ${it.time} • Kerahat  •  "
+                    else "${nextLabel(it)} ${it.time}  •  "
+                } ?: "Uygulamayı açın"
+            )
+            v.setTextViewText(R.id.w_city, cityLabel)
             countdown(v, d.next)
         }
         scheduleNextBoundary(app, nextBoundaryMillis(d))
@@ -172,7 +185,7 @@ object Widgets {
     }
 
     /** İlk (klasik) widget: eski kimlikleri korunur, yerleştirilmiş widget'lar bozulmaz. */
-    private fun fillClassic(v: RemoteViews, d: Day, city: String) {
+    private fun fillClassic(v: RemoteViews, d: Day, city: String, inKerahat: Boolean) {
         v.setTextViewText(R.id.widget_city, city)
         val next = d.next
         val now = System.currentTimeMillis()
@@ -182,7 +195,7 @@ object Widgets {
             v.setViewVisibility(R.id.widget_countdown, View.GONE)
         } else {
             v.setTextViewText(R.id.widget_name, nextLabel(next))
-            v.setTextViewText(R.id.widget_time, next.time)
+            v.setTextViewText(R.id.widget_time, if (inKerahat) "${next.time} • Kerahat" else next.time)
             v.setViewVisibility(R.id.widget_countdown, View.VISIBLE)
             val base = SystemClock.elapsedRealtime() + (next.millis - now)
             v.setChronometerCountDown(R.id.widget_countdown, true)

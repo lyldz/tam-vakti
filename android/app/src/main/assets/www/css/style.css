@@ -606,13 +606,44 @@ main:has(#viewQibla:not(.hidden)) {
   #monthlyTableBody { font-size: 10px; }
 }
 
+/* İmsakiye tablosu: sticky başlığı bozmadan yatay taşmayı kırp */
+.monthly-table-card {
+  overflow-x: clip;
+}
+
+/* Modal ve alt sayfa yumuşak giriş animasyonları */
+@keyframes sheetSlideUp {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes modalPopIn {
+  from { opacity: 0; transform: scale(0.96) translateY(6px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+.sheet-panel { animation: sheetSlideUp 0.22s cubic-bezier(0.16, 1, 0.3, 1); }
+.modal-panel { animation: modalPopIn 0.2s cubic-bezier(0.16, 1, 0.3, 1); }
+
 /* Şu anki vakit: yavaş nefes (parlaklık %70-100). Hareket azaltma açıksa durur. */
 @keyframes vakit-nefes {
   0%, 100% { opacity: 0.72; box-shadow: 0 0 6px rgba(56,189,248,0.15); }
   50% { opacity: 1; box-shadow: 0 0 18px rgba(56,189,248,0.45); }
 }
 .vakit-nefes { animation: vakit-nefes 4s ease-in-out infinite; }
-@media (prefers-reduced-motion: reduce) { .vakit-nefes { animation: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .vakit-nefes,
+  .pulse-amber,
+  .radar-circle-1,
+  .radar-circle-2,
+  .gps-banner-pulse,
+  .sheet-panel,
+  .modal-panel,
+  .onboarding-step-pane,
+  .animate-pulse,
+  .animate-ping {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+  }
+}
 
 /* ---- Ana ekran Sade (Odak) / Detay geçişi (tahribatsız data-mode) ---- */
 #viewPrayer[data-mode="detail"] #focusCompactMeta {

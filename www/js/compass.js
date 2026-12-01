@@ -151,6 +151,9 @@ class QiblaCompass {
     if (eng.calculateQiblaHour) {
       const qHour = eng.calculateQiblaHour(now, this.userLat, this.userLon, this.targetQiblaAngle);
       this._text("qiblaHourValue", qHour || "Bugün yok");
+      this._text("qiblaHourDesc", qHour
+        ? "Güneşe baktığınız an Kâbe yönündesiniz"
+        : "Güneş bugün Kâbe yönünden geçmiyor");
     }
   }
 

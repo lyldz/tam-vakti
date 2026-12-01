@@ -168,7 +168,7 @@
 
           <!-- Giant Monospace Countdown Timer (Büyütülmüş Sayılar) -->
           <div class="py-1 my-0.5">
-            <h1 id="mainCountdown" class="text-[3.6rem] min-[380px]:text-[4.2rem] font-mono tracking-tight text-white font-light drop-shadow-[0_0_28px_rgba(56,189,248,0.4)] leading-none">
+            <h1 id="mainCountdown" class="text-[3.6rem] min-[380px]:text-[4.2rem] font-mono tabular-nums tracking-tight text-white font-normal drop-shadow-[0_0_28px_rgba(56,189,248,0.4)] leading-none">
               <span class="cd-main">00:42</span><span class="cd-sec">:15</span>
             </h1>
           </div>
@@ -195,7 +195,7 @@
           <div class="flex items-center justify-between gap-1.5 text-[14px] min-w-0">
             <div class="flex items-center gap-1 min-w-0 shrink-0">
               <span id="horizonStartName" class="font-bold text-sky-300">İkindi</span>
-              <span id="horizonStartTime" class="text-slate-400 font-mono text-[13px]">15:31</span>
+              <span id="horizonStartTime" class="text-slate-400 font-mono tabular-nums text-[13px]">15:31</span>
             </div>
             <!-- Kerahat Alert Badge -->
             <div id="horizonKerahatBadge" class="hidden flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 text-[12px] font-semibold shadow-[0_0_12px_rgba(251,146,60,0.25)] shrink-0">
@@ -204,7 +204,7 @@
             </div>
             <div class="flex items-center gap-1 min-w-0 shrink-0">
               <span id="horizonEndName" class="font-bold text-slate-200">Akşam</span>
-              <span id="horizonEndTime" class="text-slate-400 font-mono text-[13px]">17:56</span>
+              <span id="horizonEndTime" class="text-slate-400 font-mono tabular-nums text-[13px]">17:56</span>
             </div>
           </div>
 
@@ -227,9 +227,9 @@
           <!-- Footer Row Metrics -->
           <div class="flex items-center justify-between text-[14px] pt-0.5">
             <div class="flex items-center text-slate-400">
-              <span>Geçen süre <span id="horizonElapsedText" class="text-slate-200 font-medium">1 sa 27 dk</span></span>
+              <span>Geçen süre <span id="horizonElapsedText" class="text-slate-200 font-medium tabular-nums">1 sa 27 dk</span></span>
             </div>
-            <div id="horizonKerahatRemainText" class="hidden font-semibold text-amber-300">
+            <div id="horizonKerahatRemainText" class="hidden font-semibold text-amber-300 tabular-nums">
               Kerahate 13 dk
             </div>
           </div>
@@ -243,7 +243,8 @@
         <!-- ALT ORTA: SADE / DETAY GEÇİŞİ (SON HALİ KALICI SAKLANIR) -->
         <div class="flex flex-col items-center gap-1.5 pt-0.5 shrink-0">
           <div id="homeModeHint" class="hidden flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-500/15 border border-sky-400/35 text-[11px] font-semibold text-sky-200 shadow-sm max-w-full">
-            <span class="truncate">✨ Alt ortaya dokunarak Sade / Detay arasında geçebilirsiniz</span>
+            <svg class="w-3.5 h-3.5 text-sky-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3l1.8 4.6L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.9L12 3z"/></svg>
+            <span class="truncate">Alt ortaya dokunarak Sade / Detay arasında geçebilirsiniz</span>
             <button onclick="app.dismissHomeModeHint()" aria-label="Kapat" class="text-sky-300 hover:text-white pl-1 font-bold cursor-pointer shrink-0">&times;</button>
           </div>
           <button id="homeModeToggleBtn" onclick="app.toggleHomeMode()" class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-slate-900/80 border border-sky-400/25 text-[12px] font-semibold text-slate-300 hover:text-sky-200 hover:border-sky-400/45 active:scale-95 transition-all cursor-pointer" aria-label="Ana ekran görünümünü değiştir">
@@ -310,7 +311,7 @@
 
           <!-- Eğim Uyarısı -->
           <div id="compassTiltAlert" class="hidden qibla-warn rounded-2xl p-2 flex items-center justify-center gap-1.5 text-[11px] font-semibold">
-            <span>📱</span>
+            <svg class="w-4 h-4 shrink-0 text-amber-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path stroke-linecap="round" d="M11 18h2"/></svg>
             <span>Telefon eğik tutuluyor. Doğruluk için telefonu yatay ve düz tutun.</span>
           </div>
 
@@ -318,7 +319,7 @@
 
             <!-- Derece ve Mesafe -->
             <div class="mb-1">
-              <div id="qiblaAngleBig" class="font-mono text-4xl font-black text-sky-300 tracking-tight">156°</div>
+              <div id="qiblaAngleBig" class="font-mono text-4xl font-extrabold text-sky-300 tracking-tight">156°</div>
               <div id="qiblaDistanceSub" class="text-xs font-bold text-slate-500 mt-0.5">Kâbe'ye ≈ 2.022 km</div>
             </div>
 
@@ -372,24 +373,26 @@
             </div>
 
             <!-- Yönlendirme Rozeti -->
-            <div id="qiblaGuidePill" class="qibla-guide-pill guide-turn">
+            <div id="qiblaGuidePill" role="status" aria-live="polite" class="qibla-guide-pill guide-turn">
               <span>Telefonu çevirerek Kâbe'yi hedefleyin</span>
             </div>
 
             <!-- Kıble Saati Kartı -->
             <div class="bg-sky-400/10 border border-sky-400/20 rounded-2xl p-2.5 text-xs text-sky-100 flex items-center justify-between mt-3 text-left">
-              <div class="flex items-center gap-2">
-                <span class="text-lg">☀️</span>
+              <div class="flex items-center gap-2.5">
+                <span class="w-8 h-8 rounded-xl bg-amber-400/15 border border-amber-300/25 flex items-center justify-center text-amber-300 shrink-0" aria-hidden="true">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/></svg>
+                </span>
                 <div>
                   <div class="font-bold text-[11px] text-sky-100">Günün Kıble Saati</div>
-                  <div class="text-[10px] text-slate-400">Güneşe baktığınız an Kâbe yönündesiniz</div>
+                  <div id="qiblaHourDesc" class="text-[10px] text-slate-400">Güneşe baktığınız an Kâbe yönündesiniz</div>
                 </div>
               </div>
-              <div id="qiblaHourValue" class="font-mono font-black text-sm text-sky-200 bg-sky-400/15 px-2.5 py-1 rounded-xl">--:--</div>
+              <div id="qiblaHourValue" class="font-mono font-extrabold text-sm text-sky-200 bg-sky-400/15 px-2.5 py-1 rounded-xl shrink-0">--:--</div>
             </div>
 
-            <div class="text-[10px] font-semibold text-slate-400 mt-2 flex items-center justify-center gap-1">
-              <span>📱</span>
+            <div class="text-[10px] font-semibold text-slate-400 mt-2 flex items-center justify-center gap-1.5">
+              <svg class="w-3.5 h-3.5 text-sky-400/80 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/></svg>
               <span>Ortadaki su terazisi camgöbeği olana kadar telefonu düz tutun.</span>
             </div>
           </div>
@@ -403,7 +406,7 @@
 
   
   <!-- MODAL: AYLIK NAMAZ VAKİTLERİ (İMSAKİYE) EKRANI (NOCTURNAL ARCTIC) -->
-  <div id="monthlyModal" class="hidden fixed inset-0 z-50 bg-[#060a14] text-slate-100 overflow-y-auto">
+  <div id="monthlyModal" role="dialog" aria-modal="true" aria-label="Aylık İmsakiye" class="hidden fixed inset-0 z-50 bg-[#060a14] text-slate-100 overflow-y-auto">
     <!-- Üst Yapışkan Bar: Geri Dön & Şehir Rozeti -->
     <div class="sticky top-0 z-30 bg-[#060a14]/95 backdrop-blur-md px-4 py-3 border-b border-sky-400/20 flex items-center justify-between">
       <button onclick="app.closeMonthlyModal()" class="flex items-center gap-2 text-sky-400 font-extrabold text-sm hover:text-sky-300 active:scale-95 transition-all cursor-pointer">
@@ -414,7 +417,7 @@
       </button>
       <div class="flex items-center gap-2">
         <button onclick="app.openLocationModal()" class="flex items-center gap-1.5 py-1 px-3 rounded-full bg-slate-900 border border-sky-400/30 text-sky-400 text-xs font-bold active:scale-95 transition-all cursor-pointer" title="Konum Değiştir">
-          <span>📍</span>
+          <svg class="w-3.5 h-3.5 text-sky-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-6-5.686-6-10a6 6 0 1 1 12 0c0 4.314-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>
           <span id="monthlyCityName" class="text-slate-200">Konum Seçiniz</span>
         </button>
       </div>
@@ -427,7 +430,7 @@
       <div class="bg-slate-900/90 rounded-3xl p-3.5 border border-sky-400/15 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.5)] space-y-3">
         <div class="flex items-center justify-between">
           <!-- Önceki Ay Butonu -->
-          <button onclick="app.changeMonthlyMonth(-1)" class="w-9 h-9 rounded-2xl bg-slate-800 border border-slate-700/70 hover:border-sky-400/40 text-slate-200 hover:text-sky-400 flex items-center justify-center font-black active:scale-95 transition-all cursor-pointer" title="Önceki Ay">
+          <button onclick="app.changeMonthlyMonth(-1)" aria-label="Önceki Ay" class="w-9 h-9 rounded-2xl bg-slate-800 border border-slate-700/70 hover:border-sky-400/40 text-slate-200 hover:text-sky-400 flex items-center justify-center font-extrabold active:scale-95 transition-all cursor-pointer" title="Önceki Ay">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
             </svg>
@@ -440,7 +443,7 @@
           </div>
           
           <!-- Sonraki Ay Butonu -->
-          <button onclick="app.changeMonthlyMonth(1)" class="w-9 h-9 rounded-2xl bg-slate-800 border border-slate-700/70 hover:border-sky-400/40 text-slate-200 hover:text-sky-400 flex items-center justify-center font-black active:scale-95 transition-all cursor-pointer" title="Sonraki Ay">
+          <button onclick="app.changeMonthlyMonth(1)" aria-label="Sonraki Ay" class="w-9 h-9 rounded-2xl bg-slate-800 border border-slate-700/70 hover:border-sky-400/40 text-slate-200 hover:text-sky-400 flex items-center justify-center font-extrabold active:scale-95 transition-all cursor-pointer" title="Sonraki Ay">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
             </svg>
@@ -450,7 +453,7 @@
         <!-- Ara Butonlar: Bugüne Git & Bilgi Rozeti -->
         <div class="flex items-center justify-between pt-2 border-t border-slate-800">
           <button onclick="app.scrollMonthlyToToday()" class="flex items-center gap-1.5 px-3 py-1 bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 active:scale-95 text-sky-300 text-xs font-bold rounded-full transition-all cursor-pointer">
-            <span>📍</span>
+            <svg class="w-3.5 h-3.5 text-sky-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path stroke-linecap="round" d="M8 2v4m8-4v4M3 10h18"/><circle cx="12" cy="15" r="1.5" fill="currentColor" stroke="none"/></svg>
             <span>Bugüne Git</span>
           </button>
           <span id="monthlySourceBadge" class="text-[11px] font-semibold text-slate-400 bg-slate-800/80 px-2.5 py-0.5 rounded-full border border-slate-700/60">
@@ -460,25 +463,23 @@
       </div>
 
       <!-- İmsakiye Tablosu Kartı -->
-      <div class="bg-slate-900/90 rounded-3xl border border-sky-400/15 shadow-[0_4px_24px_-4px_rgba(0,0,0,0.6)] overflow-hidden">
-        <div class="overflow-x-auto">
-          <table class="w-full text-center border-collapse text-xs">
-            <thead>
-              <tr class="bg-slate-800/80 text-sky-400 font-extrabold text-[11px] tracking-wider border-b border-slate-700/80 uppercase">
-                <th class="py-2.5 px-1.5 text-left pl-3" style="width: 22%;">Gün</th>
-                <th class="py-2.5 px-1" style="width: 13%;">İmsak</th>
-                <th class="py-2.5 px-1" style="width: 13%;">Güneş</th>
-                <th class="py-2.5 px-1" style="width: 13%;">Öğle</th>
-                <th class="py-2.5 px-1" style="width: 13%;">İkindi</th>
-                <th class="py-2.5 px-1" style="width: 13%;">Akşam</th>
-                <th class="py-2.5 px-1 pr-3" style="width: 13%;">Yatsı</th>
-              </tr>
-            </thead>
-            <tbody id="monthlyTableBody" class="divide-y divide-slate-800/60 font-mono text-[11.5px] text-slate-200">
-              <!-- JS ile dinamik doldurulacak -->
-            </tbody>
-          </table>
-        </div>
+      <div class="bg-slate-900/90 rounded-3xl border border-sky-400/15 shadow-[0_4px_24px_-4px_rgba(0,0,0,0.6)] monthly-table-card">
+        <table class="w-full text-center border-collapse text-xs">
+          <thead class="sticky top-[52px] z-20">
+            <tr class="bg-[#111e38] text-sky-400 font-extrabold text-[11px] tracking-wider border-b border-sky-400/20 uppercase">
+              <th class="py-2.5 px-1.5 text-left pl-3 rounded-tl-3xl" style="width: 22%;">Gün</th>
+              <th class="py-2.5 px-1" style="width: 13%;">İmsak</th>
+              <th class="py-2.5 px-1" style="width: 13%;">Güneş</th>
+              <th class="py-2.5 px-1" style="width: 13%;">Öğle</th>
+              <th class="py-2.5 px-1" style="width: 13%;">İkindi</th>
+              <th class="py-2.5 px-1" style="width: 13%;">Akşam</th>
+              <th class="py-2.5 px-1 pr-3 rounded-tr-3xl" style="width: 13%;">Yatsı</th>
+            </tr>
+          </thead>
+          <tbody id="monthlyTableBody" class="divide-y divide-slate-800/60 font-mono tabular-nums text-[11.5px] text-slate-200">
+            <!-- JS ile dinamik doldurulacak -->
+          </tbody>
+        </table>
       </div>
 
       <!-- Açıklama Notu -->
@@ -938,8 +939,8 @@
   </div>
 
   <!-- Alttan açılan seçim penceresi (ayarlar için ortak) -->
-  <div id="choiceSheet" class="hidden fixed inset-0 z-[100002] flex items-end bg-black/60" onclick="app.closeChoice()">
-    <div class="w-full max-w-md mx-auto bg-[#0d1527] border-t border-sky-400/20 rounded-t-3xl px-4 pt-3 pb-6 max-h-[92vh] overflow-y-auto" onclick="event.stopPropagation()">
+  <div id="choiceSheet" role="dialog" aria-modal="true" class="hidden fixed inset-0 z-[100002] flex items-end bg-black/60 backdrop-blur-sm" onclick="app.closeChoice()">
+    <div class="sheet-panel w-full max-w-md mx-auto bg-[#0d1527] border-t border-sky-400/20 rounded-t-3xl px-4 pt-3 pb-6 max-h-[92vh] overflow-y-auto" onclick="event.stopPropagation()">
       <div class="w-10 h-1 bg-slate-600 rounded-full mx-auto mb-3"></div>
       <div id="choiceTitle" class="text-[15px] font-extrabold text-slate-100 mb-1"></div>
       <div id="choiceNote" class="text-[12px] text-slate-400 mb-3 whitespace-pre-line"></div>
@@ -948,7 +949,7 @@
   </div>
 
   <!-- MODAL: Modern 2 Adımlı Şehir ve İlçe Seçimi (Arctic) -->
-  <div id="locationModal" class="hidden fixed inset-0 z-[100001] flex flex-col bg-[#090e1a] text-slate-100 select-none">
+  <div id="locationModal" role="dialog" aria-modal="true" aria-label="Konum Seçimi" class="hidden fixed inset-0 z-[100001] flex flex-col bg-[#090e1a] text-slate-100 select-none">
     <!-- Üst Başlık -->
     <div class="px-4 pt-4 pb-3 flex items-center justify-between gap-2 shrink-0 border-b border-sky-400/15 bg-[#090e1a]/95">
       <div class="flex items-center gap-2 min-w-0">
@@ -1007,8 +1008,8 @@
   </div>
 
   <!-- MODAL: Hakkında & Sürüm Bilgisi -->
-  <div id="aboutModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 modal-overlay">
-    <div class="bg-[#0d1527] border border-sky-400/20 text-slate-100 rounded-3xl w-full max-w-xs p-5 shadow-2xl space-y-4 text-center">
+  <div id="aboutModal" role="dialog" aria-modal="true" aria-label="Hakkında" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 modal-overlay">
+    <div class="modal-panel bg-[#0d1527] border border-sky-400/20 text-slate-100 rounded-3xl w-full max-w-xs p-5 shadow-2xl space-y-4 text-center">
       
       <!-- Başlık ve Kapat -->
       <div class="flex items-center justify-between border-b border-white/10 pb-3">
@@ -1063,7 +1064,7 @@
       <div id="updateCheckRow" class="pt-0.5 flex items-center justify-between text-[11px] text-slate-400 px-1">
         <span id="updateCheckStatus">✓ Sürüm güncel</span>
         <button onclick="app.checkForUpdates(false)" class="text-sky-400 font-bold hover:underline cursor-pointer flex items-center gap-1">
-          <span>🔄</span>
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h5M20 20v-5h-5"/><path stroke-linecap="round" stroke-linejoin="round" d="M20.49 9A9 9 0 0 0 5.64 5.64L4 9m16 6-1.64 3.36A9 9 0 0 1 3.51 15"/></svg>
           <span>Denetle</span>
         </button>
       </div>
@@ -1084,12 +1085,15 @@
   </div>
 
   <!-- MODAL: Vakit uyarıları (bir vakte dokununca) -->
-  <div id="detailModal" class="hidden fixed inset-0 z-50 flex items-end justify-center bg-black/60" onclick="app.closePrayerDetail()">
-    <div class="w-full max-w-md bg-[#0d1527] border-t border-sky-400/20 rounded-t-3xl px-4 pt-3 pb-6 space-y-3" onclick="event.stopPropagation()">
+  <div id="detailModal" role="dialog" aria-modal="true" aria-label="Vakit Uyarıları" class="hidden fixed inset-0 z-50 flex items-end justify-center bg-black/60 backdrop-blur-sm" onclick="app.closePrayerDetail()">
+    <div class="sheet-panel w-full max-w-md bg-[#0d1527] border-t border-sky-400/20 rounded-t-3xl px-4 pt-3 pb-6 space-y-3" onclick="event.stopPropagation()">
       <div class="w-10 h-1 bg-slate-600 rounded-full mx-auto"></div>
       <div class="flex items-baseline justify-between px-1">
-        <h3 id="detailModalTitle" class="text-xl font-extrabold text-slate-100">Vakit</h3>
-        <span id="detailModalTime" class="font-mono text-xl text-sky-300">--:--</span>
+        <div class="min-w-0">
+          <h3 id="detailModalTitle" class="text-xl font-extrabold text-slate-100">Vakit</h3>
+          <p id="detailModalInfo" class="hidden text-[12px] text-slate-400 mt-0.5"></p>
+        </div>
+        <span id="detailModalTime" class="font-mono tabular-nums text-xl text-sky-300 shrink-0">--:--</span>
       </div>
 
       <label class="flex items-center justify-between gap-3 px-4 py-3.5 rounded-2xl bg-slate-800/40 cursor-pointer">
@@ -1099,7 +1103,7 @@
         </span>
         <span class="relative inline-flex items-center shrink-0">
           <input type="checkbox" id="detailAtToggle" onchange="app.setPrayerAlertAt(this.checked)" class="sr-only peer">
-          <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-sky-600"></div>
+          <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none peer-focus-visible:ring-2 peer-focus-visible:ring-sky-400 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-sky-600"></div>
         </span>
       </label>
 
@@ -1116,13 +1120,13 @@
   </div>
 
   <!-- MODAL: Yeni Güncelleme Bulundu Ekranı (Changelog & Tek Dokunuşla Yükle) -->
-  <div id="updateFoundModal" class="hidden fixed inset-0 z-60 flex items-center justify-center p-4 modal-overlay transition-all duration-300">
-    <div class="bg-[#0d1527] rounded-3xl w-full max-w-sm p-5 shadow-2xl space-y-4 border border-sky-400/25">
+  <div id="updateFoundModal" role="dialog" aria-modal="true" aria-label="Yeni Güncelleme" class="hidden fixed inset-0 z-60 flex items-center justify-center p-4 modal-overlay transition-all duration-300">
+    <div class="modal-panel bg-[#0d1527] rounded-3xl w-full max-w-sm p-5 shadow-2xl space-y-4 border border-sky-400/25">
       
       <!-- Tepe: Başlık ve Kapat -->
       <div class="flex items-start justify-between gap-3">
         <div class="min-w-0">
-          <h3 class="font-black text-[26px] text-slate-50 leading-tight tracking-tight">Yeni güncelleme</h3>
+          <h3 class="font-extrabold text-[26px] text-slate-50 leading-tight tracking-tight">Yeni güncelleme</h3>
           <div class="flex flex-wrap items-center gap-2 mt-2">
             <span id="updateModalNewTag" class="text-[12px] font-mono font-bold bg-sky-500 text-slate-950 px-2.5 py-0.5 rounded-full">v2.14.3 • Kuşluk</span>
             <span class="text-[11px] font-semibold text-slate-300">Mevcut: v2.14.3 • Kuşluk</span>
@@ -1133,8 +1137,9 @@
 
       <!-- Değişiklik Listesi (Changelog Kutusu) -->
       <div class="space-y-1.5">
-        <div class="text-[11px] font-black text-sky-300 uppercase tracking-wider flex items-center gap-1.5">
-          <span>✨ Neler Yeni?</span>
+        <div class="text-[11px] font-extrabold text-sky-300 uppercase tracking-wider flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5 text-sky-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3l1.8 4.6L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.9L12 3z"/></svg>
+          <span>Neler Yeni?</span>
         </div>
         <div id="updateModalChangelog" class="max-h-52 overflow-y-auto bg-slate-900/70 border border-sky-400/20 rounded-2xl p-3 text-xs text-slate-100 space-y-1.5 leading-relaxed">
           <!-- Dinamik değişiklik maddeleri listelenecek -->
@@ -1151,7 +1156,7 @@
 
       <!-- Butonlar: büyük İndir, altında Daha sonra -->
       <div class="space-y-2 pt-1">
-        <button id="modalBtnStartUpdate" onclick="app.startUpdateDownloadFromModal()" class="w-full py-4 bg-sky-500 hover:bg-sky-400 active:scale-[0.98] text-slate-950 rounded-2xl text-[18px] font-black flex items-center justify-center gap-2 shadow-[0_6px_22px_rgba(14,165,233,0.35)] transition-all cursor-pointer">
+        <button id="modalBtnStartUpdate" onclick="app.startUpdateDownloadFromModal()" class="w-full py-4 bg-sky-500 hover:bg-sky-400 active:scale-[0.98] text-slate-950 rounded-2xl text-[18px] font-extrabold flex items-center justify-center gap-2 shadow-[0_6px_22px_rgba(14,165,233,0.35)] transition-all cursor-pointer">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v12m0 0l-5-5m5 5l5-5M5 20h14"/></svg>
           <span>İndir</span>
         </button>
@@ -1165,11 +1170,11 @@
 
   <!-- MODAL: BAŞLANGIÇ & KURULUM SİHİRBAZI (docs/KURULUM.md) -->
   <!-- Adımlar app.onboardingSteps() ile dinamik seçilir: welcome, location, notif, exact, battery, dnd, prefs, done -->
-  <div id="onboardingModal" class="hidden fixed inset-0 z-[9999] flex flex-col justify-between overflow-y-auto select-none">
+  <div id="onboardingModal" role="dialog" aria-modal="true" aria-label="Kurulum Sihirbazı" class="hidden fixed inset-0 z-[9999] flex flex-col justify-between overflow-y-auto select-none">
 
     <!-- Üst Bar: Geri / Sürüm / Atla -->
     <div class="px-5 pt-5 pb-2 flex items-center justify-between shrink-0">
-      <button id="onboardingBackBtn" onclick="app.prevOnboardingStep()" class="invisible w-9 h-9 rounded-full bg-[#0d1527] border border-sky-400/20 flex items-center justify-center text-sky-300 active:scale-90 transition-all cursor-pointer" title="Geri">
+      <button id="onboardingBackBtn" onclick="app.prevOnboardingStep()" aria-label="Geri" class="invisible w-9 h-9 rounded-full bg-[#0d1527] border border-sky-400/20 flex items-center justify-center text-sky-300 active:scale-90 transition-all cursor-pointer" title="Geri">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
         </svg>
@@ -1191,7 +1196,7 @@
           <div class="absolute -inset-2 bg-gradient-to-r from-sky-500 to-cyan-400 rounded-3xl blur-lg opacity-30 animate-pulse"></div>
           <img src="assets/icons/logo.svg" alt="Tam Vakti Logo" class="relative w-28 h-28 object-contain rounded-3xl shadow-xl">
         </div>
-        <h2 class="text-2xl font-black text-sky-50 leading-tight">Tam Vakti'ne Hoş Geldiniz</h2>
+        <h2 class="text-2xl font-extrabold text-sky-50 leading-tight">Tam Vakti'ne Hoş Geldiniz</h2>
         <p class="text-[13px] font-medium text-slate-300 mt-2 max-w-xs leading-relaxed">İbadet uygulaması nasıl olmalıysa, öyle. Birkaç adımda kurulumu tamamlayalım.</p>
         <div class="inline-flex items-center gap-1.5 bg-sky-900/40 text-sky-300 text-[11px] font-bold px-3 py-1.5 rounded-full border border-sky-600/30 mt-5">
           <span>Tamamen ücretsiz</span><span class="opacity-40">•</span><span>Reklamsız</span><span class="opacity-40">•</span><span>Vakitler internetsiz</span>
@@ -1201,7 +1206,7 @@
 
       <!-- ADIM: KONUM -->
       <div id="onboardingStep-location" class="onboarding-step-pane hidden flex flex-col items-center text-center my-auto">
-        <h2 class="text-2xl font-black text-sky-50 leading-tight">Neredesiniz?</h2>
+        <h2 class="text-2xl font-extrabold text-sky-50 leading-tight">Neredesiniz?</h2>
         <p class="text-[13px] font-medium text-slate-300 mt-2 max-w-xs leading-relaxed">Namaz vakitleri ve kıble yönü konumunuza göre hesaplanır. Yaklaşık konum yeterlidir; isterseniz il/ilçeyi listeden seçebilirsiniz.</p>
         <div class="relative w-40 h-40 mx-auto flex items-center justify-center my-6">
           <div class="radar-circle-1 absolute inset-0 rounded-full border-2 border-sky-500/30 bg-sky-500/5"></div>
@@ -1215,7 +1220,8 @@
           </div>
         </div>
         <div id="onboardingLocationBadge" class="flex items-center gap-1.5 bg-[#0d1527] border border-sky-400/20 text-sky-200 px-3.5 py-1.5 rounded-full text-xs font-bold opacity-50">
-          <span>📍</span><span>Seçili:</span>
+          <svg class="w-3.5 h-3.5 text-sky-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-6-5.686-6-10a6 6 0 1 1 12 0c0 4.314-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>
+          <span>Seçili:</span>
           <span id="onboardingCurrentCity" class="text-sky-400 font-extrabold">Henüz seçilmedi</span>
         </div>
         <div id="obLocDenied" class="hidden mt-3 flex flex-col items-center gap-1">
@@ -1226,10 +1232,12 @@
         <p class="text-[11px] text-slate-500 mt-3">Bu adım atlanamaz. Sonradan: ana ekrandaki şehir adına dokunun.</p>
       </div>
 
-      <!-- ADIM: HIÇBIR VAKTI KAÇIRMAYIN -->
+      <!-- ADIM: HİÇBİR VAKTİ KAÇIRMAYIN -->
       <div id="onboardingStep-notif" class="onboarding-step-pane hidden flex flex-col items-center text-center my-auto">
-        <div class="w-20 h-20 rounded-3xl bg-sky-500/10 border border-sky-400/25 flex items-center justify-center text-4xl mb-5 shadow-lg shadow-sky-950/40">🔔</div>
-        <h2 class="text-2xl font-black text-sky-50 leading-tight">Hiçbir vakti kaçırmayın</h2>
+        <div class="w-20 h-20 rounded-3xl bg-sky-500/10 border border-sky-400/25 flex items-center justify-center text-sky-300 mb-5 shadow-lg shadow-sky-950/40" aria-hidden="true">
+          <svg class="w-9 h-9" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path stroke-linecap="round" stroke-linejoin="round" d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        </div>
+        <h2 class="text-2xl font-extrabold text-sky-50 leading-tight">Hiçbir vakti kaçırmayın</h2>
         <p class="text-[13px] font-medium text-slate-300 mt-2 max-w-xs leading-relaxed">Her vakit girdiğinde ve vakitten önce telefonun kendi bildirim sesiyle haber verelim.</p>
         <ul class="w-full bg-[#0d1527] border border-sky-400/15 rounded-2xl p-3.5 my-5 space-y-1.5 text-left text-[12px] text-slate-300 leading-relaxed">
             <li class="flex gap-2"><span class="text-sky-400 shrink-0">•</span><span>Vakit girişi ve vakitten önce hatırlatma bildirimle gelir.</span></li>
@@ -1243,10 +1251,12 @@
         <p class="text-[11px] text-slate-500 mt-3">Sonradan: Ayarlar › İzinler › Bildirimler</p>
       </div>
 
-      <!-- ADIM: TAM VAKTINDE UYARI -->
+      <!-- ADIM: TAM VAKTİNDE UYARI -->
       <div id="onboardingStep-exact" class="onboarding-step-pane hidden flex flex-col items-center text-center my-auto">
-        <div class="w-20 h-20 rounded-3xl bg-sky-500/10 border border-sky-400/25 flex items-center justify-center text-4xl mb-5 shadow-lg shadow-sky-950/40">⏰</div>
-        <h2 class="text-2xl font-black text-sky-50 leading-tight">Tam vaktinde uyarı</h2>
+        <div class="w-20 h-20 rounded-3xl bg-sky-500/10 border border-sky-400/25 flex items-center justify-center text-sky-300 mb-5 shadow-lg shadow-sky-950/40" aria-hidden="true">
+          <svg class="w-9 h-9" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4l2.5 2M5 3 2 6m20 0-3-3"/></svg>
+        </div>
+        <h2 class="text-2xl font-extrabold text-sky-50 leading-tight">Tam vaktinde uyarı</h2>
         <p class="text-[13px] font-medium text-slate-300 mt-2 max-w-xs leading-relaxed">Uyarıların dakikası dakikasına gelmesi için “Alarmlar ve hatırlatıcılar” izni gerekir.</p>
         <ul class="w-full bg-[#0d1527] border border-sky-400/15 rounded-2xl p-3.5 my-5 space-y-1.5 text-left text-[12px] text-slate-300 leading-relaxed">
             <li class="flex gap-2"><span class="text-sky-400 shrink-0">•</span><span>Açılan ekranda Tam Vakti için izni açıp geri dönün.</span></li>
@@ -1260,10 +1270,12 @@
         <p class="text-[11px] text-slate-500 mt-3">Sonradan: Ayarlar › İzinler › Tam zamanında uyarı</p>
       </div>
 
-      <!-- ADIM: PIL KISITLAMASI -->
+      <!-- ADIM: PİL KISITLAMASI -->
       <div id="onboardingStep-battery" class="onboarding-step-pane hidden flex flex-col items-center text-center my-auto">
-        <div class="w-20 h-20 rounded-3xl bg-sky-500/10 border border-sky-400/25 flex items-center justify-center text-4xl mb-5 shadow-lg shadow-sky-950/40">🔋</div>
-        <h2 class="text-2xl font-black text-sky-50 leading-tight">Pil kısıtlaması</h2>
+        <div class="w-20 h-20 rounded-3xl bg-sky-500/10 border border-sky-400/25 flex items-center justify-center text-sky-300 mb-5 shadow-lg shadow-sky-950/40" aria-hidden="true">
+          <svg class="w-9 h-9" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="2" y="7" width="17" height="10" rx="2"/><path stroke-linecap="round" d="M22 10.5v3"/><path stroke-linecap="round" stroke-linejoin="round" d="M11 9.5 8.5 12h4l-2.5 2.5"/></svg>
+        </div>
+        <h2 class="text-2xl font-extrabold text-sky-50 leading-tight">Pil kısıtlaması</h2>
         <p class="text-[13px] font-medium text-slate-300 mt-2 max-w-xs leading-relaxed">Bazı telefonlar arka plandaki uygulamaları kapatıp uyarıları geciktirir.</p>
         <ul class="w-full bg-[#0d1527] border border-sky-400/15 rounded-2xl p-3.5 my-5 space-y-1.5 text-left text-[12px] text-slate-300 leading-relaxed">
             <li class="flex gap-2"><span class="text-sky-400 shrink-0">•</span><span>Açılan pencerede “İzin ver” deyin ya da listede Tam Vakti için “Kısıtlama yok” seçin.</span></li>
@@ -1279,8 +1291,10 @@
 
       <!-- ADIM: RAHATSIZ ETMEYİN ERİŞİMİ -->
       <div id="onboardingStep-dnd" class="onboarding-step-pane hidden flex flex-col items-center text-center my-auto">
-        <div class="w-20 h-20 rounded-3xl bg-sky-500/10 border border-sky-400/25 flex items-center justify-center text-4xl mb-5 shadow-lg shadow-sky-950/40">📵</div>
-        <h2 class="text-2xl font-black text-sky-50 leading-tight">Namazda sessize alma</h2>
+        <div class="w-20 h-20 rounded-3xl bg-sky-500/10 border border-sky-400/25 flex items-center justify-center text-sky-300 mb-5 shadow-lg shadow-sky-950/40" aria-hidden="true">
+          <svg class="w-9 h-9" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </div>
+        <h2 class="text-2xl font-extrabold text-sky-50 leading-tight">Namazda sessize alma</h2>
         <p class="text-[13px] font-medium text-slate-300 mt-2 max-w-xs leading-relaxed">Vakit girince telefonu titreşime alır, namazdan sonra eski haline döndürür. Bunun için “Rahatsız Etmeyin erişimi” gerekir.</p>
         <div class="w-full bg-[#0d1527] border border-sky-400/15 rounded-2xl p-3.5 my-5 flex items-center justify-between text-left">
           <div>
@@ -1289,7 +1303,7 @@
           </div>
           <label class="relative inline-flex items-center cursor-pointer">
             <input type="checkbox" id="onboardingSilentToggle" onchange="app.obSetAutoSilent(this.checked)" class="sr-only peer" checked>
-            <div class="w-11 h-6 bg-slate-700 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-sky-500"></div>
+            <div class="w-11 h-6 bg-[#252f38] rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-sky-500"></div>
           </label>
         </div>
         <div id="obDndStatusRow" class="flex items-center gap-2 text-xs font-bold text-slate-400">
@@ -1301,7 +1315,7 @@
 
       <!-- ADIM: TERCİHLER -->
       <div id="onboardingStep-prefs" class="onboarding-step-pane hidden flex flex-col items-center text-center my-auto">
-        <h2 class="text-2xl font-black text-sky-50 leading-tight">Tercihler</h2>
+        <h2 class="text-2xl font-extrabold text-sky-50 leading-tight">Tercihler</h2>
         <p class="text-[13px] font-medium text-slate-300 mt-2 max-w-xs leading-relaxed">Hepsini dilediğiniz zaman Ayarlar'dan değiştirebilirsiniz.</p>
         <div class="w-full bg-[#0d1527] border border-sky-400/15 rounded-2xl p-3 text-left mt-4 space-y-1">
           <div class="flex items-center justify-between">
@@ -1312,22 +1326,31 @@
         </div>
         <div class="w-full bg-[#0d1527] border border-sky-400/15 rounded-2xl mt-2 divide-y divide-white/5 text-left">
           <button type="button" onclick="app.openIhtiyatModal()" class="w-full flex items-center justify-between gap-3 px-3.5 py-3 text-left active:bg-slate-800/50 transition-colors cursor-pointer">
-            <div class="text-xs font-bold text-sky-50">⏱️ İhtiyat (temkin) dakikası</div>
+            <div class="text-xs font-bold text-sky-50 flex items-center gap-2">
+              <svg class="w-4 h-4 text-sky-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M12 7v5l3 2"/></svg>
+              <span>İhtiyat (temkin) dakikası</span>
+            </div>
             <span id="obTemkinValue" class="text-[11px] font-semibold text-sky-300">Kapalı</span>
           </button>
           <div class="flex items-center justify-between gap-3 px-3.5 py-3">
-            <div class="text-xs font-bold text-sky-50">⌛ Kerahat vakti uyarısı</div>
+            <div class="text-xs font-bold text-sky-50 flex items-center gap-2">
+              <svg class="w-4 h-4 text-amber-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 2h12M6 22h12M7 2v5l5 5-5 5v5m10-20v5l-5 5 5 5v5"/></svg>
+              <span>Kerahat vakti uyarısı</span>
+            </div>
             <label class="relative inline-flex items-center cursor-pointer">
               <input type="checkbox" id="onboardingKerahatToggle" onchange="app.toggleKerahatAlert(this.checked)" class="sr-only peer" checked>
-              <div class="w-11 h-6 bg-slate-700 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-sky-500"></div>
+              <div class="w-11 h-6 bg-[#252f38] rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-sky-500"></div>
             </label>
           </div>
           <div class="px-3.5 py-3">
             <div class="flex items-center justify-between gap-3">
-              <div class="text-xs font-bold text-sky-50">📌 Kilit ekranında canlı sayaç</div>
+              <div class="text-xs font-bold text-sky-50 flex items-center gap-2">
+                <svg class="w-4 h-4 text-sky-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path stroke-linecap="round" d="M8 12h8M8 9h5"/></svg>
+                <span>Kilit ekranında canlı sayaç</span>
+              </div>
               <label class="relative inline-flex items-center cursor-pointer">
                 <input type="checkbox" id="onboardingOngoingToggle" onchange="app.toggleOngoingNotification(this.checked)" class="sr-only peer" checked>
-                <div class="w-11 h-6 bg-slate-700 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-sky-500"></div>
+                <div class="w-11 h-6 bg-[#252f38] rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-sky-500"></div>
               </label>
             </div>
             <div id="obOngoingNote" class="hidden text-[11px] text-amber-300 mt-1">Bildirim izni olmadan görünmez.</div>

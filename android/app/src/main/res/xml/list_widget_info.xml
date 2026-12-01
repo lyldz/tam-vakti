@@ -6,7 +6,7 @@
     android:minWidth="110dp"
     android:minHeight="180dp"
     android:minResizeWidth="110dp"
-    android:minResizeHeight="40dp"
+    android:minResizeHeight="140dp"
     android:targetCellWidth="2"
     android:targetCellHeight="3"
     android:resizeMode="horizontal|vertical"
