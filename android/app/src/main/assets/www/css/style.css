@@ -77,29 +77,6 @@ html, body {
   padding: 24px 14px 18px 14px;
 }
 
-/* Bütünleşik Alt Bar (Vakitler | Kıble | Ayarlar ⚙️) */
-.minimal-dock {
-  position: fixed;
-  bottom: 20px;
-  left: 20px;
-  right: 20px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 50;
-  pointer-events: none;
-}
-.minimal-dock > * {
-  pointer-events: auto;
-}
-
-@media (max-width: 375px) {
-  .minimal-dock {
-    left: 8px;
-    right: 8px;
-    bottom: 12px;
-  }
-}
 
 /* Modal Stilleri */
 .modal-overlay {
@@ -379,20 +356,6 @@ html.dark #updateModalChangelog {
   border-color: rgba(56, 189, 248, 0.2) !important;
   color: #e3e7ea !important;
 }
-html.dark #detailModalRakahs > div {
-  background-color: #0d1527 !important;
-  border-color: rgba(56, 189, 248, 0.15) !important;
-}
-
-/* Yumuşak Tema Geçişleri */
-html,
-body,
-.minimal-app,
-.mihrab-frame,
-#settingsModal,
-.bg-white {
-  transition: background-color 0.25s ease, border-color 0.25s ease, color 0.2s ease;
-}
 
 /* =========================================================
    AYLIK NAMAZ VAKİTLERİ (İMSAKİYE) TABLOSU VE STİLLERİ
@@ -425,7 +388,7 @@ html.dark #monthlyModal table tbody tr:nth-child(even):not(.monthly-row-today) {
   background-color: rgba(15, 23, 42, 0.55) !important;
 }
 
-#monthlyTableBody tr:not(.monthly-row-today) td {
+#monthlyTableBody tr:not(.monthly-row-today):not(.monthly-row-friday) td {
   color: #e2e8f0 !important;
 }
 
@@ -451,7 +414,10 @@ html.dark #monthlyModal table tbody tr:nth-child(even):not(.monthly-row-today) {
 }
 
 .monthly-row-friday, html.dark .monthly-row-friday {
-  color: #fb923c !important;
+  background-color: rgba(251, 146, 60, 0.07) !important;
+}
+.monthly-row-friday td, html.dark .monthly-row-friday td {
+  color: #fdba74 !important;
   font-weight: 700 !important;
 }
 
@@ -479,18 +445,6 @@ html.dark #monthlyModal table tbody tr:nth-child(even):not(.monthly-row-today) {
   background: linear-gradient(180deg, #081016 0%, #0f1c26 100%);
   transition: opacity 0.3s ease, transform 0.3s ease;
   padding-bottom: env(safe-area-inset-bottom, 16px);
-}
-
-/* Kurulum esnasında alt sekmeler / dock KESİNLİKLE görünmez */
-body.onboarding-active .minimal-dock,
-body.onboarding-active #mainBottomDock,
-#onboardingModal:not(.hidden) ~ .minimal-dock,
-#onboardingModal:not(.hidden) ~ #mainBottomDock,
-#onboardingModal:not(.hidden) ~ * .minimal-dock {
-  display: none !important;
-  visibility: hidden !important;
-  opacity: 0 !important;
-  pointer-events: none !important;
 }
 
 /* Sayfa Nokta İndikatörleri */

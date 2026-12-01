@@ -140,9 +140,9 @@ object Notifs {
                         .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
                         .build()
                 )
-                val afd = ctx.resources.openRawResourceFd(raw)
-                setDataSource(afd.fileDescriptor, afd.startOffset, afd.length)
-                afd.close()
+                ctx.resources.openRawResourceFd(raw).use { afd ->
+                    setDataSource(afd.fileDescriptor, afd.startOffset, afd.length)
+                }
                 setOnCompletionListener { stopTone() }
                 prepare()
                 start()
@@ -174,6 +174,7 @@ object Notifs {
         )
     }
 
+    @Volatile
     private var cachedLargeIcon: android.graphics.Bitmap? = null
 
     private fun largeIcon(ctx: Context): android.graphics.Bitmap? {
@@ -239,25 +240,35 @@ object Notifs {
         val now = System.currentTimeMillis()
         val prev = Store.prevPrayer(ctx)
         val rv = RemoteViews(ctx.packageName, R.layout.notif_ongoing)
+        val compactRv = RemoteViews(ctx.packageName, R.layout.notif_ongoing_compact)
         rv.setTextViewText(R.id.nv_next, "$nextName $nextTime")
+        compactRv.setTextViewText(R.id.nv_next, "$nextName $nextTime")
         val base = SystemClock.elapsedRealtime()
         val hasTarget = targetMillis > now
         if (prev != null && hasTarget && targetMillis > prev.millis) {
             rv.setTextViewText(R.id.nv_cur, "${prev.name} ${prev.time}")
             val frac = ((now - prev.millis).toDouble() / (targetMillis - prev.millis)).coerceIn(0.0, 1.0)
-            rv.setProgressBar(R.id.nv_bar, 1000, (frac * 1000).toInt(), false)
+            val prog = (frac * 1000).toInt()
+            rv.setProgressBar(R.id.nv_bar, 1000, prog, false)
             rv.setViewVisibility(R.id.nv_bar, View.VISIBLE)
+            compactRv.setProgressBar(R.id.nv_bar, 1000, prog, false)
+            compactRv.setViewVisibility(R.id.nv_bar, View.VISIBLE)
             rv.setChronometer(R.id.nv_elapsed, base - (now - prev.millis), "Geçen süre %s", true)
         } else {
             rv.setTextViewText(R.id.nv_cur, city)
             rv.setViewVisibility(R.id.nv_bar, View.GONE)
+            compactRv.setViewVisibility(R.id.nv_bar, View.GONE)
             rv.setTextViewText(R.id.nv_elapsed, "")
         }
         if (hasTarget) {
-            rv.setChronometer(R.id.nv_remain, base + (targetMillis - now), "Kalan %s", true)
+            val targetBase = base + (targetMillis - now)
+            rv.setChronometer(R.id.nv_remain, targetBase, "Kalan %s", true)
             rv.setChronometerCountDown(R.id.nv_remain, true)
+            compactRv.setChronometer(R.id.nv_remain, targetBase, "%s", true)
+            compactRv.setChronometerCountDown(R.id.nv_remain, true)
         } else {
             rv.setTextViewText(R.id.nv_remain, "")
+            compactRv.setTextViewText(R.id.nv_remain, "")
         }
         val builder = NotificationCompat.Builder(ctx, CH_ONGOING)
             .setSmallIcon(R.drawable.ic_stat_tamvakti)
@@ -266,7 +277,7 @@ object Notifs {
             .setContentText("Sıradaki: $nextName ($nextTime)")
             .setSubText(city)
             .setStyle(NotificationCompat.DecoratedCustomViewStyle())
-            .setCustomContentView(rv)
+            .setCustomContentView(compactRv)
             .setCustomBigContentView(rv)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
@@ -277,7 +288,7 @@ object Notifs {
         scheduleTick(ctx, targetMillis)
     }
 
-    /** İlerleme çubuğu 10 dk'da bir veya sıradaki vakit sınırında (+2 sn) yenilenir (Doze dostu). */
+    /** İlerleme çubuğu 10 dk'da bir veya sıradaki vakit sınırında (+2 sn) yenilenir. */
     private fun scheduleTick(ctx: Context, targetMillis: Long = 0L) {
         try {
             val am = ctx.getSystemService(Context.ALARM_SERVICE) as android.app.AlarmManager
@@ -289,12 +300,17 @@ object Notifs {
                 ctx, 7771, i, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
             val now = System.currentTimeMillis()
+            val atBoundary = targetMillis > now && (targetMillis - now) <= 10 * 60_000L
             val delay = if (targetMillis > now) {
                 minOf(10 * 60_000L, (targetMillis - now) + 2000L).coerceAtLeast(5_000L)
             } else {
                 10 * 60_000L
             }
-            am.set(android.app.AlarmManager.RTC, now + delay, pi)
+            if (atBoundary) {
+                am.setAndAllowWhileIdle(android.app.AlarmManager.RTC, now + delay, pi)
+            } else {
+                am.set(android.app.AlarmManager.RTC, now + delay, pi)
+            }
         } catch (e: Exception) {}
     }
 

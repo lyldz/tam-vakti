@@ -7,32 +7,31 @@ import org.json.JSONObject
 /** Native tarafın küçük kalıcı deposu (alarm listesi, sessize alma durumu). */
 object Store {
     private const val FILE = "tamvakti_native"
-    @Volatile private var cachedRaw: String? = null
-    @Volatile private var cachedObj: JSONObject? = null
+    @Volatile private var cached: Pair<String, JSONObject?>? = null
 
     fun prefs(ctx: Context): SharedPreferences =
         ctx.applicationContext.getSharedPreferences(FILE, Context.MODE_PRIVATE)
 
     fun schedule(ctx: Context): JSONObject? {
         val raw = prefs(ctx).getString("schedule", null) ?: return null
-        if (raw == cachedRaw) return cachedObj
+        val cur = cached
+        if (cur != null && cur.first == raw) return cur.second
         val parsed = try { JSONObject(raw) } catch (e: Exception) { null }
-        cachedRaw = raw
-        cachedObj = parsed
+        cached = Pair(raw, parsed)
         return parsed
     }
 
     data class NextPrayer(val name: String, val time: String, val millis: Long)
 
-    /** Kayıtlı listeden şu andan sonraki ilk vakti bulur. */
-    fun nextPrayer(ctx: Context): NextPrayer? {
+    /** Kayıtlı listeden şu andan (ve isteğe bağlı toleranstan) sonraki ilk vakti bulur. */
+    fun nextPrayer(ctx: Context, minAfterMs: Long = 0L): NextPrayer? {
         val arr = schedule(ctx)?.optJSONArray("prayers") ?: return null
-        val now = System.currentTimeMillis()
+        val threshold = System.currentTimeMillis() + minAfterMs
         var best: NextPrayer? = null
         for (i in 0 until arr.length()) {
             val o = arr.optJSONObject(i) ?: continue
             val t = o.optLong("t", 0L)
-            if (t > now && (best == null || t < best.millis)) {
+            if (t > threshold && (best == null || t < best.millis)) {
                 best = NextPrayer(o.optString("name"), o.optString("time"), t)
             }
         }

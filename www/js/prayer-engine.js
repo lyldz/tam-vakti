@@ -484,15 +484,10 @@ class PrayerEngine {
           month: 'numeric',
           year: 'numeric'
         }).formatToParts(dDate);
-        const islamicMonths = [
-          '', 'Muharrem', 'Sefer', 'Rebiülevvel', 'Rebiülahir',
-          'Cemaziyelevvel', 'Cemaziyelahir', 'Recep', 'Şaban',
-          'Ramazan', 'Şevval', 'Zilkade', 'Zilhicce'
-        ];
         const hDay = parts.find(p => p.type === 'day')?.value || '';
         const hMonthNum = parseInt(parts.find(p => p.type === 'month')?.value || '1', 10);
         const hYear = (parts.find(p => p.type === 'year')?.value || '').replace(/\D/g, '');
-        const hMonth = islamicMonths[hMonthNum] || '';
+        const hMonth = HIJRI_MONTHS_TR[hMonthNum] || '';
         hijriDayStr = `${hDay} ${hMonth}`;
         if (hMonth) {
           if (!firstHOff) firstHOff = { m: hMonth, y: hYear };
@@ -519,7 +514,9 @@ class PrayerEngine {
 
     const hijriSummaryOffline = firstHOff
       ? (lastHOff && lastHOff.m !== firstHOff.m
-        ? `${firstHOff.m} – ${lastHOff.m}${lastHOff.y ? ' ' + lastHOff.y : ''}`
+        ? (lastHOff.y && firstHOff.y && lastHOff.y !== firstHOff.y
+          ? `${firstHOff.m} ${firstHOff.y} – ${lastHOff.m} ${lastHOff.y}`
+          : `${firstHOff.m} – ${lastHOff.m}${lastHOff.y ? ' ' + lastHOff.y : ''}`)
         : `${firstHOff.m}${firstHOff.y ? ' ' + firstHOff.y : ''}`)
       : '';
 

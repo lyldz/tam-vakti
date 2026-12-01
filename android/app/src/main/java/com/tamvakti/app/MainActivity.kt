@@ -54,6 +54,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
     private var pendingExportJson: String? = null
     @Volatile private var isApkDownloading = false
     @Volatile private var downloadedApkUrl: String? = null
+    private val syncExecutor = java.util.concurrent.Executors.newSingleThreadExecutor()
 
     private val createBackupLauncher = registerForActivityResult(
         ActivityResultContracts.CreateDocument("application/json")
@@ -218,13 +219,21 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
                 message: String?,
                 result: JsResult?
             ): Boolean {
-                AlertDialog.Builder(this@MainActivity)
-                    .setTitle("Tam Vakti")
-                    .setMessage(message ?: "")
-                    .setPositiveButton("Tamam") { _, _ -> result?.confirm() }
-                    .setOnCancelListener { result?.cancel() }
-                    .create()
-                    .show()
+                if (isFinishing || isDestroyed) {
+                    result?.cancel()
+                    return true
+                }
+                try {
+                    AlertDialog.Builder(this@MainActivity)
+                        .setTitle("Tam Vakti")
+                        .setMessage(message ?: "")
+                        .setPositiveButton("Tamam") { _, _ -> result?.confirm() }
+                        .setOnCancelListener { result?.cancel() }
+                        .create()
+                        .show()
+                } catch (_: Exception) {
+                    result?.cancel()
+                }
                 return true
             }
         }
@@ -433,7 +442,13 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
     override fun onDestroy() {
         stopCompassListening()
         Notifs.stopTone()
+        syncExecutor.shutdown()
         if (::webView.isInitialized) {
+            try {
+                webView.stopLoading()
+                webView.removeJavascriptInterface("AndroidBridge")
+                (webView.parent as? android.view.ViewGroup)?.removeView(webView)
+            } catch (_: Exception) {}
             webView.destroy()
         }
         super.onDestroy()
@@ -580,7 +595,9 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         val r = String.format(loc, "%.1f", lastRollDeg)
         val jsCmd = "if (window.onNativeCompassUpdate) { window.onNativeCompassUpdate($h, $accuracy, $p, $r); } else if (window.app && window.app.onNativeCompassUpdate) { window.app.onNativeCompassUpdate($h, $accuracy, $p, $r); }"
         runOnUiThread {
-            webView.evaluateJavascript(jsCmd, null)
+            if (!isFinishing && !isDestroyed && ::webView.isInitialized) {
+                webView.evaluateJavascript(jsCmd, null)
+            }
         }
     }
 
@@ -782,13 +799,15 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         @JavascriptInterface
         fun syncSchedule(json: String) {
             val app = activity.applicationContext
-            thread {
-                try {
-                    Scheduler.sync(app, json)
-                } catch (e: Exception) {
-                    e.printStackTrace()
+            try {
+                activity.syncExecutor.execute {
+                    try {
+                        Scheduler.sync(app, json)
+                    } catch (e: Exception) {
+                        e.printStackTrace()
+                    }
                 }
-            }
+            } catch (_: Exception) {}
         }
 
         @JavascriptInterface
@@ -971,8 +990,10 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         val cachedApk = File(cacheDir, "TamVakti-update.apk")
         if (downloadUrl == downloadedApkUrl && cachedApk.exists() && cachedApk.length() > 0L) {
             runOnUiThread {
-                webView.evaluateJavascript("window.app && window.app.onUpdateDownloadProgress(100, 'Kuruluma hazır!');", null)
-                promptInstallApk(cachedApk)
+                if (!isFinishing && !isDestroyed && ::webView.isInitialized) {
+                    webView.evaluateJavascript("window.app && window.app.onUpdateDownloadProgress(100, 'Kuruluma hazır!');", null)
+                    promptInstallApk(cachedApk)
+                }
             }
             return
         }
@@ -988,6 +1009,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         }
         thread {
             var connection: HttpURLConnection? = null
+            val tmpFile = File(cacheDir, "TamVakti-update.apk.tmp")
             try {
                 evalJs("window.app && window.app.onUpdateDownloadProgress(0, 'İndirme başlatılıyor...');")
 
@@ -1033,13 +1055,11 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
 
                 val fileLength = conn.contentLength
                 val apkFile = File(cacheDir, "TamVakti-update.apk")
-                if (apkFile.exists()) {
-                    apkFile.delete()
-                }
+                if (tmpFile.exists()) tmpFile.delete()
 
                 var total: Long = 0
                 conn.inputStream.use { input ->
-                    FileOutputStream(apkFile).use { output ->
+                    FileOutputStream(tmpFile).use { output ->
                         val data = ByteArray(8192)
                         var count: Int
                         var lastPercent = -1
@@ -1064,6 +1084,11 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
                     throw java.io.IOException("İndirme tamamlanamadı")
                 }
 
+                if (apkFile.exists()) apkFile.delete()
+                if (!tmpFile.renameTo(apkFile)) {
+                    throw java.io.IOException("İndirilen dosya taşınamadı")
+                }
+
                 downloadedApkUrl = downloadUrl
 
                 runOnUiThread {
@@ -1075,6 +1100,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
 
             } catch (e: Exception) {
                 e.printStackTrace()
+                try { if (tmpFile.exists()) tmpFile.delete() } catch (_: Exception) {}
                 downloadedApkUrl = null
                 val errMsg = (e.message ?: "Bilinmeyen hata").replace("\\", " ").replace("'", " ").replace("\n", " ")
                 evalJs("window.app && window.app.onUpdateDownloadError('$errMsg');")
@@ -1113,7 +1139,9 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
             e.printStackTrace()
             downloadedApkUrl = null
             val errMsg = (e.message ?: "Bilinmeyen hata").replace("\\", " ").replace("'", " ").replace("\n", " ")
-            webView.evaluateJavascript("window.app && window.app.onUpdateDownloadError('Kurulum başlatılamadı: $errMsg');", null)
+            if (!isFinishing && !isDestroyed && ::webView.isInitialized) {
+                webView.evaluateJavascript("window.app && window.app.onUpdateDownloadError('Kurulum başlatılamadı: $errMsg');", null)
+            }
         }
     }
 }

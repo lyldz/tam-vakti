@@ -57,7 +57,7 @@ class AlarmReceiver : BroadcastReceiver() {
                         }
                         if (!launched) fs = alert
                     }
-                    val next = Store.nextPrayer(app)
+                    val next = Store.nextPrayer(app, 5_000L)
                     val cleanBody = when {
                         time.isNotBlank() && next != null -> "$time · Sıradaki: ${next.name} ${next.time}"
                         time.isNotBlank() -> time

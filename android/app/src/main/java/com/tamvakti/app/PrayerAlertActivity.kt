@@ -30,6 +30,7 @@ class PrayerAlertActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         showOverLockscreen()
+        androidx.core.view.WindowCompat.setDecorFitsSystemWindows(window, false)
         setContentView(R.layout.activity_prayer_alert)
         // Android 15+ kenardan kenara çizer: durum/navigasyon çubuğu ve çentik boşluklarını uygula
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.alertRoot)) { v, insets ->
@@ -54,13 +55,24 @@ class PrayerAlertActivity : AppCompatActivity() {
         }
         findViewById<Button>(R.id.alertOpen).setOnClickListener {
             Notifs.cancelAlert(this, Notifs.ID_ALERT_VAKIT)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                val km = getSystemService(Context.KEYGUARD_SERVICE) as? android.app.KeyguardManager
+                if (km?.isKeyguardLocked == true) {
+                    km.requestDismissKeyguard(this, null)
+                }
+            }
             startActivity(Intent(this, MainActivity::class.java).apply {
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
             })
             finishAndRemoveTask()
         }
         // Ekran kapatılana kadar açık kalır; ekran kapanınca kendini kapatır
-        registerReceiver(screenOffReceiver, IntentFilter(Intent.ACTION_SCREEN_OFF))
+        androidx.core.content.ContextCompat.registerReceiver(
+            this,
+            screenOffReceiver,
+            IntentFilter(Intent.ACTION_SCREEN_OFF),
+            androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED
+        )
         scheduleTimeouts()
     }
 
@@ -107,7 +119,7 @@ class PrayerAlertActivity : AppCompatActivity() {
 
         findViewById<TextView>(R.id.alertTitle).text = "$name vakti girdi"
         findViewById<TextView>(R.id.alertPlace).text = place.replace("/", " / ")
-        val next = Store.nextPrayer(this)
+        val next = Store.nextPrayer(this, 5_000L)
         findViewById<TextView>(R.id.alertNext).apply {
             if (next != null) {
                 text = "Sıradaki: ${next.name} · ${next.time}"

@@ -314,12 +314,18 @@ class TamVaktiApp {
     const displayName = isPlaceholder ? "Konum Seçiniz" : this.shortPlaceName();
     document.getElementById("headerCityName").textContent = displayName;
 
-    // Yarının gerçek imsak saatini hazırla (Yatsı sonrası geri sayım için)
+    // Yarının gerçek imsak ve dünün yatsı saatini hazırla (gece yarısı geri sayım ve başlangıç saati için)
     const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
     const tomorrowRaw = (this.engine.getCachedPrayerTimes && this.engine.getCachedPrayerTimes(tomorrow, lat, lon))
       || this.engine.calculateTimesOffline(tomorrow, lat, lon);
     const tomorrowShifted = this.applyOffset(tomorrowRaw);
     this.tomorrowImsak = (tomorrowShifted && tomorrowShifted.imsak) || null;
+
+    const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+    const yesterdayRaw = (this.engine.getCachedPrayerTimes && this.engine.getCachedPrayerTimes(yesterday, lat, lon))
+      || this.engine.calculateTimesOffline(yesterday, lat, lon);
+    const yesterdayShifted = this.applyOffset(yesterdayRaw);
+    this.yesterdayYatsi = (yesterdayShifted && yesterdayShifted.yatsi) || null;
 
     // Kıble Açısı ve Mesafe (Kıble etkinse güvenli çalıştır)
     if (this.compass) {
@@ -841,11 +847,14 @@ class TamVaktiApp {
 
     let current = null;
     if (now < tImsak) {
-      const prevYatsi = new Date(tYatsi.getTime() - 86400000);
+      const yesterdayDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+      const prevYatsiStr = this.yesterdayYatsi || this.currentTimes.yatsi;
+      const prevYatsi = this.parseTimeToDate(prevYatsiStr, yesterdayDate) || new Date(tYatsi.getTime() - 86400000);
       current = {
         key: "yatsi",
         name: "Yatsı",
         start: prevYatsi,
+        startTimeStr: prevYatsiStr,
         end: tImsak,
         nextName: "İmsak",
         nextTime: tImsak,
@@ -923,7 +932,7 @@ class TamVaktiApp {
     const hPassed = document.getElementById("horizonPassedSegment");
     if (hPassed) hPassed.style.width = `${pct}%`;
     setText("horizonStartName", current.name);
-    setText("horizonStartTime", this.currentTimes[current.key] || "--:--");
+    setText("horizonStartTime", current.startTimeStr || this.currentTimes[current.key] || "--:--");
     setText("horizonEndName", current.nextName);
     setText("horizonEndTime", current.nextTimeStr || "--:--");
     setText("horizonElapsedText", `${Math.floor(elapsed / 3600000)} sa ${Math.floor((elapsed % 3600000) / 60000)} dk`);
@@ -1052,9 +1061,6 @@ class TamVaktiApp {
   switchTab(tab) {
     const viewPrayer = document.getElementById("viewPrayer");
     const viewQibla = document.getElementById("viewQibla");
-    const btnPrayer = document.getElementById("tabBtn-prayer");
-    const btnQibla = document.getElementById("tabBtn-qibla");
-    const btnMonthly = document.getElementById("tabBtn-monthly");
     const headerQiblaBtn = document.getElementById("headerQiblaBtn");
 
     if (tab === "prayer") {
@@ -1062,14 +1068,6 @@ class TamVaktiApp {
       this.closeSettingsModal();
       if (viewPrayer) viewPrayer.classList.remove("hidden");
       if (viewQibla) viewQibla.classList.add("hidden");
-      if (btnPrayer) {
-        btnPrayer.classList.add("text-sky-400", "font-bold");
-        btnPrayer.classList.remove("text-slate-400");
-      }
-      if (btnQibla) {
-        btnQibla.classList.add("text-slate-400");
-        btnQibla.classList.remove("text-sky-400", "font-bold");
-      }
       if (headerQiblaBtn) {
         headerQiblaBtn.classList.remove("text-sky-400", "border-sky-400/80", "bg-sky-500/25");
         headerQiblaBtn.classList.add("text-slate-300");
@@ -1082,14 +1080,6 @@ class TamVaktiApp {
       this.closeSettingsModal();
       if (viewPrayer) viewPrayer.classList.add("hidden");
       if (viewQibla) viewQibla.classList.remove("hidden");
-      if (btnPrayer) {
-        btnPrayer.classList.add("text-slate-400");
-        btnPrayer.classList.remove("text-sky-400", "font-bold");
-      }
-      if (btnQibla) {
-        btnQibla.classList.add("text-sky-400", "font-bold");
-        btnQibla.classList.remove("text-slate-400");
-      }
       if (headerQiblaBtn) {
         headerQiblaBtn.classList.add("text-sky-400", "border-sky-400/80", "bg-sky-500/25");
         headerQiblaBtn.classList.remove("text-slate-300");
@@ -1117,13 +1107,6 @@ class TamVaktiApp {
     const modal = document.getElementById("monthlyModal");
     if (!modal) return;
 
-    const btnPrayer = document.getElementById("tabBtn-prayer");
-    const btnQibla = document.getElementById("tabBtn-qibla");
-    const btnMonthly = document.getElementById("tabBtn-monthly");
-    if (btnPrayer) btnPrayer.classList.remove("active");
-    if (btnQibla) btnQibla.classList.remove("active");
-    if (btnMonthly) btnMonthly.classList.add("active");
-
     const now = new Date();
     if (!this.monthlyYear || !this.monthlyMonth) {
       this.monthlyYear = now.getFullYear();
@@ -1141,23 +1124,10 @@ class TamVaktiApp {
     if (modal) modal.classList.add("hidden");
     document.body.classList.remove("overflow-hidden");
 
-    const btnMonthly = document.getElementById("tabBtn-monthly");
-    if (btnMonthly) btnMonthly.classList.remove("active");
-
     const viewQibla = document.getElementById("viewQibla");
     const isQiblaActive = viewQibla && !viewQibla.classList.contains("hidden");
-    const btnPrayer = document.getElementById("tabBtn-prayer");
-    const btnQibla = document.getElementById("tabBtn-qibla");
-
-    if (isQiblaActive) {
-      if (btnQibla) btnQibla.classList.add("active");
-      if (btnPrayer) btnPrayer.classList.remove("active");
-      if (this.compass) {
-        this.compass.resumeCompass();
-      }
-    } else {
-      if (btnPrayer) btnPrayer.classList.add("active");
-      if (btnQibla) btnQibla.classList.remove("active");
+    if (isQiblaActive && this.compass) {
+      this.compass.resumeCompass();
     }
   }
 
@@ -1219,6 +1189,7 @@ class TamVaktiApp {
       if (seq !== this._monthlySeq) return; // hızlı ay değiştirmede eski yanıtı yoksay
 
       if (hijriEl) {
+        hijriEl.classList.toggle("hidden", !this.showHijriDate);
         hijriEl.textContent = data.hijriSummary || "Hicri Takvim";
       }
 
@@ -1248,14 +1219,15 @@ class TamVaktiApp {
       };
 
       tableBody.innerHTML = data.days.map(d0 => {
-        const d = this.applyOffset(d0) === d0 ? d0 : { ...d0, ...this.applyOffset(d0) };
+        const shifted = this.applyOffset(d0);
+        const d = shifted === d0 ? d0 : { ...d0, ...shifted };
         const rowClass = d.isToday ? 'monthly-row-today' : (d.isFriday ? 'monthly-row-friday' : '');
         const rowId = d.isToday ? 'id="monthlyRow-today"' : '';
         const todayBadge = d.isToday ? '<span class="monthly-today-badge">Bugün</span>' : '';
         const friDot = d.isFriday && !d.isToday ? ' •' : '';
-        const hSub = d.hijriDay ? `<span class="block text-[9.5px] font-medium text-slate-400/80 leading-tight mt-0.5">${shortHijri(d.hijriDay)}</span>` : '';
+        const hSub = (this.showHijriDate && d.hijriDay) ? `<span class="block text-[9.5px] font-medium text-slate-400/80 leading-tight mt-0.5">${this.escapeHtml(shortHijri(d.hijriDay))}</span>` : '';
         const tdCls = (k, extra = "") => (d.isToday && nextKey === k)
-          ? `py-2 px-1 ${extra} text-sky-300 font-black`
+          ? `py-2 px-1 ${extra} text-sky-300 font-extrabold`
           : `py-2 px-1 ${extra}`;
 
         return `
@@ -1286,7 +1258,7 @@ class TamVaktiApp {
       }
     } catch (e) {
       if (tableBody) {
-        tableBody.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-rose-500 font-sans text-xs">Hesaplama yapılamadı: ${e.message}</td></tr>`;
+        tableBody.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-rose-500 font-sans text-xs">Hesaplama yapılamadı: ${this.escapeHtml(e && e.message ? e.message : String(e))}</td></tr>`;
       }
     }
   }
@@ -2130,12 +2102,23 @@ class TamVaktiApp {
 
   resetSettingsToDefaults() {
     if (!window.TamVaktiSettings) return;
-    if (!confirm("Tüm ayarlar varsayılan değerlere sıfırlansın mı? Konumunuz korunur.")) return;
-    const def = window.TamVaktiSettings.createDefaults();
-    this.homeModeHintSeen = false;
-    try { localStorage.setItem("tamvakti_home_mode_hint_seen", "false"); } catch (e) {}
-    this.applyFullSettingsObject(def, null);
-    this.showToast("Tüm ayarlar varsayılanlara sıfırlandı", "✓");
+    this.openChoice(
+      "Ayarları Sıfırla",
+      "Tüm ayarlar varsayılan değerlere döner. Seçili konumunuz korunur.",
+      [
+        { value: "confirm", label: "Evet, varsayılanlara sıfırla", desc: "Bildirim, görünüm ve zamanlama ayarları sıfırlanır" },
+        { value: "cancel", label: "Vazgeç" }
+      ],
+      null,
+      (val) => {
+        if (val !== "confirm") return;
+        const def = window.TamVaktiSettings.createDefaults();
+        this.homeModeHintSeen = false;
+        try { localStorage.setItem("tamvakti_home_mode_hint_seen", "false"); } catch (e) {}
+        this.applyFullSettingsObject(def, null);
+        this.showToast("Tüm ayarlar varsayılanlara sıfırlandı", "✓");
+      }
+    );
   }
 
   closeSettingsModal() {
@@ -2144,18 +2127,8 @@ class TamVaktiApp {
 
     const viewQibla = document.getElementById("viewQibla");
     const isQiblaActive = viewQibla && !viewQibla.classList.contains("hidden");
-    const btnPrayer = document.getElementById("tabBtn-prayer");
-    const btnQibla = document.getElementById("tabBtn-qibla");
-
-    if (isQiblaActive) {
-      if (btnQibla) btnQibla.classList.add("active");
-      if (btnPrayer) btnPrayer.classList.remove("active");
-      if (this.compass) {
-        this.compass.resumeCompass();
-      }
-    } else {
-      if (btnPrayer) btnPrayer.classList.add("active");
-      if (btnQibla) btnQibla.classList.remove("active");
+    if (isQiblaActive && this.compass) {
+      this.compass.resumeCompass();
     }
   }
 
@@ -2517,6 +2490,15 @@ class TamVaktiApp {
     }
   }
 
+  escapeHtml(str) {
+    return String(str == null ? "" : str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
   // Vakit bildirimi türü: telefonun bildirim sesi veya sessiz (sadece yazı)
   // ==========================================
   // SEÇİM PENCERESİ (alttan açılır, ayarlar için ortak)
@@ -2531,13 +2513,15 @@ class TamVaktiApp {
     if (!list) return;
     list.innerHTML = options.map((o, i) => {
       const on = current !== null && String(o.value) === String(current);
+      const safeLabel = this.escapeHtml(o.label);
+      const safeDesc = o.desc ? this.escapeHtml(o.desc) : "";
       return `
         <div class="flex items-center gap-2">
           <button onclick="app.pickChoice(${i})" class="flex-1 min-w-0 flex items-center gap-3 px-3 py-3 rounded-2xl text-left border ${on ? "bg-sky-400/15 border-sky-400/40" : "bg-slate-800/40 border-transparent"}">
             ${current === null ? "" : `<span class="w-4 h-4 rounded-full border-2 shrink-0 ${on ? "border-sky-400 bg-sky-400" : "border-slate-500"}"></span>`}
             <span class="min-w-0">
-              <span class="block text-[14px] font-semibold text-slate-100">${o.label}</span>
-              ${o.desc ? `<span class="block text-[12px] text-slate-400">${o.desc}</span>` : ""}
+              <span class="block text-[14px] font-semibold text-slate-100">${safeLabel}</span>
+              ${safeDesc ? `<span class="block text-[12px] text-slate-400">${safeDesc}</span>` : ""}
             </span>
           </button>
         </div>`;
@@ -2586,7 +2570,7 @@ class TamVaktiApp {
   }
 
   openIhtiyatModal() {
-    const opts = [-3, -2, -1, 0, 1, 2, 3, 5].map(m => ({
+    const opts = [-5, -3, -2, -1, 0, 1, 2, 3, 5].map(m => ({
       value: m,
       label: m === 0 ? "Yok (hesaplanan vakit aynen)" : `${m > 0 ? "+" : "−"}${Math.abs(m)} dk`
     }));
@@ -2594,6 +2578,8 @@ class TamVaktiApp {
       this.timeOffsetMin = Number(v);
       localStorage.setItem("tamvakti_time_offset", String(this.timeOffsetMin));
       this.updateSettingsLabels();
+      const obTemkin = document.getElementById("obTemkinValue");
+      if (obTemkin) obTemkin.textContent = this.timeOffsetMin ? this.offsetLabel() : "Kapalı";
       this.updatePrayers();
       const monthly = document.getElementById("monthlyModal");
       if (monthly && !monthly.classList.contains("hidden")) this.loadMonthlyData(false);
@@ -3263,12 +3249,6 @@ class TamVaktiApp {
     document.body.classList.remove("onboarding-active");
     this._obAwaiting = null;
 
-    // Kurulum bittiğinde veya atlandığında alt sekmeleri geri aç
-    const dock = document.getElementById("mainBottomDock") || document.querySelector(".minimal-dock");
-    if (dock) {
-      dock.classList.remove("hidden");
-      dock.style.removeProperty("display");
-    }
     this.refreshPermissionStatus();
     this.applyHomeMode(false);
   }
@@ -3327,6 +3307,23 @@ class TamVaktiApp {
 
     const backBtn = document.getElementById("onboardingBackBtn");
     if (backBtn) backBtn.classList.toggle("invisible", idx <= 1);
+    const skipBtn = document.getElementById("onboardingSkipBtn");
+    if (skipBtn) skipBtn.classList.toggle("hidden", key === "done");
+
+    if (key === "prefs") {
+      this.applyCalcMethod();
+      const mi = this.engine.methodInfo();
+      const mName = document.getElementById("obCalcMethodName");
+      if (mName) mName.textContent = mi.name;
+      const mDesc = document.getElementById("obCalcMethodDesc");
+      if (mDesc) {
+        mDesc.textContent = this.engine.method === "diyanet"
+          ? "Vakitler resmi takvimle aynı yöntemle hesaplanır."
+          : `Konumunuza göre önerilen "${mi.short}" yöntemi seçildi.`;
+      }
+      const obTemkin = document.getElementById("obTemkinValue");
+      if (obTemkin) obTemkin.textContent = this.timeOffsetMin ? this.offsetLabel() : "Kapalı";
+    }
 
     const dots = document.querySelectorAll("#onboardingDotsBar .onboarding-dot");
     dots.forEach((dot, i) => dot.classList.toggle("active", i + 1 === idx));
