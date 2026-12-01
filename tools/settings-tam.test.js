@@ -83,7 +83,17 @@ test('every setting is wired in app.js (load, save, snapshot, apply) and exposed
 test('www and android assets stay identical', () => {
   const a = path.join(__dirname, '..', 'www');
   const b = path.join(__dirname, '..', 'android', 'app', 'src', 'main', 'assets', 'www');
-  for (const f of ['index.html', 'js/app.js', 'js/settings-store.js']) {
+  const files = [
+    'index.html',
+    'css/style.css',
+    'css/fonts.css',
+    'js/app.js',
+    'js/prayer-engine.js',
+    'js/compass.js',
+    'js/settings-store.js',
+    'js/cities.js'
+  ];
+  for (const f of files) {
     assert.equal(fs.readFileSync(path.join(a, f), 'utf8'), fs.readFileSync(path.join(b, f), 'utf8'), f);
   }
 });
