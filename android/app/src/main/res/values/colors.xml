@@ -21,7 +21,6 @@
     <color name="w_text">#FFFFFF</color>
     <color name="w_text2">#CBD5E1</color>
     <color name="w_muted">#94A3B8</color>
-    <color name="w_past">#5B6B82</color>
     <color name="w_accent">#7DD3FC</color>
     <color name="w_count">#FDBA74</color>
 </resources>

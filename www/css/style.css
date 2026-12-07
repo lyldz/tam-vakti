@@ -278,8 +278,7 @@ html.dark {
   color-scheme: dark;
 }
 
-html.dark,
-html.dark body {
+html.dark {
   background-color: #090e1a !important;
   color: #f1f5f9 !important;
 }
@@ -328,12 +327,6 @@ html.dark .modal-overlay {
 html.dark .modal-overlay .bg-white {
   background-color: #0d1527 !important;
   border: 1px solid rgba(56, 189, 248, 0.2) !important;
-  color: #f1f5f9 !important;
-}
-html.dark .modal-overlay .border-slate-100 {
-  border-color: rgba(255, 255, 255, 0.08) !important;
-}
-html.dark .modal-overlay .text-\[\#0f3e2e\] {
   color: #f1f5f9 !important;
 }
 html.dark .modal-overlay .text-slate-500,
