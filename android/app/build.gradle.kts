@@ -14,9 +14,9 @@ android {
         minSdk = 24
         targetSdk = 36
         
-        // Sürüm Yapılandırması: v2.14.4 "Kuşluk"
-        versionCode = 24900
-        versionName = "2.14.4"
+        // Sürüm Yapılandırması: v2.14.5 "Kuşluk"
+        versionCode = 25000
+        versionName = "2.14.5"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
