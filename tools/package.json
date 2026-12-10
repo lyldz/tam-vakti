@@ -3,7 +3,7 @@
   "private": true,
   "description": "Tam Vakti test ve mağaza görseli araçları (uygulamaya dahil değil)",
   "scripts": {
-    "test": "node --test settings.test.js settings-tam.test.js engine.test.js",
+    "test": "node --test settings.test.js settings-tam.test.js engine.test.js brand.test.js",
     "smoke": "node smoke.js",
     "fit": "node fit.js",
     "store": "node store/make.js"

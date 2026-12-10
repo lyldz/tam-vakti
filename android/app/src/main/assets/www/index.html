@@ -497,11 +497,19 @@
         <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
         <span>Ayarlar</span>
       </button>
-      <span class="text-xs font-mono font-bold bg-sky-400/15 text-sky-200 px-2.5 py-1 rounded-full">v2.14.4 • Kuşluk</span>
+      <span class="text-xs font-mono font-bold bg-sky-400/15 text-sky-200 px-2.5 py-1 rounded-full">v2.14.5 • Kuşluk</span>
     </div>
 
     <div class="max-w-md mx-auto px-4 py-4 space-y-6 pb-24">
 
+      <!-- Marka kartı: sürüm metnini app.js (currentVersion) doldurur -->
+      <div id="settingsBrandCard" class="flex items-center gap-3.5 rounded-2xl bg-[#0d1527] border border-sky-400/15 px-4 py-4">
+        <img src="assets/icons/logo.svg" alt="" class="w-14 h-14 object-contain rounded-2xl shrink-0">
+        <div class="flex flex-wrap items-baseline gap-x-2.5 min-w-0">
+          <span class="text-[26px] font-extrabold text-slate-50 leading-tight tracking-tight whitespace-nowrap">Tam Vakti</span>
+          <span id="settingsBrandVersion" class="text-[13px] font-mono font-bold text-sky-300"></span>
+        </div>
+      </div>
 
       <section>
         <div class="text-[12px] font-bold text-sky-300/90 uppercase tracking-wider px-1 mb-2">Konum ve Vakit</div>
@@ -928,7 +936,7 @@
               </span>
             </span>
             <span class="flex items-center gap-1 shrink-0 text-[13px] font-semibold text-sky-300">
-              <span id="settingsAboutAction">v2.14.4</span><svg class="w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+              <span id="settingsAboutAction">v2.14.5</span><svg class="w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
             </span>
           </button>
         </div>
@@ -1017,7 +1025,7 @@
           <img src="assets/icons/logo.svg" alt="Tam Vakti Logo" class="w-9 h-9 object-contain">
           <div class="text-left">
             <h3 class="font-extrabold text-base text-slate-100">Tam Vakti</h3>
-            <span class="inline-block text-[11px] font-mono font-bold bg-sky-400/15 text-sky-200 px-2 py-0.5 rounded-full">v2.14.4 • Kuşluk</span>
+            <span class="inline-block text-[11px] font-mono font-bold bg-sky-400/15 text-sky-200 px-2 py-0.5 rounded-full">v2.14.5 • Kuşluk</span>
           </div>
         </div>
         <button onclick="app.closeAboutModal()" aria-label="Kapat" class="text-slate-400 hover:text-slate-200 text-xl font-bold leading-none px-1">&times;</button>
@@ -1040,7 +1048,7 @@
             <span class="inline-block w-2 h-2 rounded-full bg-red-500 animate-ping"></span>
             Yeni Güncelleme!
           </span>
-          <span id="updateNewVersionTag" class="text-[10px] font-mono font-bold bg-sky-400/20 text-sky-200 px-2 py-0.5 rounded-full">v2.14.4 • Kuşluk</span>
+          <span id="updateNewVersionTag" class="text-[10px] font-mono font-bold bg-sky-400/20 text-sky-200 px-2 py-0.5 rounded-full">v2.14.5 • Kuşluk</span>
         </div>
         <p id="updateReleaseNotes" class="text-[11px] text-slate-300 leading-snug line-clamp-3">
           Yeni sürüm hazır.
@@ -1128,8 +1136,8 @@
         <div class="min-w-0">
           <h3 class="font-extrabold text-[26px] text-slate-50 leading-tight tracking-tight">Yeni güncelleme</h3>
           <div class="flex flex-wrap items-center gap-2 mt-2">
-            <span id="updateModalNewTag" class="text-[12px] font-mono font-bold bg-sky-500 text-slate-950 px-2.5 py-0.5 rounded-full">v2.14.4 • Kuşluk</span>
-            <span class="text-[11px] font-semibold text-slate-300">Mevcut: v2.14.4 • Kuşluk</span>
+            <span id="updateModalNewTag" class="text-[12px] font-mono font-bold bg-sky-500 text-slate-950 px-2.5 py-0.5 rounded-full">v2.14.5 • Kuşluk</span>
+            <span class="text-[11px] font-semibold text-slate-300">Mevcut: v2.14.5 • Kuşluk</span>
           </div>
         </div>
         <button onclick="app.closeUpdateFoundModal()" aria-label="Kapat" class="text-slate-300 hover:text-white p-1 rounded-full text-2xl leading-none cursor-pointer shrink-0">&times;</button>
@@ -1180,7 +1188,7 @@
         </svg>
       </button>
       <div class="flex items-center gap-2">
-        <span class="text-[11px] font-mono font-bold bg-sky-900/60 text-sky-300 px-2.5 py-0.5 rounded-full">v2.14.4 • Kuşluk</span>
+        <span class="text-[11px] font-mono font-bold bg-sky-900/60 text-sky-300 px-2.5 py-0.5 rounded-full">v2.14.5 • Kuşluk</span>
         <button id="onboardingSkipBtn" onclick="app.skipOnboarding()" class="text-xs font-bold text-slate-400 active:text-sky-300 px-2 py-1 transition-colors cursor-pointer">
           Atla
         </button>
