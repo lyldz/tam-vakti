@@ -17,3 +17,8 @@ test('Karttaki sürüm boş gelir ve app.currentVersion ile doldurulur', () => {
   assert.match(read('index.html'), /id="settingsBrandVersion"[^>]*><\/span>/);
   assert.match(read('js/app.js'), /set\("settingsBrandVersion", this\.currentVersion\)/);
 });
+
+test('Ayarlar üst satırında ikinci sürüm rozeti yoktur', () => {
+  const head = read('index.html').split('id="settingsModal"')[1].split('id="settingsBrandCard"')[0];
+  assert.doesNotMatch(head, /v\d+\.\d+\.\d+/);
+});
