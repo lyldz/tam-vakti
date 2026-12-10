@@ -4,108 +4,315 @@
 
 <h1 align="center">Tam Vakti</h1>
 
-> **Reklamsız, sade ve çevrimdışı çalışabilen Android namaz vakti uygulaması.** Lacivert & camgöbeği "Arctic" koyu tema.
+<p align="center">
+  <b>Reklamsız, sade ve çevrimdışı çalışabilen Android namaz vakti uygulaması.</b>
+</p>
 
-[![Build APK](https://github.com/lyldz/tam-vakti/actions/workflows/build-apk.yml/badge.svg)](https://github.com/lyldz/tam-vakti/actions/workflows/build-apk.yml)
-[![Sürüm](https://img.shields.io/github/v/release/lyldz/tam-vakti?label=S%C3%BCr%C3%BCm&color=22d3ee)](https://github.com/lyldz/tam-vakti/releases)
-[![Lisans](https://img.shields.io/badge/Lisans-MIT-blue.svg)](LICENSE)
+<p align="center">
+  <a href="https://github.com/lyldz/tam-vakti/actions/workflows/build-apk.yml"><img src="https://github.com/lyldz/tam-vakti/actions/workflows/build-apk.yml/badge.svg" alt="Build APK"></a>
+  <a href="https://github.com/lyldz/tam-vakti/releases/latest"><img src="https://img.shields.io/github/v/release/lyldz/tam-vakti?label=S%C3%BCr%C3%BCm&color=22d3ee" alt="Son sürüm"></a>
+  <img src="https://img.shields.io/badge/Android-7.0%2B-3DDC84?logo=android&logoColor=white" alt="Android 7.0+">
+  <img src="https://img.shields.io/badge/Kotlin-2.0.21-7F52FF?logo=kotlin&logoColor=white" alt="Kotlin 2.0.21">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/Lisans-MIT-blue.svg" alt="MIT Lisansı"></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/lyldz/tam-vakti/releases/latest"><b>APK indir</b></a> ·
+  <a href="#-özellikler">Özellikler</a> ·
+  <a href="#-kurulum">Kurulum</a> ·
+  <a href="https://lyldz.github.io/tam-vakti/">Gizlilik politikası</a>
+</p>
+
+---
+
+## 🔭 Genel bakış
+
+Tam Vakti; namaz vakitlerini, kıble yönünü ve aylık imsakiyeyi reklam, hesap ve izleme olmadan görmek isteyenler için geliştirilmiştir. İnternet varken vakitleri Aladhan API'den alır, internet yokken cihazdaki astronomi motoruyla hesaplar. Arayüz lacivert ve camgöbeği "Arctic" koyu temadır.
 
 Paket adı: `com.tamvakti.app`
+
+### Ekran görüntüleri
+
+<table>
+  <tr>
+    <th>Vakitler</th>
+    <th>Kıble</th>
+    <th>İmsakiye</th>
+  </tr>
+  <tr>
+    <td><img src="tools/store/screen-1-vakitler.png" alt="Ana ekran: güneş yayı, geri sayım ve altı vakit" width="240"></td>
+    <td><img src="tools/store/screen-2-kible.png" alt="Kıble pusulası ve günün kıble saati" width="240"></td>
+    <td><img src="tools/store/screen-3-imsakiye.png" alt="Aylık imsakiye çizelgesi" width="240"></td>
+  </tr>
+  <tr>
+    <th>Ayarlar</th>
+    <th>Kurulum</th>
+    <th></th>
+  </tr>
+  <tr>
+    <td><img src="tools/store/screen-4-ayarlar.png" alt="Ayarlar ekranı" width="240"></td>
+    <td><img src="tools/store/screen-5-kurulum.png" alt="Kurulum sihirbazının karşılama adımı" width="240"></td>
+    <td></td>
+  </tr>
+</table>
+
+> Görseller eski bir sürümden alınmıştır; güncel arayüz bazı ayrıntılarda farklıdır.
 
 ---
 
 ## ✨ Özellikler
 
-- ⏱️ **Canlı vakit takibi:** İmsak, Güneş, Öğle, İkindi, Akşam ve Yatsı. Bir sonraki vakte saniyelik geri sayım, güneş yolu yayı ve kaydırmasız ana sayfada 3x2 büyük vakit kutuları.
-- ⚠️ **Kerahat vakti uyarısı:** Kerahat vakitlerinde ana sayfada ikaz gösterilir.
-- 🔔 **Esnek uyarılar:** Her vakit için "vakit girince" ve "vakitten önce" bildirimi. Bildirimler **telefonun kendi bildirim sesiyle** gelir. Ses, Ayarlar'daki "Bildirim sesi" satırıyla telefonun kanal ayarından seçilir. Uygulamada ezan dosyası yoktur.
-- 🌐 **Offline-first:** İnternet varken güncel vakitleri alır. İnternet yokken yerleşik astronomi motoruyla hesaplamaya devam eder. Yazı tipleri ve Tailwind pakete gömülüdür.
-- 📍 **Konum:** GPS ile otomatik konum ya da il/ilçeyi listeden seçme. İhtiyat süreleri Ayarlar'dan ayarlanır.
-- 🧭 **Kıble pusulası:** Telefonun sensörleriyle Kâbe yönünü gösterir. Kullanım öncesi kalibrasyon ister. Kâbe'ye mesafeyi ve günün kıble saatini de gösterir.
-- 🧙 **Kurulum sihirbazı:** Konum, bildirim, tam zamanlı alarm, pil muafiyeti ve Rahatsız Etmeyin izinlerini adım adım ister. Her izin için durum rozeti gösterir (Verildi / Reddedildi / Ayarlara git). Ayarlar'dan yeniden başlatılabilir. Akış `docs/KURULUM.md` içinde anlatılmıştır.
-- 🧩 **7 ana ekran widget'ı:** Sıradaki Vakit, Geri Sayım (2x1), Günün Vakitleri (4x1, yatay), Vakit Listesi (dikey), Büyük Panel (4x2), Saat ve Vakit, Sade (şeffaf). Hepsi Arctic koyu; geri sayım saniye saniye işler, sıradaki vakit vurgulanır.
-- 🛡️ **Reklamsız, izleyicisiz:** Hesap, reklam veya takip yok.
+### Vakitler
+
+- İmsak, Güneş, Öğle, İkindi, Akşam ve Yatsı; sonraki vakte canlı geri sayım ve güneş yolu yayı
+- **Detay** ve **Sade** olmak üzere iki ana ekran görünümü
+- Kerahat vakti uyarısı
+- Aylık imsakiye çizelgesi ve hicri tarih
+- 7 hesaplama yöntemi: Diyanet, MWL, ISNA, Ümmü'l-Kurâ, Mısır, Karaçi, Singapur/Malezya. Varsayılan "Otomatik" seçeneği yöntemi konuma göre belirler
+- İhtiyat (temkin) dakikası ayarı
+
+### Konum ve kıble
+
+- GPS ile konum ya da listeden seçim (81 il, 1002 ilçe)
+- İsteğe bağlı otomatik konum güncelleme
+- Kıble pusulası: sensör kalibrasyonu, Kâbe'ye mesafe, hizalanınca titreşim ve günün kıble saati
+
+### Bildirimler
+
+- Her vakit için ayrı "vakit girince" ve "vakitten önce" uyarısı
+- Telefonun bildirim sesi ya da uygulamayla gelen 10 özgün sentez ton (uygulamada ezan kaydı yoktur)
+- Sabit bildirimde canlı sayaç
+- İsteğe bağlı tam ekran vakit bildirimi
+- Vakitte telefonu titreşime alıp sonra eski haline döndürme; Cuma için ayrı süre
+- Yeniden başlatma, güncelleme ve saat değişikliğinden sonra alarmların yeniden kurulması
+
+### Ana ekran widget'ları
+
+Sıradaki Vakit · Geri Sayım · Günün Vakitleri · Vakit Listesi · Büyük Panel · Saat ve Vakit · Sade (Şeffaf)
+
+### Kurulum ve yönetim
+
+- İzinleri adım adım isteyen, durum gösteren kurulum sihirbazı
+- Ayarları JSON olarak dışa/içe aktarma ve varsayılanlara sıfırlama
+- GitHub sürümünde uygulama içi güncelleme
 
 ---
 
-## 📦 İndirme ve kurulum
+## 🧱 Teknoloji ve mimari
 
-1. **[Releases](https://github.com/lyldz/tam-vakti/releases)** sayfasına gidin.
-2. En güncel sürümün `.apk` dosyasını telefonunuza indirin.
-3. APK'ya dokunup kurulumu tamamlayın. Gerekirse "bilinmeyen kaynaklardan kuruluma izin ver" seçeneğini açın.
-4. GitHub APK'sı yeni sürümleri uygulama içinden denetler.
+| Katman | Teknoloji |
+|---|---|
+| Arayüz | HTML, CSS, JavaScript; pakete gömülü Tailwind ve yazı tipleri |
+| Yerel katman | Kotlin 2.0.21, Android WebView ve `AndroidBridge` JS köprüsü |
+| Derleme | Android Gradle Plugin 8.9.1, Gradle 8.11.1, JDK 17 |
+| Android | `minSdk` 24, `targetSdk` / `compileSdk` 36 |
+| Test araçları | `node:test`, `playwright-core` |
+| CI/CD | GitHub Actions |
 
-İki dağıtım türü vardır:
+```mermaid
+flowchart LR
+    subgraph WEB["WebView arayüzü (www/)"]
+        APP["app.js"]
+        ENGINE["prayer-engine.js"]
+        QIBLA["compass.js"]
+        SETTINGS["settings-store.js"]
+        APP --> ENGINE
+        APP --> QIBLA
+        APP --> SETTINGS
+    end
 
-| Dağıtım | Çıktı | Kendini güncelleme |
-|---|---|---|
-| `github` | APK | Var |
-| `play` | AAB (Google Play) | Yok |
+    subgraph NATIVE["Kotlin katmanı"]
+        MAIN["MainActivity"]
+        SCHED["Scheduler"]
+        STORE[("Store")]
+        RECEIVER["AlarmReceiver"]
+        NOTIFS["Notifs"]
+        SILENCER["Silencer"]
+        FULL["PrayerAlertActivity"]
+        WIDGETS["Widgets"]
+    end
 
----
+    APP <-->|AndroidBridge| MAIN
+    MAIN --> SCHED
+    SCHED --> STORE
+    SCHED -->|AlarmManager| RECEIVER
+    RECEIVER --> NOTIFS
+    RECEIVER --> SILENCER
+    NOTIFS --> FULL
+    STORE --> WIDGETS
 
-## 🏷️ Sürümleme (SemVer)
-
-- **`versionName`:** `MAJOR.MINOR.PATCH` (ör. `2.7.2`, Git etiketi: `v2.7.2`); her minor sürümün bir kod adı vardır (`CODENAMES`)
-- **`versionCode`:** her sürümde +100
-- Etiket (`vX.Y.Z`) push edildiğinde **GitHub Actions** APK'yı bulutta derler ve Releases sayfasına ekler.
-- Uygulama içi güncelleme denetimi etiketleri bu şemayla karşılaştırır.
-
-Yeni sürüm çıkarmak için:
-
-```bash
-./release.sh feature   # yeni minor (2.7.2 -> 2.8.0, yeni kod adı)
-./release.sh fix       # yalnızca düzeltme (2.7.2 -> 2.7.3)
-./release.sh 2.7.3     # ya da sürümü kendiniz verin (--dry: denemeyi göster)
+    ENGINE -.->|çevrimiçiyken| ALADHAN["Aladhan API"]
+    APP -.->|ilçe adı, isteğe bağlı| GEO["BigDataCloud"]
+    APP -.->|güncelleme, github sürümü| GH["GitHub Releases"]
 ```
 
-Betik `build.gradle.kts`, `www/index.html` rozetleri ve `app.js` sürümünü günceller, `notes/<etiket>.md` dosyasını sürüm notu olarak kullanır.
+Arayüz önümüzdeki günlerin olaylarını (varsayılan 30 gün) üretip yerel katmana aktarır. `Scheduler` bunlardan en yakın 120 tanesini kurar ve pencereyi alarmlar ilerledikçe kaydırır.
 
----
-
-## 🛠️ Geliştirme
-
-Uygulama, yerel bir Android WebView kabuğunun içinde çalışan HTML/CSS/JS arayüzünden oluşur.
-
-- Web varlıklarını (`www/`) değiştirdikten sonra Android'in gömülü kopyasıyla eşitleyin: `cp -r www/* android/app/src/main/assets/www/`. Silinen dosyaları iki yerden de silin.
-- JS dosyalarını `node --check www/js/<dosya>.js` ile denetleyin.
-- **İmza anahtarı depoda yoktur.** GitHub Secrets (`KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`) veya yerel `android/keystore.properties` kullanılır.
-- Proje bağlamı ve kurallar için `AGENTS.md`, yapılacaklar için `TODO.md` dosyasına bakın.
-
----
-
-## 📂 Proje yapısı
+### Dizin yapısı
 
 ```
 tam-vakti/
-├── .github/workflows/build-apk.yml   # APK derleme ve Releases CI/CD
-├── android/                          # Android (Gradle/Kotlin) projesi
-│   └── app/src/main/
-│       ├── java/com/tamvakti/app/    # MainActivity, Scheduler, Notifs, Widget...
-│       └── assets/www/               # www/ klasörünün gömülü kopyası
-├── www/                              # Uygulama arayüzü
-│   ├── index.html
-│   ├── css/
-│   ├── lib/tailwind/                 # Yerel Tailwind
-│   └── js/
-│       ├── app.js                    # Ana denetleyici
-│       ├── prayer-engine.js          # Vakit ve astronomi hesaplama motoru
-│       ├── compass.js                # Kıble pusulası
-│       └── cities.js                 # İl/ilçe koordinatları
-├── docs/                             # Gizlilik politikası, kurulum şeması
+├── .github/workflows/build-apk.yml   # Derleme ve yayın
+├── android/                          # Gradle / Kotlin projesi
+│   └── app/src/
+│       ├── main/java/com/tamvakti/app/   # Yerel katman
+│       ├── main/assets/www/              # www/ klasörünün gömülü kopyası
+│       ├── main/res/                     # Widget düzenleri, tonlar, simgeler
+│       └── github/                       # Yalnızca GitHub sürümü (güncelleyici izni)
+├── www/                              # Arayüz kaynağı (index.html, css/, js/, lib/, assets/)
+├── tools/                            # Testler, ekran görüntüsü ve simge/ses üreticileri
+├── docs/                             # Gizlilik politikası, kurulum şeması, raporlar
+├── notes/                            # Sürüm notları
 ├── store/PLAY_STORE.md               # Google Play mağaza metinleri
-├── tools/                            # Test ve görsel üretim araçları
-├── release.sh                        # Sürümleme ve yayın betiği
-├── AGENTS.md  TODO.md  (HANDOFF.md → AGENTS.md)
+├── release.sh  CODENAMES             # Sürümleme
 └── LICENSE
 ```
 
 ---
 
+## 🚀 Kurulum
+
+### Telefona kurulum
+
+1. [Releases](https://github.com/lyldz/tam-vakti/releases/latest) sayfasından en güncel `.apk` dosyasını indirin (Android 7.0 ve üstü).
+2. APK'ya dokunun; gerekirse "bilinmeyen kaynaklardan kuruluma izin ver" seçeneğini açın.
+3. Kurulum sihirbazını tamamlayın.
+
+| Dağıtım | Çıktı | Uygulama içi güncelleme |
+|---|---|---|
+| `github` | APK (Releases) | Var |
+| `play` | AAB (CI artifact'ı, Google Play için) | Yok |
+
+### Geliştirme ortamı
+
+**Önkoşullar**
+
+- Git
+- JDK 17
+- Android SDK, API 36 (`ANDROID_HOME` ya da `android/local.properties` ile tanımlı)
+- Node.js 20 ve üstü (yalnızca testler ve `tools/` için)
+
+**Derleme**
+
+```bash
+git clone https://github.com/lyldz/tam-vakti.git
+cd tam-vakti
+
+# Web dosyalarını Android projesine eşitleyin
+cp -r www/. android/app/src/main/assets/www/
+
+# GitHub sürümünün debug APK'sı
+cd android
+./gradlew assembleGithubDebug
+```
+
+Çıktı `android/app/build/outputs/apk/github/debug/` altında oluşur.
+
+**İmzalı yayın derlemesi**
+
+```bash
+cd android
+./gradlew assembleGithubRelease bundlePlayRelease
+```
+
+İmza anahtarı depoda yoktur. Aşağıdaki ortam değişkenlerini ya da git'e eklenmeyen `android/keystore.properties` dosyasını (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`) kullanın. Ortam değişkenleri önceliklidir. Anahtar tanımlı değilse yayın derlemesi debug anahtarıyla imzalanır; bu çıktı **dağıtılmamalıdır**.
+
+| Değişken | Zorunlu mu? | Açıklama | Örnek Değer |
+|---|---|---|---|
+| `TAMVAKTI_KEYSTORE_FILE` | İmzalı yayın için | Anahtar deposunun yolu | `/path/to/release.jks` |
+| `TAMVAKTI_KEYSTORE_PASSWORD` | İmzalı yayın için | Anahtar deposu parolası | `your-store-password` |
+| `TAMVAKTI_KEY_ALIAS` | İmzalı yayın için | Anahtar takma adı | `your-key-alias` |
+| `TAMVAKTI_KEY_PASSWORD` | İmzalı yayın için | Anahtar parolası | `your-key-password` |
+| `CHROME_PATH` | Hayır | `tools/` betiklerinin kullanacağı Chromium yolu | `/usr/bin/chromium` |
+
+GitHub Actions için karşılık gelen Secrets: `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`.
+
+---
+
+## 🧭 Kullanım ve yapılandırma
+
+### İlk açılış
+
+Sihirbaz sırasıyla konum, bildirim, tam zamanlı alarm, pil muafiyeti ve Rahatsız Etmeyin erişimini ele alır; ardından tercihleri sorar. Konum adımı zorunludur, diğer izinler ertelenebilir. Ayrıntılar: [docs/KURULUM.md](docs/KURULUM.md).
+
+### Ayarlar
+
+| Bölüm | Başlıca seçenekler |
+|---|---|
+| Konum ve Vakit | Konum, otomatik güncelleme, hesaplama yöntemi, ihtiyat |
+| Bildirimler | Vakit uyarıları, ses, sabit bildirim, sessize alma, kerahat, tam ekran bildirim |
+| Görünüm ve Sistem | Detay / Sade görünüm, sistem izinleri, test ve sorun giderme |
+| Gelişmiş Ayarlar & Yedekleme | Saniye, hicri tarih ve güneş yayı gösterimi; süre ve zaman aşımı ayarları; JSON yedekleme |
+
+Uyarılar gecikiyorsa **Ayarlar › Sistem izinleri** altından tam zamanlı alarm, pil ve arka plan ayarlarını kontrol edin.
+
+### Gizlilik
+
+Konum ve ayarlar cihazda saklanır. İnternet varken vakit için Aladhan'a koordinat ve tarih, ilçe adı için BigDataCloud'a koordinat gönderilir; çevrimiçi ilçe adı sorgusu Ayarlar'dan kapatılabilir. GitHub sürümü güncelleme denetimi için GitHub'a bağlanır. Tam metin: [Gizlilik politikası](https://lyldz.github.io/tam-vakti/).
+
+---
+
+## 🛠️ Geliştirme
+
+`www/` değiştiğinde Android kopyasını eşitleyin (silinen dosyaları iki yerden de silin) ve denetleyin:
+
+```bash
+cp -r www/. android/app/src/main/assets/www/
+diff -rq www android/app/src/main/assets/www
+for f in www/js/*.js; do node --check "$f"; done
+```
+
+Testler:
+
+```bash
+cd tools
+npm test          # ayar ve vakit motoru birim testleri
+npm install       # aşağıdaki tarayıcı tabanlı araçlar için
+npm run smoke     # duman testi
+npm run fit       # ekrana sığma denetimi
+npm run store     # mağaza görsellerini yeniden üretir
+```
+
+`smoke`, `fit` ve `store` için bir Chromium gerekir: Playwright önbelleğindeki kurulum bulunur ya da `CHROME_PATH` ile gösterilir.
+
+Proje kuralları için [AGENTS.md](AGENTS.md), mimari özet için [PROJE_REHBERI.md](PROJE_REHBERI.md), yapılacaklar için [TODO.md](TODO.md) dosyasına bakın.
+
+### Sürümleme ve yayın
+
+- `versionName` `MAJOR.MINOR.PATCH` biçimindedir; her minor sürümün [CODENAMES](CODENAMES) dosyasında bir kod adı vardır.
+- `versionCode` her sürümde 100 artar.
+- `main` dalına push deneme derlemesi üretir; `vX.Y.Z` etiketi GitHub Release oluşturur. Sürüm notu `notes/<etiket>.md` dosyasından alınır.
+
+```bash
+./release.sh feature --dry   # ne yapılacağını gösterir, hiçbir şeyi değiştirmez
+./release.sh feature         # yeni minor sürüm
+./release.sh fix             # düzeltme sürümü
+./release.sh major           # büyük sürüm
+./release.sh X.Y.Z           # sürümü elle belirtme
+```
+
+> [!WARNING]
+> `--dry` olmadan çalıştırılan betik tüm değişiklikleri commit'ler (`git add .`), `main` dalına push eder ve etiketi gönderir.
+
+---
+
+## 🗺️ Yol haritası
+
+[PROJE_REHBERI.md](PROJE_REHBERI.md) ve [TODO.md](TODO.md) dosyalarında kayıtlı, henüz tamamlanmamış işler:
+
+- [ ] İsteğe bağlı arka plan konum takibi (yalnızca GitHub sürümü; beklemede)
+- [ ] Ramazan modu: sahur ve iftar sayacı ile uyarıları (beklemede)
+- [ ] Lisansı kesinleşirse kısa tekbir klibi
+- [ ] Google Play yayını (ertelendi)
+- [ ] İsteğe bağlı, tek seferlik "Destekçi" modeli ([docs/GELIR-MODELI.md](docs/GELIR-MODELI.md))
+
+---
+
 ## 🙏 Kaynaklar
 
-Vakit verisi: Aladhan API. Yazı tipleri: Plus Jakarta Sans, JetBrains Mono, Amiri (SIL OFL).
+- Vakit verisi: [Aladhan API](https://aladhan.com/)
+- Yazı tipleri: Plus Jakarta Sans, JetBrains Mono, Amiri (SIL OFL)
 
 ## 📄 Lisans
 
-[MIT Lisansı](LICENSE).
+[MIT Lisansı](LICENSE) · Copyright (c) 2026 Tam Vakti
