@@ -63,7 +63,7 @@ Katı SemVer `MAJOR.MINOR.PATCH`. **Sürüm numarasını kullanıcıya sorma; de
 ## Durum (güncel: 2026-12-15; GitHub doğrulaması)
 - `main`: **v2.14.5 Kuşluk** (`versionCode`: 25000, commit `dec3a7dd`). Bu sürüm kodu henüz yayınlanmadı.
 - Son GitHub Release: **v2.14.4 Kuşluk** (`versionCode`: 24900), 2026-12-07.
-- Son `main` CI derlemesi başarılı (2026-12-10, [Actions run 48539661241](https://github.com/lyldz/tam-vakti/actions/runs/48539661241)); açık PR yok.
+- Son `main` CI derlemesi başarılı (2026-12-10, [Actions run 48539661241](https://github.com/lyldz/tam-vakti/actions/runs/48539661241)); denetim başında açık PR yoktu, bu güncelleme [PR #8](https://github.com/lyldz/tam-vakti/pull/8) olarak birleştirilebilir durumda.
 - `v2.14.2`'de 320×568 gibi çok kısa ekranlarda ana ekranın alttan taşması (`@media (max-height: 600px)`) giderilmişti.
 - BEKLEMEDE, kullanıcıya HATIRLAT: arka plan konum takibi (opsiyonel anahtar, yalnızca github flavor). Rapor: `docs/ARKA-PLAN-KONUM-RAPORU.md`. Kullanıcı karar verince yapılır.
 - Sırada (`TODO.md`): Ramazan modu (beklemede, "erken" denildi); gerçek kısa tekbir klibi (`[!]`, lisans); Google Play hazırlığı (ertelendi, `store/PLAY_STORE.md`).

@@ -3,7 +3,7 @@
 > **Son Güncelleme:** 2026-12-15 • **`main`:** `v2.14.5` (`versionCode = 25000`, `dec3a7dd`) • **Son yayın:** `v2.14.4` (`versionCode = 24900`) • **Lisans:** `MIT`
 > *Not: Proje kurallarının birincil bağlam dosyası [`AGENTS.md`](AGENTS.md), kronolojik proje hafızası [`tamvakti.md`](tamvakti.md) dosyasıdır; bu rehber hızlı mimari özet sunar.*
 
-GitHub durumu (`2026-12-15`): `main` derlemesinin son CI çalışması başarılı ([run 48539661241](https://github.com/lyldz/tam-vakti/actions/runs/48539661241)); açık PR yok. `v2.14.5` henüz release değil.
+GitHub durumu (`2026-12-15`): `main` derlemesinin son CI çalışması başarılı ([run 48539661241](https://github.com/lyldz/tam-vakti/actions/runs/48539661241)); denetim başında açık PR yoktu. Bu doküman güncellemesi [PR #8](https://github.com/lyldz/tam-vakti/pull/8) olarak açık ve birleştirilebilir. `v2.14.5` henüz release değil.
 
 ---
 
