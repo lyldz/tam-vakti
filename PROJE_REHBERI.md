@@ -1,7 +1,9 @@
 # Tam Vakti — Proje Rehberi & Mimari Dokümantasyonu
 
-> **Son Güncelleme:** 2026-12-01 • **Aktif Sürüm:** `v2.14.3` · **Kuşluk** (`versionCode = 24800`) • **Ana Dal:** `main` (`e6d6ebd`) • **Lisans:** `MIT`
+> **Son Güncelleme:** 2026-12-15 • **`main`:** `v2.14.5` (`versionCode = 25000`, `dec3a7dd`) • **Son yayın:** `v2.14.4` (`versionCode = 24900`) • **Lisans:** `MIT`
 > *Not: Proje kurallarının birincil bağlam dosyası [`AGENTS.md`](AGENTS.md), kronolojik proje hafızası [`tamvakti.md`](tamvakti.md) dosyasıdır; bu rehber hızlı mimari özet sunar.*
+
+GitHub durumu (`2026-12-15`): `main` derlemesinin son CI çalışması başarılı ([run 48539661241](https://github.com/lyldz/tam-vakti/actions/runs/48539661241)); açık PR yok. `v2.14.5` henüz release değil.
 
 ---
 
@@ -39,7 +41,7 @@
 ### B. Native Android, Araçlar & CI/CD
 | Dosya / Klasör | Görev |
 |---|---|
-| `android/app/build.gradle.kts` | `com.tamvakti.app`, `minSdk 24`, `targetSdk/compileSdk 36`, JDK 17, `v2.14.3` (`24800`), `github` & `play` flavor'ları, kalıcı release imzası. |
+| `android/app/build.gradle.kts` | `com.tamvakti.app`, `minSdk 24`, `targetSdk/compileSdk 36`, JDK 17, `main` üzerinde `v2.14.5` (`25000`), `github` & `play` flavor'ları, kalıcı release imzası. |
 | `android/app/src/main/java/com/tamvakti/app/*.kt` | 10 Kotlin sınıfı (`MainActivity`, `Scheduler`, `AlarmReceiver`, `BootReceiver`, `Notifs`, `PrayerAlertActivity`, `Silencer`, `Store`, `Widgets`, `PrayerWidget`). |
 | `android/app/src/main/res/raw/tone_*.wav` | 10 özgün telifsiz sentez bildirim sesi (ezan kaydı yok). |
 | `release.sh`, `CODENAMES`, `notes/v*.md` | Tek komutla SemVer sürüm betiği, kod adı tablosu (`2.14 Kuşluk`, `3.0 Fecr`) ve Türkçe sürüm notları. |
@@ -55,7 +57,7 @@
 - [x] 6 vakit + saniyelik geri sayım, güneş yolu yayı, Sade/Detay kipleri, kerahat uyarısı ve aylık imsakiye.
 - [x] 7 hesaplama yöntemi (varsayılan Otomatik), çevrimdışı astronomi + Aladhan API, 81 il / 1002 ilçe + GPS.
 - [x] Zorunlu kalibrasyonlu kıble pusulası + Kıble Saati, 30 günlük kayan pencereli alarm motoru (`WINDOW = 120`), 10 özgün sentez ton, sabit & tam ekran bildirim, otomatik DND.
-- [x] 7 Arctic ana ekran widget'ı, kurulum sihirbazı, JSON yedekleme/geri yükleme, `github` güncelleyici + `play` AAB flavor'ı ve 14/14 ayar birim testi (`v2.14.3`).
+- [x] 7 Arctic ana ekran widget'ı, kurulum sihirbazı, JSON yedekleme/geri yükleme, `github` güncelleyici + `play` AAB flavor'ı ve 14/14 ayar birim testi (`main`, `v2.14.5`).
 
 ### Yarım Kalan / Beklemede Olan İşler (`TODO.md` & `AGENTS.md`)
 - [ ] **Arka Plan Konum Takibi (BEKLEMEDE — kullanıcıya hatırlat):** Yalnızca `github` flavor için isteğe bağlı anahtar (`docs/ARKA-PLAN-KONUM-RAPORU.md`).
