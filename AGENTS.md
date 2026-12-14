@@ -60,9 +60,11 @@ Katı SemVer `MAJOR.MINOR.PATCH`. **Sürüm numarasını kullanıcıya sorma; de
 - Android 16 Canlı Güncelleme v2.7.2'de denendi, Xiaomi'de başarısız oldu, v2.7.4'te kaldırıldı. İstenmedikçe önerme.
 - Güvenlik: WebView dosya erişimi kapalı, dış bağlantılar tarayıcıda açılır, APK indirme yalnızca GitHub'dan (`docs/GUVENLIK.md`).
 
-## Durum (güncel: 2026-11-26)
-- Yayında: **v2.14.2 Kuşluk** (`versionCode`: 24700). Önceki: **v2.14.1 Kuşluk** (zamanlama ayarları ve temizlik, telefonda doğrulandı).
-- `v2.14.2` ile: 320×568 gibi çok kısa ekranlarda ana ekranın alttan taşması (`@media (max-height: 600px)`) giderildi.
+## Durum (güncel: 2026-12-15; GitHub doğrulaması)
+- `main`: **v2.14.5 Kuşluk** (`versionCode`: 25000, commit `dec3a7dd`). Bu sürüm kodu henüz yayınlanmadı.
+- Son GitHub Release: **v2.14.4 Kuşluk** (`versionCode`: 24900), 2026-12-07.
+- Son `main` CI derlemesi başarılı (2026-12-10, [Actions run 48539661241](https://github.com/lyldz/tam-vakti/actions/runs/48539661241)); denetim başında açık PR yoktu, bu güncelleme [PR #8](https://github.com/lyldz/tam-vakti/pull/8) olarak birleştirilebilir durumda.
+- `v2.14.2`'de 320×568 gibi çok kısa ekranlarda ana ekranın alttan taşması (`@media (max-height: 600px)`) giderilmişti.
 - BEKLEMEDE, kullanıcıya HATIRLAT: arka plan konum takibi (opsiyonel anahtar, yalnızca github flavor). Rapor: `docs/ARKA-PLAN-KONUM-RAPORU.md`. Kullanıcı karar verince yapılır.
 - Sırada (`TODO.md`): Ramazan modu (beklemede, "erken" denildi); gerçek kısa tekbir klibi (`[!]`, lisans); Google Play hazırlığı (ertelendi, `store/PLAY_STORE.md`).
 

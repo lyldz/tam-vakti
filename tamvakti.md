@@ -130,9 +130,11 @@ Bu dosya, Tam Vakti uygulamasının **canlı hafıza ve takip dosyasıdır**: ya
   - Gerçek cihazda `v2.13.9` sorunsuz kuruldu (Play Protect uyarısı vermedi).
 
 ## Kaldığımız Yer (Sonraki Oturum İçin)
-- **Son etiketli sürüm (`main`):** `v2.14.0` (`2e9e97c`) — merkezi ayar deposu, 10 dinamik ayar anahtarı, JSON yedekleme ve sıfırlama. Öncesi: `v2.13.11` (`7fa3038`), `v2.13.10` ("Seher", `versionCode: 24300`).
-- **Aktif dal (`ccr-5bbed883-gj8mzh`):** `929082b` — konum/güncelleme/alarm zamanlamaları, çevrimiçi geocode anahtarı, tam ekran uyarısında ekranı açık tutma ve otomatik kapanma süreleri yapılandırılabilir hale getirildi (`2452dec`, `929082b`).
+- **GitHub `main` durumu (2026-12-15):** `v2.14.5` (`versionCode: 25000`, commit `dec3a7dd`). Son yayın `v2.14.4` (`versionCode: 24900`, 2026-12-07); `v2.14.5` henüz yayınlanmadı.
+- **CI ve PR durumu:** Son `main` CI derlemesi başarılı (10 Aralık 2026, [Actions run 48539661241](https://github.com/lyldz/tam-vakti/actions/runs/48539661241)); denetim başında açık PR yoktu, bu güncelleme [PR #8](https://github.com/lyldz/tam-vakti/pull/8) olarak açık ve birleştirilebilir.
+- **Sonraki oturum için dal:** Takip edilecek güncel dal `main`; önceki `ccr-5bbed883-gj8mzh` dalındaki çalışmalar birleştirilmiş durumda.
 - **Tamamlanan inceleme ve iyileştirmeler:** Ana ekran Sade/Detay modu, güneş yayı, kıble pusulası, bildirim/tam ekran/simgeler, Ayarlar sadeleştirme, 2 adımlı şehir seçici, logo ufuk cilası, aylık imsakiye, widget'lar, bildirim hijyeni & otomatik sessiz, güncelleme iptal kilidi, eski bildirimlerin otomatik temizlenmesi, yeni GPS konum kartı, alt yüzer SVG cam toast, merkezi ayar deposu + JSON yedekleme ve kararlılık düzeltmeleri (`Scheduler` `@Synchronized`, `MainActivity` akış/bağlantı güvenliği, `compass.js`).
+- **`v2.14.5` değişikliği:** Ayarlar ekranının tepesine marka/sürüm kartı eklendi (Tam Vakti PR [#7](https://github.com/lyldz/tam-vakti/pull/7), 2026-12-10'da `main`'e birleştirildi).
 - **Google Play aşamasına bırakılanlar:** Yurt dışı konum seçimi, Play (`play` flavor) AAB yayın hazırlığı.
 
 ## Yapılacak / Düzeltilecek Listesi (Hatırlatılacak)
