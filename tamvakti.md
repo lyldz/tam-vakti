@@ -10,6 +10,8 @@ Bu dosya, Tam Vakti uygulamasının **canlı hafıza ve takip dosyasıdır**: ya
 
 ## 24 Aralık 2026 — Depo incelemesi
 
+**Sürüm:** [v2.14.6 Kuşluk](https://github.com/lyldz/tam-vakti/releases/tag/v2.14.6) (`versionCode` 25100) yayımlandı. APK imzası v2.14.4 ile eşleşti. [Play AAB derleme çıktısı](https://github.com/lyldz/tam-vakti/actions/runs/51462818403) hazır.
+
 Geciken vakit yanıtları, eksik takvimler, otomatik titreşim bitişi, WebView ve yedek sınırları, APK güncellemesi, kısa ekran taşması ve PR derlemesi ele alındı. Çalışma akışı ve kalan işler [inceleme raporunda](docs/raporlar/depo-incelemesi-2026-12-24.md). Telefonda denenmedi.
 
 ## Aşama 1 — Güvenilirlik, Pil ve Kullanım Düzeltmeleri (2026-11-21)
