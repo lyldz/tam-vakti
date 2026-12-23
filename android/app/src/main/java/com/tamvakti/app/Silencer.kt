@@ -14,7 +14,9 @@ object Silencer {
         return nm.isNotificationPolicyAccessGranted
     }
 
-    fun start(ctx: Context, untilMillis: Long = 0L) {
+    @Synchronized
+    fun start(ctx: Context, untilMillis: Long) {
+        if (untilMillis <= System.currentTimeMillis()) return
         if (!hasPolicyAccess(ctx)) return
         val am = ctx.getSystemService(Context.AUDIO_SERVICE) as AudioManager
         val p = Store.prefs(ctx)
@@ -22,15 +24,14 @@ object Silencer {
         if (am.ringerMode == AudioManager.RINGER_MODE_NORMAL && !p.getBoolean(KEY, false)) {
             try {
                 am.ringerMode = AudioManager.RINGER_MODE_VIBRATE
-                val ed = p.edit().putBoolean(KEY, true)
-                if (untilMillis > 0L) ed.putLong(KEY_UNTIL, untilMillis) else ed.remove(KEY_UNTIL)
-                ed.apply()
+                p.edit().putBoolean(KEY, true).putLong(KEY_UNTIL, untilMillis).apply()
             } catch (e: SecurityException) {
             }
         }
     }
 
     /** Telefon namaz esnasında kapanıp açıldıysa ve sessize alma süresi dolduysa sesi geri açar. */
+    @Synchronized
     fun endIfExpired(ctx: Context) {
         val p = Store.prefs(ctx)
         if (!p.getBoolean(KEY, false)) return
@@ -40,17 +41,19 @@ object Silencer {
         }
     }
 
+    @Synchronized
     fun end(ctx: Context) {
         val p = Store.prefs(ctx)
         if (!p.getBoolean(KEY, false)) return
-        p.edit().putBoolean(KEY, false).remove(KEY_UNTIL).apply()
         val am = ctx.getSystemService(Context.AUDIO_SERVICE) as AudioManager
         // Kullanıcı bu arada kendisi değiştirdiyse dokunma
         if (am.ringerMode == AudioManager.RINGER_MODE_VIBRATE) {
             try {
                 am.ringerMode = AudioManager.RINGER_MODE_NORMAL
             } catch (e: SecurityException) {
+                return
             }
         }
+        p.edit().remove(KEY).remove(KEY_UNTIL).apply()
     }
 }

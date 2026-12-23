@@ -25,6 +25,7 @@ import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import android.hardware.GeomagneticField
+import org.json.JSONObject
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
@@ -36,13 +37,22 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import android.view.ViewGroup
 import android.widget.FrameLayout
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileOutputStream
+import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
 import kotlin.concurrent.thread
 
 class MainActivity : AppCompatActivity(), SensorEventListener {
+
+    private companion object {
+        const val MAX_BACKUP_BYTES = 512 * 1024
+        const val MAX_UPDATE_BYTES = 64L * 1024 * 1024
+        const val APP_PAGE = "file:///android_asset/www/index.html"
+        val RELEASE_TAG = Regex("""v\d+\.\d+\.\d+""")
+    }
 
     private lateinit var webView: WebView
     private val LOCATION_PERMISSION_REQUEST = 1001
@@ -63,7 +73,8 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         pendingExportJson = null
         if (uri != null && json != null) {
             try {
-                contentResolver.openOutputStream(uri)?.use { out ->
+                val stream = contentResolver.openOutputStream(uri) ?: throw IOException("Yedek dosyası açılamadı")
+                stream.use { out ->
                     out.write(json.toByteArray(Charsets.UTF_8))
                 }
                 if (::webView.isInitialized) {
@@ -82,10 +93,20 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
     ) { uri ->
         if (uri == null || !::webView.isInitialized) return@registerForActivityResult
         try {
-            val bytes = contentResolver.openInputStream(uri)?.use { it.readBytes() }
-            if (bytes != null && bytes.size <= 512 * 1024) {
-                val text = String(bytes, Charsets.UTF_8)
-                val quoted = org.json.JSONObject.quote(text)
+            val stream = contentResolver.openInputStream(uri) ?: throw IOException("Yedek dosyası açılamadı")
+            val text = stream.use { input ->
+                val out = ByteArrayOutputStream()
+                val buffer = ByteArray(8192)
+                while (true) {
+                    val count = input.read(buffer, 0, minOf(buffer.size, MAX_BACKUP_BYTES + 1 - out.size()))
+                    if (count < 0) break
+                    out.write(buffer, 0, count)
+                    if (out.size() > MAX_BACKUP_BYTES) return@use null
+                }
+                String(out.toByteArray(), Charsets.UTF_8)
+            }
+            if (text != null) {
+                val quoted = JSONObject.quote(text)
                 webView.evaluateJavascript("window.app && window.app.importSettingsBackupText($quoted);", null)
             } else {
                 webView.evaluateJavascript("window.app && window.app.showToast('Geçersiz veya çok büyük yedek dosyası', '⚠️');", null)
@@ -185,8 +206,9 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         webView.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(view: WebView, request: android.webkit.WebResourceRequest): Boolean {
                 val u = request.url
-                if (u.scheme == "file" && (u.path ?: "").startsWith("/android_asset/")) return false
-                if (u.scheme == "https" || u.scheme == "http") {
+                if (!request.isForMainFrame) return true
+                if (u.toString() == APP_PAGE) return false
+                if (u.scheme == "https") {
                     try {
                         startActivity(Intent(Intent.ACTION_VIEW, u).addCategory(Intent.CATEGORY_BROWSABLE))
                     } catch (e: Exception) {}
@@ -242,7 +264,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         webView.addJavascriptInterface(WebAppInterface(this), "AndroidBridge")
 
         // Yerel varlığı yükle
-        webView.loadUrl("file:///android_asset/www/index.html")
+        webView.loadUrl(APP_PAGE)
 
         // Geri tuşu yönetimi: önce açık modal/Kıble sekmesini kapat, yoksa uygulamadan çık
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
@@ -658,8 +680,11 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
             }
             // Yalnızca projenin kendi GitHub sürümlerinden indirmeye izin ver
             val uri = Uri.parse(downloadUrl)
+            val path = uri.pathSegments
             val allowed = uri.scheme == "https" && uri.host == "github.com" &&
-                (uri.path ?: "").startsWith("/lyldz/tam-vakti/")
+                uri.userInfo == null && (uri.port == -1 || uri.port == 443) &&
+                path.size == 6 && path.take(4) == listOf("lyldz", "tam-vakti", "releases", "download") &&
+                RELEASE_TAG.matches(path[4]) && '/' !in path[5] && path[5].endsWith(".apk")
             if (!allowed) {
                 activity.runOnUiThread {
                     activity.webView.evaluateJavascript("window.app && window.app.onUpdateDownloadError('Geçersiz indirme adresi');", null)
@@ -987,7 +1012,8 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
     fun startApkDownload(downloadUrl: String) {
         if (isApkDownloading) return
 
-        val cachedApk = File(cacheDir, "TamVakti-update.apk")
+        val updateDir = File(cacheDir, "updates")
+        val cachedApk = File(updateDir, "TamVakti-update.apk")
         if (downloadUrl == downloadedApkUrl && cachedApk.exists() && cachedApk.length() > 0L) {
             runOnUiThread {
                 if (!isFinishing && !isDestroyed && ::webView.isInitialized) {
@@ -1009,8 +1035,9 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         }
         thread {
             var connection: HttpURLConnection? = null
-            val tmpFile = File(cacheDir, "TamVakti-update.apk.tmp")
+            val tmpFile = File(updateDir, "TamVakti-partial.apk")
             try {
+                if (!updateDir.isDirectory && !updateDir.mkdirs()) throw IOException("Güncelleme klasörü açılamadı")
                 evalJs("window.app && window.app.onUpdateDownloadProgress(0, 'İndirme başlatılıyor...');")
 
                 val url = URL(downloadUrl)
@@ -1033,7 +1060,8 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
                     connection = null
                     val nu = Uri.parse(newUrl ?: "")
                     val h = nu.host ?: ""
-                    if (nu.scheme != "https" || !(h == "github.com" || h.endsWith(".githubusercontent.com"))) {
+                    if (nu.scheme != "https" || !(h == "github.com" || h.endsWith(".githubusercontent.com")) ||
+                        nu.userInfo != null || (nu.port != -1 && nu.port != 443)) {
                         evalJs("window.app && window.app.onUpdateDownloadError('Güvenli olmayan yönlendirme engellendi');")
                         return@thread
                     }
@@ -1053,8 +1081,9 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
                     return@thread
                 }
 
-                val fileLength = conn.contentLength
-                val apkFile = File(cacheDir, "TamVakti-update.apk")
+                val fileLength = conn.getHeaderField("Content-Length")?.toLongOrNull() ?: -1L
+                if (fileLength > MAX_UPDATE_BYTES) throw IOException("Güncelleme dosyası çok büyük")
+                val apkFile = cachedApk
                 if (tmpFile.exists()) tmpFile.delete()
 
                 var total: Long = 0
@@ -1066,6 +1095,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
 
                         while (input.read(data).also { count = it } != -1) {
                             total += count
+                            if (total > MAX_UPDATE_BYTES) throw IOException("Güncelleme dosyası çok büyük")
                             output.write(data, 0, count)
 
                             if (fileLength > 0) {
@@ -1080,9 +1110,13 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
                     }
                 }
 
-                if (fileLength > 0 && total < fileLength.toLong()) {
-                    throw java.io.IOException("İndirme tamamlanamadı")
+                if (total == 0L || (fileLength >= 0 && total != fileLength)) {
+                    throw IOException("İndirme tamamlanamadı")
                 }
+
+                @Suppress("DEPRECATION")
+                val archive = packageManager.getPackageArchiveInfo(tmpFile.absolutePath, 0)
+                if (archive?.packageName != packageName) throw IOException("İndirilen APK Tam Vakti paketine ait değil")
 
                 if (apkFile.exists()) apkFile.delete()
                 if (!tmpFile.renameTo(apkFile)) {
@@ -1102,8 +1136,8 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
                 e.printStackTrace()
                 try { if (tmpFile.exists()) tmpFile.delete() } catch (_: Exception) {}
                 downloadedApkUrl = null
-                val errMsg = (e.message ?: "Bilinmeyen hata").replace("\\", " ").replace("'", " ").replace("\n", " ")
-                evalJs("window.app && window.app.onUpdateDownloadError('$errMsg');")
+                val errMsg = JSONObject.quote(e.message ?: "Bilinmeyen hata")
+                evalJs("window.app && window.app.onUpdateDownloadError($errMsg);")
             } finally {
                 try { connection?.disconnect() } catch (_: Exception) {}
                 isApkDownloading = false
@@ -1138,9 +1172,9 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         } catch (e: Exception) {
             e.printStackTrace()
             downloadedApkUrl = null
-            val errMsg = (e.message ?: "Bilinmeyen hata").replace("\\", " ").replace("'", " ").replace("\n", " ")
+            val errMsg = JSONObject.quote("Kurulum başlatılamadı: ${e.message ?: "Bilinmeyen hata"}")
             if (!isFinishing && !isDestroyed && ::webView.isInitialized) {
-                webView.evaluateJavascript("window.app && window.app.onUpdateDownloadError('Kurulum başlatılamadı: $errMsg');", null)
+                webView.evaluateJavascript("window.app && window.app.onUpdateDownloadError($errMsg);", null)
             }
         }
     }

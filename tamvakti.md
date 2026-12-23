@@ -8,6 +8,10 @@ Bu dosya, Tam Vakti uygulamasının **canlı hafıza ve takip dosyasıdır**: ya
 
 ---
 
+## 24 Aralık 2026 — Depo incelemesi
+
+Geciken vakit yanıtları, eksik takvimler, otomatik titreşim bitişi, WebView ve yedek sınırları, APK güncellemesi, kısa ekran taşması ve PR derlemesi ele alındı. Çalışma akışı ve kalan işler [inceleme raporunda](docs/raporlar/depo-incelemesi-2026-12-24.md). Telefonda denenmedi.
+
 ## Aşama 1 — Güvenilirlik, Pil ve Kullanım Düzeltmeleri (2026-11-21)
 
 **Durum:** Tamamlandı ve **`v2.12.1` İşa** (`versionCode`: 23200) olarak GitHub Release yayınlandı.

@@ -17,6 +17,7 @@ Bir madde yapılamazsa `- [!]` ile işaretlenir ve altına nedeni yazılır.
 
 ## Tamamlananlar
 
+- [x] 2026-12-24 — Depo incelemesi ve vakit, alarm, WebView, yedek, güncelleme, kısa ekran ve CI düzeltmeleri. Bulgular ve açık işler: [depo incelemesi](docs/raporlar/depo-incelemesi-2026-12-24.md). Telefonda denenmedi.
 - [x] 2026-12-10 — Ayarlar tepesine marka kartı (simge + "Tam Vakti" + sürüm), v2.14.5 hazırlığı (#5). Telefonda denenmedi; sürüm yayını yapılmadı.
 - [x] 2026-11-26 — Tam ekran vakit bildirimi süreleri ayarlara taşındı (`fullScreenKeepScreenSec` 60 sn / 10–300, `fullScreenAutoCloseMin` 5 dk / 1–30): `settings-store.js`, `app.js`, `index.html`, `Store.kt`, `PrayerAlertActivity.kt` güncellendi, `www/` → `assets/www/` eşitlendi, `node --test` (13/13) ve `assembleDebug` geçti. Telefonda test edildi (2026-11-26).
 - [x] 2026-11-11 — Widget çeşitliliği (kullanıcı isteği): mevcut "Sıradaki Vakit"e ek 6 yeni ana ekran widget'ı: Geri Sayım (2x1), Günün Vakitleri (4x1 yatay, sıradaki vurgulu, geçenler soluk), Vakit Listesi (dikey, Yatsı'dan sonra "Yarın"), Büyük Panel (4x2: sıradaki + geri sayım + 6 vakit + tarih), Saat ve Vakit (TextClock + geri sayım), Sade (şeffaf, gölgeli yazı). Ortak kod `Widgets.kt`; her alarmda, senkronda, 30 dk'da bir ve gece yarısı (uyandırmayan alarm) yenilenir. Eski `PrayerWidget` sınıfı korundu (yerleşik widget'lar bozulmaz). Android 12+ seçicide önizleme ve açıklama. Telefonda denenmedi.

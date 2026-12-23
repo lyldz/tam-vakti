@@ -114,14 +114,15 @@ object Scheduler {
 
                 var silentUntil = 0L
                 if (type == "silent_start") {
-                    for (j in idx + 1 until slice.size) {
-                        val nextEv = slice[j]
-                        if (nextEv.optString("type") == "silent_end") {
-                            silentUntil = nextEv.optLong("t", 0L)
-                            break
+                    silentUntil = e.optLong("until", 0L)
+                    if (silentUntil <= t) {
+                        // Önceki sürümde saklanmış programlarda bitiş ayrı olay olarak bulunur.
+                        val end = upcoming.subList(idx + 1, upcoming.size).firstOrNull {
+                            it.optString("type") == "silent_end"
                         }
+                        silentUntil = end?.optLong("t", 0L) ?: 0L
                     }
-                    if (silentUntil <= t) silentUntil = t + 35 * 60_000L
+                    if (silentUntil <= t) continue
                 }
 
                 val intent = baseIntent(app).apply {

@@ -26,7 +26,7 @@ WebView içinde web arayüzü + Kotlin native katman.
 
 ## Derleme ve CI
 - Gradle yerelde çalışmaz; Kotlin yalnızca GitHub Actions'ta derlenir (`build-apk.yml`). VPS'te `gh` oturumu açık.
-- `main`'e push: yalnızca deneme derlemesi (artifact `dev`), Release yok.
+- `main`'e açılan PR ve `main`'e push: JavaScript testleri, `www/` eşitlik denetimi ve iki Android dağıtımının deneme derlemesi (artifact `dev`). Yayın imza anahtarı yalnızca sürüm etiketiyle çalışan derlemede kullanılır.
 - `v*` etiketi push: imzalı APK + AAB derlenir, GitHub Release oluşur, gövdesi `notes/<etiket>.md`'den gelir.
 - Yalnızca doküman değişen commit'lere (`AGENTS.md`, `TODO.md`, `docs/` vb.) `[skip ci]` ekle.
 - İmza anahtarı depoda değil: GitHub Secrets (`KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`) ya da yerel `android/keystore.properties`.
