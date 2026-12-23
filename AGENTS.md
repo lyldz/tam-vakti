@@ -15,7 +15,7 @@ WebView içinde web arayüzü + Kotlin native katman.
 - **Web (`www/`):** `index.html`, `js/app.js` (ana mantık, ayarlar, sihirbaz, alarm olayı üretimi `syncNativeSchedule`), `js/prayer-engine.js` (çevrimdışı astronomi motoru; çevrimiçi Aladhan), `js/compass.js` (kıble), `js/cities.js` (il/ilçe), `css/`, `lib/`, `assets/`.
 - **Native (`android/app/src/main/java/com/tamvakti/app/`):**
   - `MainActivity.kt`: WebView + JS köprüsü `AndroidBridge`, sensörler, izin yönlendirmeleri
-  - `Scheduler.kt`, `AlarmReceiver.kt`, `BootReceiver.kt`: alarmlar. 30 günlük ufuk; en yakın 120 olay kurulur, her alarmdan sonra pencere kayar (AlarmManager ~500 sınırı)
+  - `Scheduler.kt`, `AlarmReceiver.kt`, `BootReceiver.kt`: alarmlar. 7–30 günlük ufuk; aynı zamandaki olaylar tek alarmda teslim edilir, en yakın 120 alarm kurulur ve 30 kaldığında pencere yenilenir.
   - `Notifs.kt`: kanallar ve bildirimler. Ton başına ayrı kanal (`Notifs.alertChannelId`, sesler `res/raw/tone_<ad>.wav`, liste `TamVaktiApp.TONES`)
   - `PrayerAlertActivity.kt`: tam ekran vakit bildirimi (overlay izniyle telefon açıkken de)
   - `Widgets.kt`: 7 widget'ın ortak kodu; `PrayerWidget.kt` eski sınıf, yerleşik widget'lar bozulmasın diye kalıyor

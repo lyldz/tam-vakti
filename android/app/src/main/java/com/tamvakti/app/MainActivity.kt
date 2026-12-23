@@ -447,6 +447,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
 
     override fun onResume() {
         super.onResume()
+        Silencer.endIfExpired(this)
         // Bilinmeyen kaynak izninden dönüldüyse bekleyen APK kurulumunu başlat; izin verilmediyse bekleyen durumu temizle
         val apk = pendingInstallApk
         if (apk != null) {

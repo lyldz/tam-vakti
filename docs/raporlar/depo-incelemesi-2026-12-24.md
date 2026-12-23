@@ -5,7 +5,7 @@
 ## Uygulama nasıl çalışıyor?
 
 1. Android, APK içindeki sayfayı WebView'da açar. Kurulum sihirbazı konum ve izinleri alır. Elle seçilen il/ilçenin koordinatları yerel listeden gelir. GPS isteğe bağlıdır.
-2. JavaScript motoru seçili yöntem ve koordinatlarla vakitleri hesaplar. Geçerli önbellek yoksa ana ekran önce yerel sonucu gösterir. Aladhan çevrimiçi sonuç verirse ekran tazelenir. İmsakiye ve alarm planı aylık takvimi kullanır.
+2. JavaScript motoru seçili yöntem ve koordinatlarla vakitleri hesaplar. Geçerli önbellek yoksa ana ekran önce yerel sonucu gösterir. Aladhan çevrimiçi sonuç verirse ekran tazelenir. İmsakiye aylık takvimi, alarm planı bugün için ana ekranın vakitlerini ve diğer günler için aylık takvimi kullanır.
 3. JavaScript, vakit ve uyarı listesini `AndroidBridge` üzerinden Kotlin'e gönderir. Kotlin listeyi saklar ve en yakın 120 alarmı Android'e kurar. Alarm tetiklendiğinde bildirim, otomatik titreşim, widget ve sabit bildirim işlemleri native tarafta yürür.
 4. Kıble açısı koordinatlardan bulunur. Android sensörleri telefonun yönünü gönderir. Pusula arayüzü kalibrasyon ve doğruluk durumunu gösterir.
 5. GitHub dağıtımı yeni sürüm denetimi yapar ve APK'yı Android paket yükleyicisine verir. Play dağıtımı güncellemeyi mağazaya bırakır.
@@ -16,7 +16,7 @@
 |---|---|
 | Vakitler ve veri tutarlılığı | Önceki konumun geciken yanıtı, yeni konum altında eski saatleri gösterebiliyordu. Günlük ve aylık ekranlar yalnızca güncel isteği işler. Yeni konum seçildiğinde ekran ve alarm senkronu günlük ağ yanıtını beklemez. Eski otomatik GPS isteği sonradan yapılan elle seçimi değiştiremez. |
 | API ve çevrimdışı çalışma | Geçersiz saatler veya eksik bir ay kaydedilebiliyordu. Saat biçimi ve ay bütünlüğü denetleniyor. Eksik ayın tamamı yerelde hesaplanıyor. Ağ bekleme süresi JSON gövdesini de kapsıyor. Aylık çevrimdışı hesap, istek başlatıldığında seçili yöntemi kullanıyor. |
-| Alarmlar ve telefon sesi | Titreşimin gerçek bitişi başlangıç olayına eklendi. Alarm penceresinin sonuna denk gelen başlangıcın süre bilgisi korunuyor. Bitişi geçmiş alarm telefonu titreşime almıyor. Eski planlar, ayrı bitiş olayından okunabiliyor. Ses geri yüklenemezse uygulama sonraki denemeye kadar sahiplik bilgisini tutuyor. |
+| Alarmlar ve telefon sesi | Aynı saniyedeki vakit ve kerahat gibi olaylar tek Android alarmında teslim ediliyor. Pencere yenilemesi gruptaki bütün olaylar işlendiğinde çalışıyor. Yeniden kurulumda 120 ayrılmış alarm yuvası temizleniyor. Titreşim başlangıcı gerçek bitişi taşıyor. Bitişi geçmiş alarm telefonu titreşime almıyor. Çakışan aralıklarda bitiş uzatılıyor. Eski planlar ayrı bitiş olayından okunabiliyor. Sonraki alarmda veya uygulamaya dönüşte süre tekrar denetleniyor. |
 | WebView ve Android bileşenleri | WebView ana sayfası paket içindeki girişle sınırlandı. İç çerçeveler ve gömülü nesneler engellendi. Web ağ istekleri üç hizmet adresiyle sınırlandı. Yeniden kurulum alıcısı gelen sistem eylemlerini doğruluyor. Android uygulamasında açık metin ağ trafiği kapalı. |
 | Yedek ve APK güncelleme | Ayar yedeğinin 512 KiB sınırı akış okunurken uygulanıyor. Güncelleme, projenin GitHub sürüm APK'sına sınırlandı. İndirme boyutu ve Android paket adı kontrol ediliyor. FileProvider yalnızca güncelleme önbelleğini paylaşabiliyor. Android paket yükleyicisi uygulamanın imzasını doğruluyor. |
 | Gizlilik | Türkçe ve İngilizce politika, hangi koordinatların hangi hizmete gönderildiğini ve dışa aktarılan JSON dosyasının nasıl silineceğini açıklıyor. Diyanet yöntemi için imsakiye, resmî takvimle fark olabileceğini belirtiyor. |
@@ -28,7 +28,7 @@ WebView köprüsü ve CI kabuk girdileri için başvurulan belgeler. [Android De
 ## Kalan işler ve doğrulama
 
 1. **Telefon doğrulaması.** Telefonda denenmedi. Xiaomi'de ekran kilitliyken vakit uyarısı, izin kapatılıp açıldığında yeniden kurulum, yeniden başlatma, otomatik titreşimden dönüş, widget ve APK kurulumu birlikte denenmeli. Tarayıcı testi bu Android davranışlarını kapsamıyor.
-2. **Alarm ömrü ve zaman dilimi.** Hazır plan 7–30 gün sürüyor. Uygulama uzun süre açılmazsa yeni tarihler üretilmiyor. Saat dilimi değişince native taraf saklanan zaman damgalarını tekrar kuruyor. Seçilen konumun saat dilimi cihazdan farklıysa günlük API, yerel hesap ve alarm saati ayrı ayrı karşılaştırılmalı. Bunlar alarm mimarisi ve ürün davranışı kararı gerektiriyor.
+2. **Alarm ömrü ve zaman dilimi.** Hazır plan 7–30 gün sürüyor. Uygulama uzun süre açılmazsa yeni tarihler üretilmiyor. Saat dilimi değişince plan uygulama öne geldiğinde yeniden hesaplanıyor. O zamana kadar native taraf saklanan zaman damgalarını kullanıyor. Seçilen konumun saat dilimi cihazdan farklıysa günlük API, yerel hesap ve alarm saati ayrı ayrı karşılaştırılmalı.
 3. **Vakit doğruluğu.** Otomatik yöntem, ülke sınırı yerine enlem/boylam bölgelerini kullanıyor. Sınır bölgeleri, yaz saati, yüksek enlem ve gün taşması için resmî takvim verileriyle karşılaştırmalı test eksik.
 4. **Ürün bekleyenleri.** Arka plan konum takibi kullanıcı kararı bekliyor. Ramazan modu, Google Play hazırlığı ve lisanslı kısa ses için mevcut TODO kararları geçerli.
 

@@ -308,6 +308,8 @@ class TamVaktiApp {
     const seq = (this._prayerSeq = (this._prayerSeq || 0) + 1);
     this.applyCalcMethod();
     const now = new Date();
+    this._prayerZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    this._prayerZoneOffset = now.getTimezoneOffset();
     const { lat, lon } = this.currentLocation;
 
     // Şehir Rozeti
@@ -359,9 +361,12 @@ class TamVaktiApp {
     // Geciken yanıt, başka konum/yöntem için güncellenen ekranı geri almasın.
     const rawTimes = await this.engine.getPrayerTimes(now, lat, lon);
     if (seq !== this._prayerSeq) return;
-    this.currentTimes = this.applyOffset(rawTimes);
+    const updatedTimes = this.applyOffset(rawTimes);
+    const changed = PRAYER_LIST.some(({ key }) => updatedTimes[key] !== this.currentTimes[key]);
+    this.currentTimes = updatedTimes;
 
     renderNow();
+    if (changed) this.scheduleSync();
   }
 
   // ==========================================
@@ -779,7 +784,9 @@ class TamVaktiApp {
   onAppResume() {
     const t = new Date();
     const todayKey = `${t.getFullYear()}-${t.getMonth()}-${t.getDate()}`;
-    if (!this.currentTimes || this._dayKey !== todayKey) {
+    const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    if (!this.currentTimes || this._dayKey !== todayKey || zone !== this._prayerZone ||
+        t.getTimezoneOffset() !== this._prayerZoneOffset) {
       this._dayKey = todayKey;
       this.updatePrayers();
     } else {
@@ -2427,8 +2434,9 @@ class TamVaktiApp {
 
       const isFri = d.getDay() === 5;
       const at = {};
+      const todayTimes = i === 0 && this.currentTimes?.date === row.dateStr ? this.currentTimes : null;
       PRAYER_LIST.forEach(p => {
-        const str = this.shiftTime(row[p.key], this.timeOffsetMin);
+        const str = todayTimes ? todayTimes[p.key] : this.shiftTime(row[p.key], this.timeOffsetMin);
         const dt = /^\d{1,2}:\d{2}$/.test(str || "") ? this.parseTimeToDate(str, d) : null;
         if (!dt) return;
         at[p.key] = { dt, str };

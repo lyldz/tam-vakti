@@ -20,8 +20,14 @@ object Silencer {
         if (!hasPolicyAccess(ctx)) return
         val am = ctx.getSystemService(Context.AUDIO_SERVICE) as AudioManager
         val p = Store.prefs(ctx)
+        val owned = p.getBoolean(KEY, false)
+        if (owned && am.ringerMode == AudioManager.RINGER_MODE_VIBRATE) {
+            val until = maxOf(untilMillis, p.getLong(KEY_UNTIL, 0L))
+            p.edit().putLong(KEY_UNTIL, until).apply()
+            return
+        }
         // Yalnızca telefon normal moddaysa ve biz henüz sessize almadıysak
-        if (am.ringerMode == AudioManager.RINGER_MODE_NORMAL && !p.getBoolean(KEY, false)) {
+        if (am.ringerMode == AudioManager.RINGER_MODE_NORMAL && !owned) {
             try {
                 am.ringerMode = AudioManager.RINGER_MODE_VIBRATE
                 p.edit().putBoolean(KEY, true).putLong(KEY_UNTIL, untilMillis).apply()
@@ -36,7 +42,7 @@ object Silencer {
         val p = Store.prefs(ctx)
         if (!p.getBoolean(KEY, false)) return
         val until = p.getLong(KEY_UNTIL, 0L)
-        if (until > 0L && System.currentTimeMillis() >= until) {
+        if (System.currentTimeMillis() >= until) {
             end(ctx)
         }
     }
