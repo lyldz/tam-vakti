@@ -15,7 +15,7 @@ WebView içinde web arayüzü + Kotlin native katman.
 - **Web (`www/`):** `index.html`, `js/app.js` (ana mantık, ayarlar, sihirbaz, alarm olayı üretimi `syncNativeSchedule`), `js/prayer-engine.js` (çevrimdışı astronomi motoru; çevrimiçi Aladhan), `js/compass.js` (kıble), `js/cities.js` (il/ilçe), `css/`, `lib/`, `assets/`.
 - **Native (`android/app/src/main/java/com/tamvakti/app/`):**
   - `MainActivity.kt`: WebView + JS köprüsü `AndroidBridge`, sensörler, izin yönlendirmeleri
-  - `Scheduler.kt`, `AlarmReceiver.kt`, `BootReceiver.kt`: alarmlar. 30 günlük ufuk; en yakın 120 olay kurulur, her alarmdan sonra pencere kayar (AlarmManager ~500 sınırı)
+  - `Scheduler.kt`, `AlarmReceiver.kt`, `BootReceiver.kt`: alarmlar. 7–30 günlük ufuk; aynı zamandaki olaylar tek alarmda teslim edilir, en yakın 120 alarm kurulur ve 30 kaldığında pencere yenilenir.
   - `Notifs.kt`: kanallar ve bildirimler. Ton başına ayrı kanal (`Notifs.alertChannelId`, sesler `res/raw/tone_<ad>.wav`, liste `TamVaktiApp.TONES`)
   - `PrayerAlertActivity.kt`: tam ekran vakit bildirimi (overlay izniyle telefon açıkken de)
   - `Widgets.kt`: 7 widget'ın ortak kodu; `PrayerWidget.kt` eski sınıf, yerleşik widget'lar bozulmasın diye kalıyor
@@ -26,7 +26,7 @@ WebView içinde web arayüzü + Kotlin native katman.
 
 ## Derleme ve CI
 - Gradle yerelde çalışmaz; Kotlin yalnızca GitHub Actions'ta derlenir (`build-apk.yml`). VPS'te `gh` oturumu açık.
-- `main`'e push: yalnızca deneme derlemesi (artifact `dev`), Release yok.
+- `main`'e açılan PR ve `main`'e push: JavaScript testleri, `www/` eşitlik denetimi ve iki Android dağıtımının deneme derlemesi (artifact `dev`). Yayın imza anahtarı yalnızca sürüm etiketiyle çalışan derlemede kullanılır.
 - `v*` etiketi push: imzalı APK + AAB derlenir, GitHub Release oluşur, gövdesi `notes/<etiket>.md`'den gelir.
 - Yalnızca doküman değişen commit'lere (`AGENTS.md`, `TODO.md`, `docs/` vb.) `[skip ci]` ekle.
 - İmza anahtarı depoda değil: GitHub Secrets (`KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`) ya da yerel `android/keystore.properties`.

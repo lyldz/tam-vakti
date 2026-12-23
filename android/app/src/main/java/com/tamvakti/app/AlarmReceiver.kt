@@ -4,9 +4,27 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.provider.Settings
+import org.json.JSONArray
 
 class AlarmReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
+        val batch = intent.getStringExtra("events")
+        if (batch != null) {
+            val app = context.applicationContext
+            val events = JSONArray(batch)
+            for (i in 0 until events.length()) {
+                val event = events.optJSONObject(i) ?: continue
+                handle(
+                    app, event.optString("type"), event.optString("title"), event.optString("body"),
+                    event.optString("mode"), 0, event.optString("name"), event.optString("time"),
+                    event.optString("info"), silentUntil = event.optLong("until"), refreshState = false
+                )
+            }
+            refresh(app)
+            Scheduler.rescheduleIfNeeded(app)
+            return
+        }
+
         handle(
             context,
             intent.getStringExtra("type") ?: return,
@@ -27,9 +45,10 @@ class AlarmReceiver : BroadcastReceiver() {
         fun handle(
             ctx: Context, type: String, title: String, body: String, mode: String, id: Int,
             name: String = "", time: String = "", info: String = "", forceFullScreen: Boolean = false,
-            silentUntil: Long = 0L
+            silentUntil: Long = 0L, refreshState: Boolean = true
         ) {
             val app = ctx.applicationContext
+            Silencer.endIfExpired(app)
             if (type == "ongoing_tick") { Notifs.refreshOngoing(app); return }
             when (type) {
                 "reminder" -> {
@@ -68,15 +87,16 @@ class AlarmReceiver : BroadcastReceiver() {
                 }
                 "kerahat" -> Notifs.postAlert(app, Notifs.ID_ALERT_KERAHAT, title, body, quiet = true, timeoutMs = 45 * 60_000L)
                 "silent_start" -> Silencer.start(app, silentUntil)
-                "silent_end" -> Silencer.end(app)
+                "silent_end" -> Unit // Sürenin dolması yukarıda denetlenir.
                 else -> {}
             }
-            // Her alarmdan sonra widget ve sabit bildirim sıradaki vakte geçsin
+            if (refreshState) refresh(app)
+            if (id >= 5000) Scheduler.rescheduleIfNeeded(app)
+        }
+
+        private fun refresh(app: Context) {
             PrayerWidget.updateAll(app)
             Notifs.refreshOngoing(app)
-            // Kayan pencere: kalan kurulu alarm azalınca pencereyi yenile (aynı dakikadaki diğer alarmları iptal etmez;
-            // silent_start sayacı düşürür ama aynı dakikadaki vakit alarmını iptal etmemek için yenilemeyi erteler)
-            if (id >= 5000) Scheduler.rescheduleIfNeeded(app, deferReschedule = (type == "silent_start"))
         }
     }
 }

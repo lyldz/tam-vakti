@@ -40,6 +40,11 @@ function hijriMonthTr(h) {
   return HIJRI_MONTHS_TR[n] || h.month.en || '';
 }
 
+function hasValidPrayerTimes(times) {
+  return !!times && ['imsak', 'gunes', 'ogle', 'ikindi', 'aksam', 'yatsi'].every(key =>
+    typeof times[key] === 'string' && /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(times[key]));
+}
+
 class PrayerEngine {
   constructor() {
     this.KAABA_LAT = 21.4225;
@@ -53,10 +58,10 @@ class PrayerEngine {
   setMethod(key) { if (CALC_METHODS[key]) this.method = key; }
   methodInfo() { return CALC_METHODS[this.method] || CALC_METHODS.diyanet; }
   // Yöntemi geçici değiştirip o günün çevrimdışı hesabını döndürür (seçim listesindeki önizleme için)
-  previewTimes(key, date, lat, lon) {
+  previewTimes(key, date, lat, lon, tz) {
     const old = this.method;
     this.setMethod(key);
-    try { return this.calculateTimesOffline(date, lat, lon); } finally { this.method = old; }
+    try { return this.calculateTimesOffline(date, lat, lon, tz); } finally { this.method = old; }
   }
   methodForLocation(lat, lon) { return methodForLocation(lat, lon); }
   // Önbellek anahtarı eki: Diyanet için boş (eski önbellek geçerli kalır)
@@ -271,12 +276,13 @@ class PrayerEngine {
     };
   }
 
-  // Zaman aşımlı fetch (zayıf/donuk bağlantıda uygulamanın asılı kalmasını önler)
-  async _fetchWithTimeout(url, opts = {}, ms = 4000) {
+  // Zaman aşımı yanıt gövdesini okurken de geçerli kalır.
+  async _fetchJsonWithTimeout(url, opts = {}, ms = 4000) {
     const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
     const id = controller ? setTimeout(() => controller.abort(), ms) : null;
     try {
-      return await fetch(url, controller ? { ...opts, signal: controller.signal } : opts);
+      const response = await fetch(url, controller ? { ...opts, signal: controller.signal } : opts);
+      return response.ok ? await response.json() : null;
     } finally {
       if (id) clearTimeout(id);
     }
@@ -289,7 +295,10 @@ class PrayerEngine {
     const cacheKey = `tamvakti_v2_${lat.toFixed(2)}_${lon.toFixed(2)}_${dateStr}${this._mk()}`;
     const cached = localStorage.getItem(cacheKey);
     if (!cached) return null;
-    try { return JSON.parse(cached); } catch (e) { return null; }
+    try {
+      const times = JSON.parse(cached);
+      return times?.date === dateStr && hasValidPrayerTimes(times) ? times : null;
+    } catch (e) { return null; }
   }
 
   // Eski önbellek kayıtlarını temizle (localStorage kota dolumunu önler)
@@ -328,12 +337,9 @@ class PrayerEngine {
     const cacheKey = `tamvakti_v2_${lat.toFixed(2)}_${lon.toFixed(2)}_${dateStr}${this._mk()}`;
 
     // Önbellek kontrolü
-    const cached = typeof localStorage !== "undefined" ? localStorage.getItem(cacheKey) : null;
-    if (cached) {
-      try {
-        return JSON.parse(cached);
-      } catch (e) {}
-    }
+    const cached = this.getCachedPrayerTimes(date, lat, lon);
+    if (cached) return cached;
+    const method = this.method;
 
     // Çevrimdışı hesaplamayı anında üret (Gecikmesiz yedek)
     const offlineTimes = this.calculateTimesOffline(date, lat, lon, tz);
@@ -345,9 +351,8 @@ class PrayerEngine {
       const y = date.getFullYear();
       const url = `https://api.aladhan.com/v1/timings/${d}-${m}-${y}?latitude=${lat}&longitude=${lon}&method=${this.methodInfo().id}`;
       
-      const res = await this._fetchWithTimeout(url, { cache: "force-cache" }, 4000);
-      if (res.ok) {
-        const json = await res.json();
+      const json = await this._fetchJsonWithTimeout(url, { cache: "force-cache" }, 4000);
+      if (json) {
         if (json && json.data && json.data.timings) {
           const t = json.data.timings;
           const apiTimes = {
@@ -360,10 +365,12 @@ class PrayerEngine {
             yatsi: t.Isha.substring(0, 5),
             hijri: json.data.date.hijri ? `${json.data.date.hijri.day} ${hijriMonthTr(json.data.date.hijri)} ${json.data.date.hijri.year}` : null,
             hijriDay: json.data.date.hijri ? `${parseInt(json.data.date.hijri.day, 10)} ${hijriMonthTr(json.data.date.hijri)}` : null,
-            source: this.method === 'diyanet' ? 'diyanet-api' : 'api'
+            source: method === 'diyanet' ? 'diyanet-api' : 'api'
           };
-          try { localStorage.setItem(cacheKey, JSON.stringify(apiTimes)); } catch (e) {}
-          return apiTimes;
+          if (hasValidPrayerTimes(apiTimes)) {
+            try { localStorage.setItem(cacheKey, JSON.stringify(apiTimes)); } catch (e) {}
+            return apiTimes;
+          }
         }
       }
     } catch (e) {
@@ -375,6 +382,8 @@ class PrayerEngine {
 
   // Aylık Namaz Vakitleri (Çevrimiçi Diyanet API veya %100 Çevrimdışı Astronomik Hesaplama)
   async getMonthlyPrayerTimes(year, month, lat, lon, tz) {
+    const method = this.method;
+    const daysInMonth = new Date(year, month, 0).getDate();
     const monthPadded = String(month).padStart(2, '0');
     const cacheKey = `tamvakti_monthly_v2_${lat.toFixed(2)}_${lon.toFixed(2)}_${year}_${monthPadded}${this._mk()}`;
 
@@ -384,6 +393,8 @@ class PrayerEngine {
     ];
     const trDaysShort = ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'];
     const trDaysFull = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
+    const isCompleteMonth = days => Array.isArray(days) && days.length === daysInMonth &&
+      days.every((day, index) => day?.day === index + 1 && hasValidPrayerTimes(day));
 
     const today = new Date();
     const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
@@ -393,7 +404,7 @@ class PrayerEngine {
     if (cached) {
       try {
         const parsed = JSON.parse(cached);
-        if (parsed && Array.isArray(parsed.days) && parsed.days.length > 0) {
+        if (parsed && isCompleteMonth(parsed.days)) {
           // Güncel 'isToday' durumunu yenile
           parsed.days.forEach(d => {
             d.isToday = (d.dateStr === todayStr);
@@ -406,9 +417,8 @@ class PrayerEngine {
     // 2. Çevrimiçi Aladhan Diyanet Calendar API (Method 13)
     try {
       const url = `https://api.aladhan.com/v1/calendar/${year}/${month}?latitude=${lat}&longitude=${lon}&method=${this.methodInfo().id}`;
-      const res = await this._fetchWithTimeout(url, {}, 5000);
-      if (res.ok) {
-        const json = await res.json();
+      const json = await this._fetchJsonWithTimeout(url, {}, 5000);
+      if (json) {
         if (json && Array.isArray(json.data) && json.data.length > 0) {
           let firstH = null, lastH = null;
           const days = json.data.map(item => {
@@ -454,12 +464,14 @@ class PrayerEngine {
             monthName: trMonths[month] || '',
             hijriSummary: hijriSummary || '',
             days,
-            source: this.method === 'diyanet' ? 'diyanet-api' : 'api'
+            source: method === 'diyanet' ? 'diyanet-api' : 'api'
           };
-          try {
-            if (typeof localStorage !== "undefined") { localStorage.setItem(cacheKey, JSON.stringify(result)); }
-          } catch(e) {}
-          return result;
+          if (isCompleteMonth(days)) {
+            try {
+              if (typeof localStorage !== "undefined") { localStorage.setItem(cacheKey, JSON.stringify(result)); }
+            } catch(e) {}
+            return result;
+          }
         }
       }
     } catch (e) {
@@ -467,13 +479,12 @@ class PrayerEngine {
     }
 
     // 3. %100 Çevrimdışı Astronomik Hesaplama (Yedek & Tam Güvenilirlik)
-    const daysInMonth = new Date(year, month, 0).getDate();
     const days = [];
     let firstHOff = null, lastHOff = null;
 
     for (let d = 1; d <= daysInMonth; d++) {
       const dDate = new Date(year, month - 1, d, 12, 0, 0);
-      const times = this.calculateTimesOffline(dDate, lat, lon, tz);
+      const times = this.previewTimes(method, dDate, lat, lon, tz);
       const isFri = (dDate.getDay() === 5);
       const isTod = (times.date === todayStr);
 

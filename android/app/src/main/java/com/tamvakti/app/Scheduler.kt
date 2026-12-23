@@ -5,6 +5,8 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import org.json.JSONArray
+import org.json.JSONObject
 
 /** JS'ten gelen alarm listesini AlarmManager'a kurar. */
 object Scheduler {
@@ -29,8 +31,7 @@ object Scheduler {
         Intent(ctx, AlarmReceiver::class.java).apply { action = ACTION }
 
     private fun cancelAll(ctx: Context, am: AlarmManager) {
-        val count = Store.prefs(ctx).getInt("count", 0)
-        for (i in 0 until count) {
+        for (i in 0 until WINDOW) {
             val pi = PendingIntent.getBroadcast(
                 ctx, BASE_CODE + i, baseIntent(ctx),
                 PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE
@@ -71,7 +72,7 @@ object Scheduler {
                 if (t > lastT) lastT = t
             }
         }
-        val o = org.json.JSONObject()
+        val o = JSONObject()
         o.put("count", count)
         o.put("lastT", lastT)
         o.put("exact", canScheduleExact(app))
@@ -96,7 +97,7 @@ object Scheduler {
         val exact = canScheduleExact(app)
 
         // Gelecekteki olayları zamana göre sırala, en yakın WINDOW tanesini kur
-        val upcoming = ArrayList<org.json.JSONObject>()
+        val upcoming = ArrayList<JSONObject>()
         if (events != null) {
             for (i in 0 until events.length()) {
                 val e = events.optJSONObject(i) ?: continue
@@ -105,48 +106,41 @@ object Scheduler {
             upcoming.sortBy { it.optLong("t", 0L) }
         }
 
-        run {
-            val slice = upcoming.take(WINDOW)
-            for ((idx, e) in slice.withIndex()) {
-                val t = e.optLong("t", 0L)
+        val batches = upcoming.groupBy { it.optLong("t", 0L) }
+        for ((t, batch) in batches.entries.take(WINDOW)) {
+            val payload = JSONArray()
+            for (e in batch) {
                 val type = e.optString("type")
                 if (type == "silent_end") hasSilentEnd = true
 
-                var silentUntil = 0L
                 if (type == "silent_start") {
-                    for (j in idx + 1 until slice.size) {
-                        val nextEv = slice[j]
-                        if (nextEv.optString("type") == "silent_end") {
-                            silentUntil = nextEv.optLong("t", 0L)
-                            break
+                    var silentUntil = e.optLong("until", 0L)
+                    if (silentUntil <= t) {
+                        // Önceki sürümde saklanmış programlarda bitiş ayrı olay olarak bulunur.
+                        val end = upcoming.firstOrNull {
+                            it.optLong("t") > t && it.optString("type") == "silent_end"
                         }
+                        silentUntil = end?.optLong("t", 0L) ?: 0L
                     }
-                    if (silentUntil <= t) silentUntil = t + 35 * 60_000L
+                    if (silentUntil <= t) continue
+                    e.put("until", silentUntil)
                 }
-
-                val intent = baseIntent(app).apply {
-                    putExtra("type", type)
-                    putExtra("title", e.optString("title"))
-                    putExtra("body", e.optString("body"))
-                    putExtra("mode", e.optString("mode"))
-                    putExtra("name", e.optString("name"))
-                    putExtra("time", e.optString("time"))
-                    putExtra("info", e.optString("info"))
-                    putExtra("id", BASE_CODE + n)
-                    if (silentUntil > 0L) putExtra("until", silentUntil)
-                }
-                val pi = PendingIntent.getBroadcast(
-                    app, BASE_CODE + n, intent,
-                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-                )
-                try {
-                    if (exact) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, pi)
-                    else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, pi)
-                } catch (se: SecurityException) {
-                    am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, pi)
-                }
-                n++
+                payload.put(e)
             }
+            if (payload.length() == 0) continue
+
+            val intent = baseIntent(app).putExtra("events", payload.toString())
+            val pi = PendingIntent.getBroadcast(
+                app, BASE_CODE + n, intent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+            try {
+                if (exact) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, pi)
+                else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, pi)
+            } catch (se: SecurityException) {
+                am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, pi)
+            }
+            n++
         }
         Store.prefs(app).edit().putInt("count", n).putInt("remaining", n).apply()
 
@@ -159,15 +153,15 @@ object Scheduler {
 
     /**
      * Kayan pencere: her alarmda tüm alarmları silip yeniden kurmak yerine yalnızca kalan
-     * kurulu alarm sayısı 30'un altına düştüğünde yeniler. Aynı dakikadaki birden fazla
-     * alarmın (ör. vakit + silent_start + kerahat) birbirini iptal etmesini de önler.
+     * kurulu alarm sayısı 30'a düştüğünde yeniler. Aynı zamandaki olaylar
+     * tek alarm olarak teslim edilir ve yenilemeden önce birlikte işlenir.
      */
     @Synchronized
-    fun rescheduleIfNeeded(ctx: Context, deferReschedule: Boolean = false) {
+    fun rescheduleIfNeeded(ctx: Context) {
         val app = ctx.applicationContext
         val p = Store.prefs(app)
         val rem = (p.getInt("remaining", 0) - 1).coerceAtLeast(0)
         p.edit().putInt("remaining", rem).apply()
-        if (rem <= 30 && !deferReschedule) reschedule(app)
+        if (rem <= 30) reschedule(app)
     }
 }

@@ -24,12 +24,12 @@
 
 <section id="tr">
 <h1>Tam Vakti Gizlilik Politikası</h1>
-<p class="mut">Son güncelleme: 8 Kasım 2026 • Geliştirici: lyldz • Paket: com.tamvakti.app</p>
+<p class="mut">Son güncelleme: 24 Aralık 2026 • Geliştirici: lyldz • Paket: com.tamvakti.app</p>
 
 <div class="card"><strong>Kısaca:</strong> Hesap yok, reklam yok, kullanım analizi ya da izleme yok. Kişisel verileriniz satılmaz ve reklam amacıyla paylaşılmaz. Konumunuz ve ayarlarınız yalnızca cihazınızda saklanır.</div>
 
 <h2>1. Cihazınızda saklananlar</h2>
-<p>Seçtiğiniz şehir/ilçe, konum koordinatları, bildirim ve görünüm ayarlarınız ile önbelleğe alınan vakit çizelgeleri cihazınızdaki uygulama depolamasında tutulur. Bu veriler bize ya da herhangi bir sunucuya gönderilmez ve uygulamayı kaldırdığınızda silinir.</p>
+<p>Seçtiğiniz şehir/ilçe, konum koordinatları, ayarlar ve önbelleğe alınan vakit çizelgeleri cihazınızdaki uygulama depolamasında tutulur. Uygulamayı kaldırınca bu depolama silinir. Çevrimiçi hesap ve ilçe adı sorguları için gönderilen veriler aşağıda listelenmiştir.</p>
 
 <h2>2. Konum</h2>
 <p>Konum izni <strong>isteğe bağlıdır</strong>. İzin verirseniz yaklaşık konumunuz, bulunduğunuz ilçeyi bulup vakitleri doğru hesaplamak için kullanılır (“GPS ile Otomatik Bul”). İzin vermezseniz şehir/ilçeyi listeden seçerek uygulamayı kullanabilirsiniz.</p>
@@ -38,8 +38,8 @@
 <p>İnternet varken uygulama aşağıdaki hizmetlere istek gönderir. İnternet yoksa vakitler cihazda yerleşik astronomik hesapla bulunur ve <strong>hiçbir veri gönderilmez</strong>.</p>
 <table>
 <tr><th>Hizmet</th><th>Ne zaman</th><th>Gönderilen</th></tr>
-<tr><td>Aladhan API (api.aladhan.com)</td><td>Vakitleri almak için</td><td>Enlem, boylam ve tarih</td></tr>
-<tr><td>BigDataCloud (api.bigdatacloud.net)</td><td>Yalnızca “GPS ile Otomatik Bul” kullanıldığında ilçe adını bulmak için</td><td>Enlem ve boylam</td></tr>
+<tr><td>Aladhan API (api.aladhan.com)</td><td>Vakitleri almak için</td><td>Enlem, boylam, gün veya ay ve hesaplama yöntemi</td></tr>
+<tr><td>BigDataCloud (api.bigdatacloud.net)</td><td>GPS ile konum bulurken, çevrimiçi ilçe adı sorgusu açıksa</td><td>Enlem ve boylam</td></tr>
 <tr><td>GitHub (api.github.com) — <em>yalnızca GitHub’dan indirilen sürüm</em></td><td>Yeni sürüm denetimi için</td><td>IP adresiniz</td></tr>
 </table>
 <p class="mut">Bu hizmetlerin kendi gizlilik politikaları geçerlidir. Google Play sürümünde GitHub güncelleme denetimi bulunmaz.</p>
@@ -59,7 +59,7 @@
 <p>Uygulama kişisel veri toplamaz; çocuklara yönelik özel bir veri işleme yapılmaz.</p>
 
 <h2>6. Verilerinizin silinmesi</h2>
-<p>Verilerinizin tamamı cihazınızdadır. Uygulamayı kaldırarak ya da Ayarlar › Uygulamalar › Tam Vakti › Depolama › Verileri temizle yolunu izleyerek silebilirsiniz.</p>
+<p>Uygulamanın cihazda sakladığı verileri uygulamayı kaldırarak veya Ayarlar › Uygulamalar › Tam Vakti › Depolama › Verileri temizle yolunu izleyerek silebilirsiniz. Dışa aktardığınız JSON ayar dosyasını dosya yöneticisinden silebilirsiniz.</p>
 
 <h2>7. Değişiklikler ve iletişim</h2>
 <p>Bu politika değişirse bu sayfa güncellenir. Sorularınız için: <a href="https://github.com/lyldz/tam-vakti/issues">github.com/lyldz/tam-vakti/issues</a>.</p>
@@ -69,7 +69,7 @@
 
 <section id="en">
 <h1>Tam Vakti Privacy Policy</h1>
-<p class="mut">Last updated: 8 November 2026 • Developer: lyldz • Package: com.tamvakti.app</p>
+<p class="mut">Last updated: 24 December 2026 • Developer: lyldz • Package: com.tamvakti.app</p>
 <div class="card"><strong>In short:</strong> no accounts, no ads, no analytics or tracking. Your personal data is not sold or shared for advertising. Your location and settings are stored only on your device.</div>
 
 <h2>Stored on your device</h2>
@@ -80,8 +80,8 @@
 
 <h2>Network requests (only while online)</h2>
 <ul>
-<li><strong>Aladhan API</strong> — latitude, longitude and date, to fetch prayer times.</li>
-<li><strong>BigDataCloud</strong> — latitude and longitude, only when you use “find with GPS”, to name your district.</li>
+<li><strong>Aladhan API</strong> — latitude, longitude, day or month, and calculation method, to fetch prayer times.</li>
+<li><strong>BigDataCloud</strong> — latitude and longitude, to name your district when you find your location by GPS and online district lookup is enabled.</li>
 <li><strong>GitHub</strong> — your IP address, only in the version downloaded from GitHub, to check for updates.</li>
 </ul>
 <p>Offline, prayer times are computed on-device and nothing is sent. These services are governed by their own privacy policies.</p>
@@ -90,7 +90,7 @@
 <p>Approximate location (optional), notifications (prayer alerts and reminders), exact alarms (so alerts arrive on time), Do Not Disturb access (only for the optional “silence during prayer” feature; notification content is never read), full-screen notification and “display over other apps” (only for the optional full-screen prayer alert, off by default; screen content is never read), boot completed (to reschedule alarms after a restart), vibration and internet.</p>
 
 <h2>Children, deletion, contact</h2>
-<p>The app collects no personal data. All data lives on your device; uninstall the app or clear its storage to delete it. Questions: <a href="https://github.com/lyldz/tam-vakti/issues">github.com/lyldz/tam-vakti/issues</a>.</p>
+<p>The app has no separate data collection for children. Uninstall the app or clear its storage to delete its local data. Use your file manager to delete any JSON settings file you exported. Questions: <a href="https://github.com/lyldz/tam-vakti/issues">github.com/lyldz/tam-vakti/issues</a>.</p>
 </section>
 </main>
 </body>

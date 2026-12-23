@@ -4,9 +4,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-function loadEngine() {
+function loadEngine(globals = {}) {
   const code = fs.readFileSync(path.join(__dirname, '..', 'www', 'js', 'prayer-engine.js'), 'utf8');
-  const ctx = { console, Math, Date, Intl, Number, String, Array, Object, isNaN, parseInt, parseFloat };
+  const ctx = { console, Math, Date, Intl, Number, String, Array, Object, isNaN, parseInt, parseFloat, ...globals };
   vm.createContext(ctx);
   vm.runInContext(code + '\n;this.__exports = { PrayerEngine, CALC_METHODS, methodForLocation, HIJRI_MONTHS_TR };', ctx);
   return ctx.__exports;
@@ -71,4 +71,39 @@ test('formatTime handles midnight wrap and NaN safely', () => {
   assert.equal(eng.formatTime(24.0), '00:00');
   assert.equal(eng.formatTime(-0.5), '23:30');
   assert.equal(eng.formatTime(5.25), '05:15');
+});
+
+test('invalid daily times and incomplete API months use the offline calculation', async () => {
+  const timings = { Fajr: '29:00', Sunrise: '06:00', Dhuhr: '12:00', Asr: '15:00', Maghrib: '18:00', Isha: '19:00' };
+  const { PrayerEngine } = loadEngine({
+    fetch: async url => ({
+      ok: true,
+      json: async () => ({
+        data: url.includes('/calendar/')
+          ? [{ timings: { ...timings, Fajr: '04:00 (+03)' }, date: { gregorian: { day: '01' } } }]
+          : { timings, date: {} }
+      })
+    })
+  });
+  const engine = new PrayerEngine();
+  assert.equal((await engine.getPrayerTimes(new Date(2026, 5, 1), 41, 29)).source, 'offline-astronomical');
+  const month = await engine.getMonthlyPrayerTimes(2026, 6, 41, 29);
+  assert.equal(month.source, 'offline-astronomical');
+  assert.equal(month.days.length, 30);
+});
+
+test('the offline monthly fallback keeps the method selected when its request started', async () => {
+  let finishRequest;
+  const { PrayerEngine } = loadEngine({
+    fetch: () => new Promise(resolve => { finishRequest = resolve; })
+  });
+  const engine = new PrayerEngine();
+  const expected = engine.calculateTimesOffline(new Date(2026, 5, 1, 12), 41, 29, 3);
+  const pending = engine.getMonthlyPrayerTimes(2026, 6, 41, 29, 3);
+  engine.setMethod('isna');
+  finishRequest({ ok: false });
+  const result = await pending;
+  assert.equal(result.days[0].imsak, expected.imsak);
+  assert.equal(result.days[0].yatsi, expected.yatsi);
+  assert.equal(engine.method, 'isna');
 });

@@ -305,8 +305,11 @@ class TamVaktiApp {
   }
 
   async updatePrayers() {
+    const seq = (this._prayerSeq = (this._prayerSeq || 0) + 1);
     this.applyCalcMethod();
     const now = new Date();
+    this._prayerZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    this._prayerZoneOffset = now.getTimezoneOffset();
     const { lat, lon } = this.currentLocation;
 
     // Şehir Rozeti
@@ -350,17 +353,20 @@ class TamVaktiApp {
 
     // Önbellekte yoksa önce çevrimdışı hesapla ekranı gecikmesiz çiz, ardından API'yi bekle
     const cachedToday = this.engine.getCachedPrayerTimes ? this.engine.getCachedPrayerTimes(now, lat, lon) : null;
-    if (!cachedToday) {
-      this.currentTimes = this.applyOffset(this.engine.calculateTimesOffline(now, lat, lon));
-      renderNow();
-    }
-
-    // Vakitleri Al (önbellekten anında veya zaman aşımlı API'den)
-    const rawTimes = await this.engine.getPrayerTimes(now, lat, lon);
-    this.currentTimes = this.applyOffset(rawTimes);
-
+    this.currentTimes = this.applyOffset(cachedToday || this.engine.calculateTimesOffline(now, lat, lon));
     renderNow();
     this.scheduleSync();
+    if (cachedToday) return;
+
+    // Geciken yanıt, başka konum/yöntem için güncellenen ekranı geri almasın.
+    const rawTimes = await this.engine.getPrayerTimes(now, lat, lon);
+    if (seq !== this._prayerSeq) return;
+    const updatedTimes = this.applyOffset(rawTimes);
+    const changed = PRAYER_LIST.some(({ key }) => updatedTimes[key] !== this.currentTimes[key]);
+    this.currentTimes = updatedTimes;
+
+    renderNow();
+    if (changed) this.scheduleSync();
   }
 
   // ==========================================
@@ -778,7 +784,9 @@ class TamVaktiApp {
   onAppResume() {
     const t = new Date();
     const todayKey = `${t.getFullYear()}-${t.getMonth()}-${t.getDate()}`;
-    if (!this.currentTimes || this._dayKey !== todayKey) {
+    const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    if (!this.currentTimes || this._dayKey !== todayKey || zone !== this._prayerZone ||
+        t.getTimezoneOffset() !== this._prayerZoneOffset) {
       this._dayKey = todayKey;
       this.updatePrayers();
     } else {
@@ -1218,7 +1226,7 @@ class TamVaktiApp {
       const noteEl = document.getElementById("monthlyMethodNote");
       if (noteEl) {
         const baseNote = this.engine.method === "diyanet"
-          ? "Vakitler Diyanet İşleri Başkanlığı takvim ve astronomik kriterlerine tam uyumludur."
+          ? "Vakitler Diyanet yöntemiyle hesaplanır; resmî takvimden farklılık gösterebilir."
           : `Vakitler "${this.engine.methodInfo().name}" yöntemiyle hesaplanır.`;
         const offNote = this.timeOffsetMin ? ` İhtiyat (${this.offsetLabel()}) uygulanmıştır.` : "";
         noteEl.textContent = baseNote + offNote;
@@ -1268,6 +1276,7 @@ class TamVaktiApp {
 
       if (autoScroll) {
         setTimeout(() => {
+          if (seq !== this._monthlySeq) return;
           const todayRow = document.getElementById("monthlyRow-today");
           if (todayRow) {
             todayRow.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -1275,7 +1284,7 @@ class TamVaktiApp {
         }, 120);
       }
     } catch (e) {
-      if (tableBody) {
+      if (seq === this._monthlySeq && tableBody) {
         tableBody.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-rose-500 font-sans text-xs">Hesaplama yapılamadı: ${this.escapeHtml(e && e.message ? e.message : String(e))}</td></tr>`;
       }
     }
@@ -1588,11 +1597,10 @@ class TamVaktiApp {
 
     // 2. İnternet bağlantısı varsa daha detaylı ilçe tespiti için hızlı ters coğrafi kodlama dene
     if (!this.onlineGeocode) return fallbackName;
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), this.geocodeTimeoutSec * 1000);
     try {
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), this.geocodeTimeoutSec * 1000);
       const res = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=tr`, { signal: controller.signal });
-      clearTimeout(timeoutId);
       if (res.ok) {
         const data = await res.json();
         const district = data.locality || data.district || "";
@@ -1607,6 +1615,8 @@ class TamVaktiApp {
       }
     } catch (e) {
       // Çevrimdışı veya ağ hatasında yerleşik veritabanı (fallbackName) kullanılır
+    } finally {
+      clearTimeout(timeoutId);
     }
 
     return fallbackName;
@@ -1633,7 +1643,9 @@ class TamVaktiApp {
     const now = Date.now();
     if (!force && now - (this._autoLocAt || 0) < this.autoLocationIntervalMin * 60 * 1000) return;
     this._autoLocAt = now;
+    const locationAtRequest = this.currentLocation;
     navigator.geolocation.getCurrentPosition((pos) => {
+      if (!this.autoLocation || this.currentLocation !== locationAtRequest) return;
       const { latitude: lat, longitude: lon } = pos.coords;
       // Türkiye + KKTC sınırları dışındayken TURKEY_CITIES eşleştirmesi yapma (yanlış sınır ilçesine çekmesin)
       if (lat < 34.5 || lat > 42.5 || lon < 25.5 || lon > 45.2) return;
@@ -2385,6 +2397,7 @@ class TamVaktiApp {
   // ==========================================
   scheduleSync() {
     if (!window.AndroidBridge || !window.AndroidBridge.syncSchedule) return;
+    ++this._syncSeq;
     clearTimeout(this._syncTimer);
     this._syncTimer = setTimeout(() => this.syncNativeSchedule(), this.scheduleSyncDelayMs);
   }
@@ -2421,8 +2434,9 @@ class TamVaktiApp {
 
       const isFri = d.getDay() === 5;
       const at = {};
+      const todayTimes = i === 0 && this.currentTimes?.date === row.dateStr ? this.currentTimes : null;
       PRAYER_LIST.forEach(p => {
-        const str = this.shiftTime(row[p.key], this.timeOffsetMin);
+        const str = todayTimes ? todayTimes[p.key] : this.shiftTime(row[p.key], this.timeOffsetMin);
         const dt = /^\d{1,2}:\d{2}$/.test(str || "") ? this.parseTimeToDate(str, d) : null;
         if (!dt) return;
         at[p.key] = { dt, str };
@@ -2471,8 +2485,10 @@ class TamVaktiApp {
             const limitT = at[nextP.key].dt.getTime() - MIN;
             if (endT > limitT) endT = limitT;
           }
-          events.push({ t: startT, type: "silent_start" });
-          if (endT > startT) events.push({ t: endT, type: "silent_end" });
+          if (endT > startT) {
+            events.push({ t: startT, type: "silent_start", until: endT });
+            events.push({ t: endT, type: "silent_end" });
+          }
         }
       });
 
@@ -2581,7 +2597,6 @@ class TamVaktiApp {
       this.applyCalcMethod();
       this.updateSettingsLabels();
       this.updatePrayers();
-      this.scheduleSync();
       const monthly = document.getElementById("monthlyModal");
       if (monthly && !monthly.classList.contains("hidden")) this.loadMonthlyData(false);
       this.showToast(`Yöntem: ${this.engine.methodInfo().short}`, "🧮", 2200);
@@ -2974,34 +2989,28 @@ class TamVaktiApp {
       statusEl.textContent = "Denetleniyor...";
     }
 
+    const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const timeoutId = controller ? setTimeout(() => controller.abort(), this.updateCheckTimeoutSec * 1000) : null;
     try {
-      const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
-      const timeoutId = controller ? setTimeout(() => controller.abort(), this.updateCheckTimeoutSec * 1000) : null;
       const res = await fetch("https://api.github.com/repos/lyldz/tam-vakti/releases/latest", {
         headers: { "Accept": "application/vnd.github.v3+json" },
         ...(controller ? { signal: controller.signal } : {})
       });
-      if (timeoutId) clearTimeout(timeoutId);
       if (!res.ok) throw new Error("HTTP " + res.status);
       const data = await res.json();
       const latestTag = data.tag_name || "";
 
-      // APK assetini bul
-      let apkUrl = data.html_url;
-      if (data.assets && data.assets.length > 0) {
-        const apkAsset = data.assets.find(a => a.name.endsWith(".apk") && !a.name.includes("-v1.00.01")) || data.assets.find(a => a.name.endsWith(".apk"));
-        if (apkAsset) {
-          apkUrl = apkAsset.browser_download_url;
-        }
-      }
-
       if (this.compareVersions(latestTag, this.currentVersion) > 0) {
+        const assets = Array.isArray(data.assets) ? data.assets : [];
+        const apkAsset = assets.find(a => a.name === "TamVakti.apk")
+          || assets.find(a => typeof a.name === "string" && a.name.endsWith(".apk"));
+        if (!apkAsset?.browser_download_url) throw new Error("Sürümün APK dosyası bulunamadı");
         // Yeni sürüm bulundu!
         this.updateInfo = {
           version: latestTag,
           name: data.name || latestTag,
           body: data.body || "Yeni sürüm yayınlandı.",
-          downloadUrl: apkUrl
+          downloadUrl: apkAsset.browser_download_url
         };
 
         try { localStorage.setItem("tamvakti_update_info", JSON.stringify(this.updateInfo)); } catch (e) {}
@@ -3030,6 +3039,8 @@ class TamVaktiApp {
         else if (statusEl) statusEl.textContent = "Denetlenemedi";
         this.showToast("Güncelleme kontrolü yapılamadı. İnternet bağlantınızı kontrol ediniz.", "⚠️");
       }
+    } finally {
+      if (timeoutId) clearTimeout(timeoutId);
     }
   }
 
