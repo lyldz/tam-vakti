@@ -22,6 +22,7 @@ WebView içinde web arayüzü + Kotlin native katman.
   - `Store.kt`, `Silencer.kt`: kalıcı veri, Rahatsız Etmeyin
 - **Dağıtım flavor'ları:** `github` (APK, uygulama içi kendini güncelleme var) / `play` (AAB, `IS_PLAY=true`, kendini güncelleme yok).
 - **`www/` eşitleme:** `www/` değişince `cp -r www/. android/app/src/main/assets/www/`; silinen dosyayı iki yerden de sil. Sonra `diff -rq www android/app/src/main/assets/www` ve `node --check` ile JS'i denetle.
+- **Tailwind CSS önceden derlenir:** sınıf ekleyip değiştirince `npm --prefix tools run css` (çıktı `www/css/tailwind.css`, elle düzenlenmez; bayatsa test kırılır).
 - **Araçlar (`tools/`, uygulamaya dahil değil):** `smoke.js` (Playwright duman testi, temiz kalmalı), `fit.js` (ekran sığma), `shot.js`, `store/` (mağaza görselleri), `sounds/` (ses üreticileri).
 
 ## Derleme ve CI

@@ -1,0 +1,10 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Eski çalışma zamanı derleyicisi, sonradan DOM'a eklenen sınıfların kurallarını
+   listenin sonuna ekliyordu; kıble sekmesi aktifken bu iki sınıf taban
+   sınıflarını (bg-slate-900/70, border-slate-700/60) ezmelidir. Aynı özgüllükte
+   tutulur ki hover kuralları davranışı değişmesin. */
+.bg-sky-500\/25 { background-color: rgb(14 165 233 / 0.25); }
+.border-sky-400\/80 { border-color: rgb(56 189 248 / 0.8); }

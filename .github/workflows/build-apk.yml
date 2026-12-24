@@ -28,6 +28,9 @@ jobs:
         with:
           node-version: '22'
 
+      - name: Install tools dependencies
+        run: npm --prefix tools ci
+
       - name: Verify web assets and run JavaScript tests
         run: |
           diff -rq www android/app/src/main/assets/www
