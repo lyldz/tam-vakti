@@ -16,6 +16,7 @@ function load(now = '2027-06-21T12:00:00', extra = {}) {
     const classes = new Set();
     return {
       style: { setProperty() {} }, textContent: '', innerHTML: '', checked: false,
+      setAttribute(k, v) { this[k] = v; },
       appendChild() {}, append() {}, querySelector: () => null,
       classList: {
         add: c => classes.add(c), remove: c => classes.delete(c), contains: c => classes.has(c),
@@ -346,4 +347,33 @@ test('vakitler: açılış aylık kaynağı beklemez', async () => {
   app.updatePrayers().then(() => { done = true; });
   await new Promise(r => setImmediate(r));
   assert.ok(done);
+});
+
+test('güneş yolu: gece yarısını aşan yatsı sağ uçta, etiketi taşmadan çizilir', () => {
+  const { app, els } = load('2027-06-21T01:00:00');
+  Object.assign(app, {
+    showSolarArc: true, currentLocation: { lat: 59.9, lon: 10.7 },
+    currentTimes: { ...TIMES, aksam: '22:44', yatsi: '00:11' }, activePrayerKey: 'aksam',
+    engine: { getSunPositionNow: () => ({ altitude: -6 }) },
+  });
+  app.updateSolarTransitCurve();
+  const html = els.solarArcNodes.innerHTML;
+  const block = k => html.match(new RegExp(`showPrayerDetail\\('${k}'\\)[\\s\\S]*?<\\/g>`))[0];
+  const yatsi = block('yatsi'), aksam = block('aksam');
+  // 00:11 -> gün sonu (1440 dk) konumu; etiket sağdan sola, viewBox (W=340) dışına taşmadan.
+  assert.match(yatsi, /<circle cx="324\.0"/);
+  assert.match(yatsi, /<text x="315\.0" y="[\d.]+" text-anchor="end"[^>]*>Yatsı<\/text>/);
+  assert.match(yatsi, /<text x="315\.0" y="[\d.]+" text-anchor="end"[^>]*>00:11<\/text>/);
+  // Akşam etiketiyle dikey çakışma yok: yatsı saati tabanı (134.3) + 12 < akşam ad tabanı (166.8).
+  const yatsiTimeY = Number(yatsi.match(/<text x="315\.0" y="([\d.]+)" text-anchor="end"[^>]*>00:11<\/text>/)[1]);
+  const aksamNameY = Number(aksam.match(/<text x="[\d.]+" y="([\d.]+)"/)[1]);
+  assert.ok(yatsiTimeY + 12 < aksamNameY, `${yatsiTimeY} + 12 < ${aksamNameY}`);
+
+  // Normal yatsı (23:00) değişmez.
+  app.currentTimes = { ...TIMES, aksam: '22:44', yatsi: '23:00' };
+  app.updateSolarTransitCurve();
+  const normal = els.solarArcNodes.innerHTML.match(/showPrayerDetail\('yatsi'\)[\s\S]*?<\/g>/)[0];
+  assert.match(normal, /<circle cx="311\.2"/);
+  assert.match(normal, /<text x="320\.2" y="[\d.]+" text-anchor="start"[^>]*>Yatsı<\/text>/);
+  assert.match(normal, />23:00<\/text>/);
 });

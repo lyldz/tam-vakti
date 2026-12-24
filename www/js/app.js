@@ -565,12 +565,14 @@ class TamVaktiApp {
       const str = this.currentTimes[k];
       if (!/^\d{1,2}:\d{2}$/.test(str || "")) return;
       const [h, mi] = str.split(":").map(Number);
-      const min = h * 60 + mi;
+      // Gece yarısını aşan yatsı (00:11 gibi) gün sonuna (24:00) çizilir; etiketi sağa taşmasın.
+      const lateYatsi = k === "yatsi" && h < 12;
+      const min = lateYatsi ? 1440 : h * 60 + mi;
       const x = xOf(min), y = yOf(altAt(min));
       const past = idx < curIdx, active = idx === curIdx;
       const fill = active ? "#38bdf8" : past ? "#fb923c" : "#475569";
       const nameCol = active ? "#7dd3fc" : past ? "#fdba74" : "#94a3b8";
-      const pl = place[k];
+      const pl = lateYatsi ? { anchor: "end", dx: -9, dy: -23 } : place[k];
       const tx = x + pl.dx, ty = y + pl.dy;
       html += `
         <g onclick="app.showPrayerDetail('${k}')" class="cursor-pointer">
