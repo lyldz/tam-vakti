@@ -46,6 +46,23 @@ test('methodForLocation maps regions accurately', () => {
   assert.equal(methodForLocation(52.52, 13.40), 'mwl');     // Berlin
 });
 
+const { TURKEY_CITIES } = require('../www/js/cities.js');
+
+test('all Turkish cities and districts stay on Diyanet while Aleppo, Mosul and Batumi do not', () => {
+  for (const city of TURKEY_CITIES) {
+    assert.equal(methodForLocation(city.lat, city.lon), 'diyanet', `${city.name} (il)`);
+    for (const district of city.districts || []) {
+      assert.equal(methodForLocation(district.lat, district.lon), 'diyanet', `${district.name}/${city.name}`);
+    }
+  }
+  assert.equal(methodForLocation(35.18, 33.36), 'diyanet'); // Lefkoşa (KKTC)
+  assert.equal(methodForLocation(36.643, 37.083), 'diyanet'); // Öncüpınar sınır kapısı
+  assert.equal(methodForLocation(36.235, 36.685), 'diyanet'); // Cilvegözü sınır kapısı
+  assert.equal(methodForLocation(36.20, 37.16), 'mwl'); // Halep
+  assert.equal(methodForLocation(36.34, 43.13), 'mwl'); // Musul
+  assert.equal(methodForLocation(41.64, 41.64), 'mwl'); // Batum
+});
+
 test('calculateQibla returns accurate bearing and distance for Istanbul and Ankara', () => {
   const eng = new PrayerEngine();
   const ist = eng.calculateQibla(41.0082, 28.9784);

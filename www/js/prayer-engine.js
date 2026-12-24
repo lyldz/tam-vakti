@@ -24,7 +24,11 @@ const CALC_METHODS = {
 // Konuma göre en sık kullanılan yöntem (kaba bölge kutuları; kullanıcı Ayarlar'dan değiştirebilir)
 function methodForLocation(lat, lon) {
   const inBox = (la0, la1, lo0, lo1) => lat >= la0 && lat <= la1 && lon >= lo0 && lon <= lo1;
-  if (inBox(35.8, 42.2, 25.6, 44.9)) return 'diyanet';   // Türkiye
+  const inTurkey = inBox(35.8, 42.2, 25.6, 44.9)
+    && !(lon > 36.7 && lat < 36.62)                // güney komşular: Halep (sınır kapıları içeride kalır)
+    && !(lon >= 41.0 && lat < 37.0)                // kuzey Irak sınırı: Musul, Zaho
+    && !(lon > 41.0 && lon < 42.2 && lat > 41.55); // kuzeydoğu: Batum
+  if (inTurkey) return 'diyanet';                  // Türkiye
   if (inBox(34.9, 35.75, 32.2, 34.7)) return 'diyanet';  // KKTC (Kıbrıs)
   if (inBox(24, 72, -170, -50)) return 'isna';           // ABD, Kanada
   if (inBox(21.5, 31.8, 24.5, 36.0)) return 'egypt';     // Mısır
