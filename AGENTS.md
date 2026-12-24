@@ -61,10 +61,11 @@ Katı SemVer `MAJOR.MINOR.PATCH`. **Sürüm numarasını kullanıcıya sorma; de
 - Güvenlik: WebView dosya erişimi kapalı, dış bağlantılar tarayıcıda açılır, APK indirme yalnızca GitHub'dan (`docs/GUVENLIK.md`).
 
 ## Durum (güncel: 2026-12-24; GitHub doğrulaması)
-- `main`: **v2.14.6 Kuşluk** (`versionCode`: 25100, yayın commit'i `5383aa6`).
-- Son GitHub Release: [v2.14.6 Kuşluk](https://github.com/lyldz/tam-vakti/releases/tag/v2.14.6), 24 Aralık 2026. İmzalı APK'nın sertifikası v2.14.4 ile eşleşiyor. Telefonda denenmedi.
-- [Ana dal derlemesi](https://github.com/lyldz/tam-vakti/actions/runs/51462811527) ve [imzalı yayın derlemesi](https://github.com/lyldz/tam-vakti/actions/runs/51462818403) başarılı. Play AAB, yayın derlemesinin artifact bölümünde.
-- [PR #10](https://github.com/lyldz/tam-vakti/pull/10) birleşti. Vakit, alarm, güvenlik ve kısa ekran bulguları [depo incelemesinde](docs/raporlar/depo-incelemesi-2026-12-24.md).
+- `main`: **v2.15.0 İsfar** (`versionCode`: 25200, yayın commit'i `7ad049a`).
+- Son GitHub Release: [v2.15.0 İsfar](https://github.com/lyldz/tam-vakti/releases/tag/v2.15.0), 24 Aralık 2026. İmzalı APK'nın sertifikası v2.14.6 ile aynı. Telefonda denenmedi (özellikle otomatik titreşim, widget, plan bitiş uyarısı, Android 14 tam ekran izni).
+- [İmzalı yayın derlemesi](https://github.com/lyldz/tam-vakti/actions/runs/51510482299) başarılı. Play AAB, yayın derlemesinin artifact bölümünde.
+- [PR #11](https://github.com/lyldz/tam-vakti/pull/11) birleşti: ikinci denetimin vakit/alarm, plan bitiş uyarısı ve `release.sh` düzeltmeleri. `release.sh` artık yalnızca `origin/main` ve temiz ağaçtan yayınlar.
+- Açık kalanlar (kullanıcı henüz seçmedi): erişilebilirlik (vakit kutuları düğme değil, modal odağı, yakınlaştırma kapalı); tam ekranda rekât bilgisi gönderiliyor ama gösterilmiyor; yurt dışından TR şehri seçince saat dilimi kayabilir.
 - BEKLEMEDE, kullanıcıya HATIRLAT: arka plan konum takibi (opsiyonel anahtar, yalnızca github flavor). Rapor: `docs/ARKA-PLAN-KONUM-RAPORU.md`. Kullanıcı karar verince yapılır.
 - Sırada (`TODO.md`): Ramazan modu (beklemede, "erken" denildi); gerçek kısa tekbir klibi (`[!]`, lisans); Google Play hazırlığı (ertelendi, `store/PLAY_STORE.md`).
 

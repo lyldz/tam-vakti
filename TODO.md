@@ -17,6 +17,7 @@ Bir madde yapılamazsa `- [!]` ile işaretlenir ve altına nedeni yazılır.
 
 ## Tamamlananlar
 
+- [x] 2026-12-24 — İkinci denetim düzeltmeleri ve v2.15.0 yayını (#11). Telefonda denenmedi.
 - [x] 2026-12-24 — Depo incelemesi ve vakit, alarm, WebView, yedek, güncelleme, kısa ekran ve CI düzeltmeleri. Bulgular ve açık işler: [depo incelemesi](docs/raporlar/depo-incelemesi-2026-12-24.md). Telefonda denenmedi.
 - [x] 2026-12-10 — Ayarlar tepesine marka kartı (simge + "Tam Vakti" + sürüm), v2.14.5 hazırlığı (#5). Telefonda denenmedi; sürüm yayını yapılmadı.
 - [x] 2026-11-26 — Tam ekran vakit bildirimi süreleri ayarlara taşındı (`fullScreenKeepScreenSec` 60 sn / 10–300, `fullScreenAutoCloseMin` 5 dk / 1–30): `settings-store.js`, `app.js`, `index.html`, `Store.kt`, `PrayerAlertActivity.kt` güncellendi, `www/` → `assets/www/` eşitlendi, `node --test` (13/13) ve `assembleDebug` geçti. Telefonda test edildi (2026-11-26).
