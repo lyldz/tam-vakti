@@ -3,6 +3,8 @@ package com.tamvakti.app
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.os.Handler
+import android.os.Looper
 import android.provider.Settings
 import org.json.JSONArray
 
@@ -12,16 +14,35 @@ class AlarmReceiver : BroadcastReceiver() {
         if (batch != null) {
             val app = context.applicationContext
             val events = JSONArray(batch)
+            var silentUntil = 0L
+            var hasVakit = false
             for (i in 0 until events.length()) {
                 val event = events.optJSONObject(i) ?: continue
+                if (event.optString("type") == "silent_start") {
+                    silentUntil = event.optLong("until")
+                    continue
+                }
+                if (event.optString("type") == "vakit") hasVakit = true
                 handle(
                     app, event.optString("type"), event.optString("title"), event.optString("body"),
                     event.optString("mode"), 0, event.optString("name"), event.optString("time"),
-                    event.optString("info"), silentUntil = event.optLong("until"), refreshState = false
+                    event.optString("info"), refreshState = false
                 )
             }
             refresh(app)
             Scheduler.rescheduleIfNeeded(app)
+            if (silentUntil > 0L) {
+                // Aynı alarmda teslim: ikinci bir alarm uyku modunda gecikebiliyor.
+                // Vakit sesi başlayabilsin diye titreşime kısa bir süre sonra geçilir.
+                if (hasVakit) {
+                    val pending = goAsync()
+                    Handler(Looper.getMainLooper()).postDelayed({
+                        try { Silencer.start(app, silentUntil) } finally { pending.finish() }
+                    }, 1500L)
+                } else {
+                    Silencer.start(app, silentUntil)
+                }
+            }
             return
         }
 
@@ -85,7 +106,8 @@ class AlarmReceiver : BroadcastReceiver() {
                     }
                     Notifs.postAlert(app, Notifs.ID_ALERT_VAKIT, title, cleanBody, quiet = mode == "sessiz", fullScreen = fs, timeoutMs = 60 * 60_000L)
                 }
-                "kerahat" -> Notifs.postAlert(app, Notifs.ID_ALERT_KERAHAT, title, body, quiet = true, timeoutMs = 45 * 60_000L)
+                "kerahat" -> Notifs.postAlert(app, Notifs.ID_ALERT_KERAHAT, title, body, quiet = true, timeoutMs = Store.kerahatMs(app))
+                "expiry" -> Notifs.postAlert(app, Notifs.ID_ALERT_EXPIRY, title, body, quiet = true)
                 "silent_start" -> Silencer.start(app, silentUntil)
                 "silent_end" -> Unit // Sürenin dolması yukarıda denetlenir.
                 else -> {}

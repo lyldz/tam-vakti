@@ -24,6 +24,7 @@ object Scheduler {
     @Synchronized
     fun sync(ctx: Context, json: String) {
         Store.prefs(ctx).edit().putString("schedule", json).apply()
+        Notifs.cancelAlert(ctx, Notifs.ID_ALERT_EXPIRY) // plan yenilendi
         reschedule(ctx)
     }
 

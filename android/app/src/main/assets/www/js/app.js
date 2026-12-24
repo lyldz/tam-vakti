@@ -329,6 +329,7 @@ class TamVaktiApp {
       || this.engine.calculateTimesOffline(yesterday, lat, lon);
     const yesterdayShifted = this.applyOffset(yesterdayRaw);
     this.yesterdayYatsi = (yesterdayShifted && yesterdayShifted.yatsi) || null;
+    this.yesterdayAksam = (yesterdayShifted && yesterdayShifted.aksam) || null;
 
     // Kıble Açısı ve Mesafe (Kıble etkinse güvenli çalıştır)
     if (this.compass) {
@@ -529,7 +530,7 @@ class TamVaktiApp {
       aksam:  { anchor: "end",    dx: -9, dy: 21 },
       yatsi:  { anchor: "start",  dx: 9,  dy: -23 }
     };
-    const curIdx = keys.indexOf(this.activePrayerKey);
+    const curIdx = this.isBeforeImsak() ? -1 : keys.indexOf(this.activePrayerKey);
     let html = "";
     keys.forEach((k, idx) => {
       const str = this.currentTimes[k];
@@ -594,17 +595,25 @@ class TamVaktiApp {
     }
   }
 
+  isBeforeImsak() {
+    const now = new Date();
+    const imsak = this.parseTimeToDate(this.currentTimes?.imsak, now);
+    return !!imsak && now < imsak;
+  }
+
   renderDayRibbon() {
     const ribbon = document.getElementById("dayTimesRibbon");
     if (!ribbon || !this.currentTimes) return;
 
     const orderKeys = ["imsak", "gunes", "ogle", "ikindi", "aksam", "yatsi"];
-    const currentIdx = Math.max(0, orderKeys.indexOf(this.activePrayerKey));
+    // İmsaktan önce aktif vakit dünün yatsısıdır; bugünün kutuları henüz başlamadı.
+    const beforeImsak = this.isBeforeImsak();
+    const currentIdx = beforeImsak ? -1 : Math.max(0, orderKeys.indexOf(this.activePrayerKey));
 
     // 3x2 büyük kutu: yaşlılar ve küçük ekranlar için okunaklı (ad 15px, saat 22px)
     ribbon.innerHTML = PRAYER_LIST.map((item, idx) => {
       const timeVal = this.currentTimes[item.key] || "--:--";
-      const isCurrent = (item.key === this.activePrayerKey);
+      const isCurrent = !beforeImsak && item.key === this.activePrayerKey;
       const isPassed = idx < currentIdx;
 
       let box = "relative flex flex-col items-center justify-center py-3 px-1 rounded-2xl transition-all border";
@@ -780,6 +789,11 @@ class TamVaktiApp {
     }
   }
 
+  isQiblaVisible() {
+    const view = document.getElementById("viewQibla");
+    return !!view && !view.classList.contains("hidden");
+  }
+
   // Android uygulaması arka plandan döndüğünde çağrılır
   onAppResume() {
     const t = new Date();
@@ -798,9 +812,7 @@ class TamVaktiApp {
     if (this._updateInstallerLaunched) {
       this.resetUpdateDownloadUI(!!this._updateDownloaded);
     }
-    const viewQibla = document.getElementById("viewQibla");
-    const qiblaVisible = viewQibla && !viewQibla.classList.contains("hidden");
-    if (this.compass && qiblaVisible) {
+    if (this.compass && this.isQiblaVisible() && !this.isOnboardingOpen()) {
       this.compass.resumeCompass(true); // native taraf onPause'da durdu
     }
   }
@@ -838,6 +850,13 @@ class TamVaktiApp {
     return d;
   }
 
+  // Yatsı hiçbir zaman öğleden önce girmez: "00:11" gibi bir saat ertesi güne aittir (yüksek enlem, ihtiyat payı).
+  parsePrayerTime(key, timeStr, baseDate) {
+    const d = this.parseTimeToDate(timeStr, baseDate);
+    if (d && key === "yatsi" && d.getHours() < 12) d.setDate(d.getDate() + 1);
+    return d;
+  }
+
   getKerahatTime(targetDate, minusMinutes = 45) {
     if (!targetDate) return "--:--";
     const kerahatDate = new Date(targetDate.getTime() - minusMinutes * 60 * 1000);
@@ -855,7 +874,7 @@ class TamVaktiApp {
     const tOgle = this.parseTimeToDate(this.currentTimes.ogle, now);
     const tIkindi = this.parseTimeToDate(this.currentTimes.ikindi, now);
     const tAksam = this.parseTimeToDate(this.currentTimes.aksam, now);
-    const tYatsi = this.parseTimeToDate(this.currentTimes.yatsi, now);
+    const tYatsi = this.parsePrayerTime("yatsi", this.currentTimes.yatsi, now);
 
     const tomorrowDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
     const nextImsakStr = this.tomorrowImsak || this.currentTimes.imsak;
@@ -875,8 +894,18 @@ class TamVaktiApp {
     if (now < tImsak) {
       const yesterdayDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
       const prevYatsiStr = this.yesterdayYatsi || this.currentTimes.yatsi;
-      const prevYatsi = this.parseTimeToDate(prevYatsiStr, yesterdayDate) || new Date(tYatsi.getTime() - 86400000);
-      current = {
+      const prevYatsi = this.parsePrayerTime("yatsi", prevYatsiStr, yesterdayDate) || new Date(tYatsi.getTime() - 86400000);
+      const prevAksamStr = this.yesterdayAksam || this.currentTimes.aksam;
+      current = now < prevYatsi ? {
+        key: "aksam",
+        name: "Akşam",
+        start: this.parseTimeToDate(prevAksamStr, yesterdayDate),
+        startTimeStr: prevAksamStr,
+        end: prevYatsi,
+        nextName: "Yatsı",
+        nextTime: prevYatsi,
+        nextTimeStr: prevYatsiStr
+      } : {
         key: "yatsi",
         name: "Yatsı",
         start: prevYatsi,
@@ -1495,6 +1524,7 @@ class TamVaktiApp {
 
   _normalizeForSearch(str) {
     return str
+      .replace(/İ/g, "i") // toLowerCase "İ"yi "i" + birleşik nokta yapar
       .toLowerCase()
       .replace(/ı/g, "i")
       .replace(/ö/g, "o")
@@ -1669,12 +1699,18 @@ class TamVaktiApp {
     const idleTxt = "Konumumu otomatik bul (GPS)";
     if (lbl) lbl.textContent = "Konum tespit ediliyor…";
 
+    const locationAtRequest = this.currentLocation;
+
     if (navigator.geolocation) {
       navigator.geolocation.getCurrentPosition(
         async (pos) => {
           const lat = pos.coords.latitude;
           const lon = pos.coords.longitude;
           const locName = await this.resolveLocationName(lat, lon);
+          if (this.currentLocation !== locationAtRequest) { // beklerken elle seçim yapıldı
+            if (lbl) lbl.textContent = idleTxt;
+            return;
+          }
           this.selectLocation(locName, lat, lon, true);
           this._autoLocAt = Date.now();
           this.setAutoLocation(true, true);
@@ -2437,15 +2473,35 @@ class TamVaktiApp {
       const todayTimes = i === 0 && this.currentTimes?.date === row.dateStr ? this.currentTimes : null;
       PRAYER_LIST.forEach(p => {
         const str = todayTimes ? todayTimes[p.key] : this.shiftTime(row[p.key], this.timeOffsetMin);
-        const dt = /^\d{1,2}:\d{2}$/.test(str || "") ? this.parseTimeToDate(str, d) : null;
+        const dt = /^\d{1,2}:\d{2}$/.test(str || "") ? this.parsePrayerTime(p.key, str, d) : null;
         if (!dt) return;
         at[p.key] = { dt, str };
         const name = (p.key === "ogle" && isFri) ? "Cuma (Öğle)" : p.name;
         prayers.push({ key: p.key, name, time: str, t: dt.getTime() });
       });
-      if (i < 0) continue; // dünün alarmı kurulmaz
+      // Sessize alma dün için de üretilir: gece yarısını aşan bitiş plandan düşmesin.
+      // (Android tarafı geçmiş olayları zaten atar.)
+      if (this.autoSilent) {
+        PRAYER_LIST.forEach((p, pIdx) => {
+          const x = at[p.key];
+          if (!x || p.key === "gunes") return;
+          const t = x.dt.getTime();
+          const dur = (p.key === "ogle" && isFri) ? (this.fridaySilentDurationMin || 60) : (this.silentDurationMin || 30);
+          let endT = t + dur * MIN;
+          const nextP = PRAYER_LIST[pIdx + 1];
+          if (nextP && nextP.key !== "gunes" && at[nextP.key]) {
+            const limitT = at[nextP.key].dt.getTime() - MIN;
+            if (endT > limitT) endT = limitT;
+          }
+          if (endT > t && endT > start.getTime()) {
+            events.push({ t, type: "silent_start", until: endT });
+            events.push({ t: endT, type: "silent_end" });
+          }
+        });
+      }
+      if (i < 0) continue; // dünün bildirim alarmı kurulmaz
 
-      PRAYER_LIST.forEach((p, pIdx) => {
+      PRAYER_LIST.forEach(p => {
         const x = at[p.key];
         if (!x) return;
         const t = x.dt.getTime();
@@ -2476,20 +2532,6 @@ class TamVaktiApp {
           });
         }
 
-        if (this.autoSilent && p.key !== "gunes") {
-          const dur = (p.key === "ogle" && isFri) ? (this.fridaySilentDurationMin || 60) : (this.silentDurationMin || 30);
-          const startT = t + 1500;
-          let endT = t + dur * MIN;
-          const nextP = PRAYER_LIST[pIdx + 1];
-          if (nextP && nextP.key !== "gunes" && at[nextP.key]) {
-            const limitT = at[nextP.key].dt.getTime() - MIN;
-            if (endT > limitT) endT = limitT;
-          }
-          if (endT > startT) {
-            events.push({ t: startT, type: "silent_start", until: endT });
-            events.push({ t: endT, type: "silent_end" });
-          }
-        }
       });
 
       if (this.kerahatAlert) {
@@ -2506,6 +2548,16 @@ class TamVaktiApp {
       }
     }
 
+    // Uygulama hiç açılmazsa plan biter; bitmeden iki gün önce haber ver.
+    const expiryT = new Date(start.getFullYear(), start.getMonth(), start.getDate() + DAYS - 2, 12).getTime();
+    if (events.some(e => e.title || e.type === "silent_start")) {
+      events.push({
+        t: expiryT, type: "expiry",
+        title: "Vakit uyarıları yakında bitecek",
+        body: "Uyarıların devam etmesi için Tam Vakti'yi bir kez açın."
+      });
+    }
+
     events.sort((a, b) => a.t - b.t);
     prayers.sort((a, b) => a.t - b.t);
 
@@ -2515,6 +2567,8 @@ class TamVaktiApp {
         ongoing: !!this.ongoingNotifEnabled,
         fullscreen: !!this.fullScreenAlert,
         tone: this.alertTone,
+        notifMode: this.notifMode,
+        kerahatMinutes: this.kerahatMinutes,
         keepScreenSec: this.fullScreenKeepScreenSec,
         autoCloseMin: this.fullScreenAutoCloseMin,
         prayers,
@@ -2645,12 +2699,17 @@ class TamVaktiApp {
   hasFullScreenPermission() {
     const b = window.AndroidBridge;
     if (!b) return false;
-    if (b.canDrawOverlays && b.canDrawOverlays()) return true;
-    return false;
+    if (this.getPermissionState()?.fsi === false) return false;
+    return !!(b.canDrawOverlays && b.canDrawOverlays());
   }
 
   askFullScreenPermission() {
     const b = window.AndroidBridge;
+    if (this.getPermissionState()?.fsi === false && b && b.openFullScreenIntentSettings) {
+      this.showToast("Açılan sayfada tam ekran bildirim iznini verin", "🔔", 4500);
+      setTimeout(() => b.openFullScreenIntentSettings(), 700);
+      return;
+    }
     this.showToast("Açılan sayfada \"Diğer uygulamaların üzerinde göster\" iznini verin", "🔔", 4500);
     if (b && b.openOverlaySettings) setTimeout(() => b.openOverlaySettings(), 700);
   }
@@ -3222,6 +3281,7 @@ class TamVaktiApp {
   openOnboarding(step = 1) {
     const modal = document.getElementById("onboardingModal");
     if (!modal) return;
+    this.compass?.stopCompass();
     this._obSteps = this.onboardingSteps();
     this._obDenied = { notif: false, loc: false };
     this._obVisited = {};
@@ -3281,6 +3341,7 @@ class TamVaktiApp {
 
     this.refreshPermissionStatus();
     this.applyHomeMode(false);
+    if (this.compass && this.isQiblaVisible()) this.compass.resumeCompass();
   }
 
   // "Atla": konum yoksa konum adımına götürür, varsa kurulumu kapatır
@@ -3545,12 +3606,18 @@ class TamVaktiApp {
     const origHtml = btn ? btn.innerHTML : "";
     if (btn) btn.innerHTML = `<span>⏳</span><span>Konum tespiti yapılıyor...</span>`;
 
+    const locationAtRequest = this.currentLocation;
+
     if (navigator.geolocation) {
       navigator.geolocation.getCurrentPosition(
         async (pos) => {
           const lat = pos.coords.latitude;
           const lon = pos.coords.longitude;
           const locName = await this.resolveLocationName(lat, lon);
+          if (this.currentLocation !== locationAtRequest) { // beklerken elle seçim yapıldı
+            if (btn) btn.innerHTML = origHtml;
+            return;
+          }
           this.selectLocation(locName, lat, lon, true); // konum adımından kendiliğinden ilerler
           this._autoLocAt = Date.now();
           this.setAutoLocation(true, true);

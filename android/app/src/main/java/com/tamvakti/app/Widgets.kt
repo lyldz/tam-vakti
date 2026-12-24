@@ -65,10 +65,16 @@ object Widgets {
         }
         val next = all.filter { it.millis > now }.minByOrNull { it.millis }
             ?: return Day(List(6) { null }, null, -1, false)
-        val day = dayKey(next.millis)
-        val sameDay = all.filter { dayKey(it.millis) == day }
+        val day = prayerDay(next)
+        val sameDay = all.filter { prayerDay(it) == day }
         val rows = KEYS.map { k -> sameDay.firstOrNull { it.key == k } }
-        return Day(rows, next, KEYS.indexOf(next.key), day != dayKey(now))
+        return Day(rows, next, KEYS.indexOf(next.key), day > dayKey(now))
+    }
+
+    /** Gece yarısından sonra giren yatsı bir önceki günün vaktidir. */
+    private fun prayerDay(r: Row): Int {
+        val hour = Calendar.getInstance().apply { timeInMillis = r.millis }.get(Calendar.HOUR_OF_DAY)
+        return dayKey(if (r.key == "yatsi" && hour < 12) r.millis - 12 * 3_600_000L else r.millis)
     }
 
     private fun dayKey(millis: Long): Int {
@@ -94,7 +100,8 @@ object Widgets {
 
         val d = dayOfNext(app)
         val city = Store.city(app)
-        val inKerahat = isKerahatNow(d)
+        val kerahatMs = Store.kerahatMs(app)
+        val inKerahat = isKerahatNow(d, kerahatMs)
 
         val cityLabel = if (d.tomorrow) "$city • Yarın" else city
         push(app, mgr, PrayerWidget::class.java, R.layout.widget_prayer) { v -> fillClassic(v, d, cityLabel, inKerahat) }
@@ -138,14 +145,13 @@ object Widgets {
             v.setTextViewText(R.id.w_city, cityLabel)
             countdown(v, d.next)
         }
-        scheduleNextBoundary(app, nextBoundaryMillis(d))
+        scheduleNextBoundary(app, nextBoundaryMillis(d, kerahatMs))
         scheduleMidnight(app)
     }
 
-    private fun nextBoundaryMillis(d: Day): Long? {
+    private fun nextBoundaryMillis(d: Day, k: Long): Long? {
         val nextMillis = d.next?.millis ?: return null
         val now = System.currentTimeMillis()
-        val k = 45 * 60_000L
         val candidates = mutableListOf(nextMillis)
         val next = d.next
         if (next.key == "ogle") {
@@ -158,11 +164,10 @@ object Widgets {
         return candidates.filter { it > now }.minOrNull()
     }
 
-    /** Şu an kerahat vaktindeysek (Güneş + 45 dk, Öğle - 45 dk, Akşam - 45 dk) true döner. */
-    private fun isKerahatNow(d: Day): Boolean {
+    /** Şu an kerahat vaktindeysek (Güneş + k, Öğle - k, Akşam - k; k ayardaki süre) true döner. */
+    private fun isKerahatNow(d: Day, k: Long): Boolean {
         val next = d.next ?: return false
         val now = System.currentTimeMillis()
-        val k = 45 * 60_000L
         if (next.key == "ogle") {
             val gunes = d.rows.getOrNull(1)
             if (gunes != null && now >= gunes.millis && now < gunes.millis + k) return true

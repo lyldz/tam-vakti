@@ -59,6 +59,9 @@ object Store {
         val t = schedule(ctx)?.optString("tone", "telefon") ?: "telefon"
         return if (Regex("[a-z]{1,20}").matches(t)) t else "telefon"
     }
+    fun quietMode(ctx: Context): Boolean = schedule(ctx)?.optString("notifMode") == "sessiz"
+    fun kerahatMs(ctx: Context): Long =
+        (schedule(ctx)?.optInt("kerahatMinutes", 45) ?: 45).coerceIn(20, 60) * 60_000L
     fun fullScreenEnabled(ctx: Context): Boolean = schedule(ctx)?.optBoolean("fullscreen", false) ?: false
     fun ongoingEnabled(ctx: Context): Boolean = schedule(ctx)?.optBoolean("ongoing", false) ?: false
     fun fullScreenKeepScreenMs(ctx: Context): Long {
