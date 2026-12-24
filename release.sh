@@ -63,6 +63,19 @@ if [ "$DRY" = "1" ]; then
   exit 0
 fi
 
+# 0. Yalnızca birleşmiş (origin/main) koddan ve temiz ağaçtan yayınla.
+git fetch -q origin main
+if [ "$(git rev-parse HEAD)" != "$(git rev-parse origin/main)" ]; then
+  echo "HATA: HEAD, origin/main ile aynı değil. Önce değişiklikleri birleştirip güncelleyin."
+  exit 1
+fi
+DIRTY=$(git status --porcelain --untracked-files=all | grep -v " notes/$TAG_NAME\.md$" || true)
+if [ -n "$DIRTY" ]; then
+  echo "HATA: Kaydedilmemiş dosyalar var (yalnızca notes/$TAG_NAME.md serbest):"
+  echo "$DIRTY"
+  exit 1
+fi
+
 # 1. build.gradle.kts dosyasındaki sürüm kodlarını güncelle
 sed -i "s/versionCode = [0-9]*/versionCode = $NEW_CODE/" "$REPO_DIR/android/app/build.gradle.kts"
 sed -i "s/versionName = \"[^\"]*\"/versionName = \"$NEW_VER\"/" "$REPO_DIR/android/app/build.gradle.kts"
@@ -78,8 +91,10 @@ sed -i "s/currentVersion = \"v[0-9.]*\"/currentVersion = \"$TAG_NAME\"/; s/versi
 sed -i "s|// Sürüm Yapılandırması: .*|// Sürüm Yapılandırması: $TAG_NAME \"$CODENAME\"|" "$REPO_DIR/android/app/build.gradle.kts"
 
 # 3. Web varlıklarını Android assets klasörüne eşitle
-mkdir -p "$REPO_DIR/android/app/src/main/assets/www"
-cp -ru "$REPO_DIR/www/"* "$REPO_DIR/android/app/src/main/assets/www/"
+# Kopya sıfırdan kurulur ki www/ içinden silinen dosya kalmasın.
+rm -rf "$REPO_DIR/android/app/src/main/assets/www"
+mkdir -p "$REPO_DIR/android/app/src/main/assets"
+cp -r "$REPO_DIR/www" "$REPO_DIR/android/app/src/main/assets/www"
 
 # 3b. Sürüm notları: notes/<etiket>.md elle yazılmışsa o kullanılır; yoksa son etiketten bu yana commit konularından üretilir.
 # (GitHub Release gövdesi ve uygulamadaki "Neler yeni?" penceresi bu dosyadan beslenir.)
@@ -106,9 +121,9 @@ for line in sys.stdin:
 fi
 
 # 4. Git Commit ve Push
-git add .
+git add -- android/app/build.gradle.kts android/app/src/main/assets/www www "notes/$TAG_NAME.md"
 git commit -m "$COMMIT_MSG" || echo "Değişiklik yok, devam ediliyor..."
-git push origin main
+git push origin HEAD:main
 
 # 5. Sürüm Etiketi At ve Push Et (GitHub Actions APK derlemesini başlatır)
 git tag "$TAG_NAME"

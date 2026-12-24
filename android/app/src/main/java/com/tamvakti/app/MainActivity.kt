@@ -780,6 +780,20 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
             }
         }
 
+        /** Android 14+ "tam ekran bildirim" izni sayfası. */
+        @JavascriptInterface
+        fun openFullScreenIntentSettings() {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) return
+            activity.runOnUiThread {
+                try {
+                    activity.startActivity(Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT).apply {
+                        data = Uri.parse("package:${activity.packageName}")
+                    })
+                } catch (e: Exception) {
+                }
+            }
+        }
+
         @JavascriptInterface
         fun testFullScreenAlert(delaySec: Int) {
             val time = java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault()).format(java.util.Date(System.currentTimeMillis() + delaySec * 1000L))
@@ -846,6 +860,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
                 ",\"dnd\":" + Silencer.hasPolicyAccess(app) +
                 ",\"battery\":" + battery +
                 ",\"chan\":" + Notifs.alertChannelOk(app) +
+                ",\"fsi\":" + Notifs.canUseFullScreen(app) +
                 ",\"mfr\":\"" + Build.MANUFACTURER.lowercase().replace("\"", "") + "\"" +
                 ",\"loc\":" + activity.hasLocationPermission() +
                 ",\"sdk\":" + Build.VERSION.SDK_INT + "}"
@@ -930,7 +945,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
                 try {
                     val intent = Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS).apply {
                         putExtra(Settings.EXTRA_APP_PACKAGE, activity.packageName)
-                        putExtra(Settings.EXTRA_CHANNEL_ID, Notifs.alertChannelId(activity))
+                        putExtra(Settings.EXTRA_CHANNEL_ID, Notifs.activeChannelId(activity))
                     }
                     activity.startActivity(intent)
                 } catch (e: Exception) {

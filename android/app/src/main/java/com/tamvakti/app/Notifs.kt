@@ -25,6 +25,7 @@ object Notifs {
     const val ID_ALERT_VAKIT = 3001
     const val ID_ALERT_REMINDER = 3002
     const val ID_ALERT_KERAHAT = 3003
+    const val ID_ALERT_EXPIRY = 3004
 
     fun createChannels(ctx: Context) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
@@ -64,11 +65,15 @@ object Notifs {
         if (!nm.areNotificationsEnabled()) return false
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             createChannels(ctx)
-            val ch = nm.getNotificationChannel(alertChannelId(ctx))
+            val ch = nm.getNotificationChannel(activeChannelId(ctx))
             if (ch != null && ch.importance == NotificationManager.IMPORTANCE_NONE) return false
         }
         return true
     }
+
+    /** Vakit bildirimlerinin şu an gittiği kanal (sessiz modda ayrı kanal). */
+    fun activeChannelId(ctx: Context): String =
+        if (Store.quietMode(ctx)) CH_QUIET else alertChannelId(ctx)
 
     /** Kanal adında görünen ses adları. */
     private val TONE_LABELS = mapOf(
