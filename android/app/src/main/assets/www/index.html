@@ -3,50 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta http-equiv="Content-Security-Policy" content="script-src 'self' 'unsafe-inline'; connect-src https://api.aladhan.com https://api.bigdatacloud.net https://api.github.com; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Tam Vakti - Namaz Vakitleri & İmsakiye</title>
   <link rel="stylesheet" href="css/fonts.css">
   <link rel="stylesheet" href="css/style.css">
-  <script src="lib/tailwind/tailwindcss.min.js"></script>
-  <script>
-    if (typeof tailwind !== 'undefined') {
-      tailwind.config = {
-        darkMode: 'class', // uygulama yalnızca koyu temayla gelir (<html class="dark">)
-        theme: {
-          extend: {
-            colors: {
-              surface: '#090e1a',
-              'surface-container-lowest': '#060a14',
-              'surface-container-low': '#0d1527',
-              'surface-container': '#131e36',
-              'surface-container-high': '#1a2745',
-              'surface-container-highest': '#233256',
-              'surface-bright': '#2b3d67',
-              'surface-dim': '#090e1a',
-              'on-surface': '#f8fafc',
-              'on-surface-variant': '#cbd5e1',
-              primary: '#38bdf8',
-              'primary-container': '#0284c7',
-              'on-primary': '#031a29',
-              'on-primary-container': '#082f49',
-              secondary: '#fb923c',
-              'secondary-container': '#ea580c',
-              'on-secondary': '#431407',
-              tertiary: '#818cf8',
-              'tertiary-container': '#4f46e5',
-              outline: '#94a3b8',
-              'outline-variant': '#334155'
-            },
-            fontFamily: {
-              sans: ['"Plus Jakarta Sans"', 'sans-serif'],
-              mono: ['"JetBrains Mono"', 'monospace'],
-              arabic: ['"Amiri"', 'serif']
-            }
-          }
-        }
-      };
-    }
-  </script>
+  <!-- Tailwind CSS önceden derlenir (tools: npm run css); eski çalışma zamanı derleyicisi kaldırıldı. -->
+  <link rel="stylesheet" href="css/tailwind.css">
 </head>
 <body class="select-none bg-[#050811] text-slate-100 min-h-screen antialiased">
 
@@ -492,7 +454,7 @@
   </div>
 
   <!-- MODAL: Ayarlar (3 grup: Konum, Bildirim, Uygulama) -->
-  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-[#090e1a] overflow-y-auto">
+  <div id="settingsModal" role="dialog" aria-modal="true" aria-label="Ayarlar" class="hidden fixed inset-0 z-50 bg-[#090e1a] overflow-y-auto">
     <div class="sticky top-0 z-10 bg-[#090e1a]/95 backdrop-blur-md px-4 py-3 border-b border-sky-400/15 flex items-center justify-between">
       <button onclick="app.closeSettingsModal()" class="flex items-center gap-2 text-slate-100 font-extrabold text-base cursor-pointer">
         <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>

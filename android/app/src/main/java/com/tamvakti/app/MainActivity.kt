@@ -200,6 +200,10 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         }
         settings.mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
         settings.setGeolocationEnabled(true)
+        // Çimdik yakınlaştırma: sayfa viewport'u da ölçeklemeye izin verir
+        settings.setSupportZoom(true)
+        settings.setBuiltInZoomControls(true)
+        settings.setDisplayZoomControls(false)
         settings.cacheMode = WebSettings.LOAD_DEFAULT
 
         // Güvenlik: köprü (AndroidBridge) yalnızca uygulamanın kendi sayfasına açıktır; dış bağlantılar tarayıcıda açılır
