@@ -119,6 +119,16 @@ class PrayerAlertActivity : AppCompatActivity() {
 
         findViewById<TextView>(R.id.alertTitle).text = "$name vakti girdi"
         findViewById<TextView>(R.id.alertPlace).text = place.replace("/", " / ")
+        val info = i.getStringExtra(EXTRA_INFO).orEmpty().trim()
+        findViewById<TextView>(R.id.alertInfo).apply {
+            if (info.isNotEmpty()) {
+                text = info
+                visibility = android.view.View.VISIBLE
+            } else {
+                text = ""
+                visibility = android.view.View.GONE
+            }
+        }
         val next = Store.nextPrayer(this, 5_000L)
         findViewById<TextView>(R.id.alertNext).apply {
             if (next != null) {
