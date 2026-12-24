@@ -49,6 +49,79 @@ function hasValidPrayerTimes(times) {
     typeof times[key] === 'string' && /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(times[key]));
 }
 
+// --- Saat dilimi dönüşümü (Aladhan konum dilimi -> telefon yerel saati) ---
+const _zoneFormatters = new Map();
+
+function _resolveTimeZone(tz) {
+  if (typeof tz !== 'string' || !tz) return null;
+  try {
+    return new Intl.DateTimeFormat('en-US', { timeZone: tz }).resolvedOptions().timeZone || null;
+  } catch (e) {
+    return null;
+  }
+}
+
+function _deviceTimeZone() {
+  try {
+    return _resolveTimeZone(Intl.DateTimeFormat().resolvedOptions().timeZone);
+  } catch (e) {
+    return null;
+  }
+}
+
+function _zoneFormatter(tz) {
+  let fmt = _zoneFormatters.get(tz);
+  if (!fmt) {
+    fmt = new Intl.DateTimeFormat('en-GB', {
+      timeZone: tz,
+      year: 'numeric', month: '2-digit', day: '2-digit',
+      hour: '2-digit', minute: '2-digit', second: '2-digit',
+      hourCycle: 'h23'
+    });
+    _zoneFormatters.set(tz, fmt);
+  }
+  return fmt;
+}
+
+function _zoneTimeParts(instantMs, tz) {
+  const parts = _zoneFormatter(tz).formatToParts(new Date(instantMs));
+  const val = type => Number(parts.find(p => p.type === type)?.value);
+  return {
+    year: val('year'), month: val('month'), day: val('day'),
+    hour: val('hour'), minute: val('minute'), second: val('second')
+  };
+}
+
+// Belirli bir IANA diliminde "YYYY-MM-DD HH:MM" duvar saatini UTC anına çevirir.
+function _zonedWallTimeToInstant(dateStr, hhmm, tz) {
+  const [y, m, d] = String(dateStr).split('-').map(Number);
+  const [hh, mm] = String(hhmm).split(':').map(Number);
+  const target = Date.UTC(y, m - 1, d, hh, mm, 0);
+  let ts = target;
+  for (let i = 0; i < 3; i++) {
+    const p = _zoneTimeParts(ts, tz);
+    const wallAsUtc = Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second);
+    const offset = wallAsUtc - ts;
+    const next = target - offset;
+    if (next === ts) break;
+    ts = next;
+  }
+  return ts;
+}
+
+function _convertTimeToDevice(dateStr, hhmm, sourceTz, deviceTz) {
+  if (!deviceTz || !sourceTz || !/^\d{2}:\d{2}$/.test(hhmm)) return hhmm;
+  const src = _resolveTimeZone(sourceTz);
+  if (!src || src === deviceTz) return hhmm;
+  try {
+    const instant = _zonedWallTimeToInstant(dateStr, hhmm, src);
+    const p = _zoneTimeParts(instant, deviceTz);
+    return `${String(p.hour).padStart(2, '0')}:${String(p.minute).padStart(2, '0')}`;
+  } catch (e) {
+    return hhmm;
+  }
+}
+
 class PrayerEngine {
   constructor() {
     this.KAABA_LAT = 21.4225;
@@ -70,6 +143,16 @@ class PrayerEngine {
   methodForLocation(lat, lon) { return methodForLocation(lat, lon); }
   // Önbellek anahtarı eki: Diyanet için boş (eski önbellek geçerli kalır)
   _mk() { return this.method === 'diyanet' ? '' : `_${this.method}`; }
+  // Cihazın saat dilimi (cihaz dilimi değişince farklı anahtar üretilir)
+  _cacheTz() {
+    return _deviceTimeZone() || `off${new Date().getTimezoneOffset()}`;
+  }
+  _dailyCacheKey(dateStr, lat, lon) {
+    return `tamvakti_v3_${lat.toFixed(2)}_${lon.toFixed(2)}_${dateStr}${this._mk()}_${this._cacheTz()}`;
+  }
+  _monthlyCacheKey(year, monthPadded, lat, lon) {
+    return `tamvakti_monthly_v3_${lat.toFixed(2)}_${lon.toFixed(2)}_${year}_${monthPadded}${this._mk()}_${this._cacheTz()}`;
+  }
 
   // Derece / Radyan Dönüşümleri
   d2r(deg) { return (deg * Math.PI) / 180.0; }
@@ -296,7 +379,7 @@ class PrayerEngine {
   getCachedPrayerTimes(date, lat, lon) {
     if (typeof localStorage === "undefined") return null;
     const dateStr = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
-    const cacheKey = `tamvakti_v2_${lat.toFixed(2)}_${lon.toFixed(2)}_${dateStr}${this._mk()}`;
+    const cacheKey = this._dailyCacheKey(dateStr, lat, lon);
     const cached = localStorage.getItem(cacheKey);
     if (!cached) return null;
     try {
@@ -317,13 +400,13 @@ class PrayerEngine {
       for (let i = 0; i < localStorage.length; i++) {
         const k = localStorage.key(i);
         if (!k) continue;
-        if (k.startsWith("tamvakti_v2_")) {
+        if (k.startsWith("tamvakti_v2_") || k.startsWith("tamvakti_v3_")) {
           const m = k.match(/_(\d{4})-(\d{2})-(\d{2})(?:_|$)/);
           if (m) {
             const ts = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])).getTime();
             if (ts < dailyCutoff) toRemove.push(k);
           }
-        } else if (k.startsWith("tamvakti_monthly_v2_")) {
+        } else if (k.startsWith("tamvakti_monthly_v2_") || k.startsWith("tamvakti_monthly_v3_")) {
           const m = k.match(/_(\d{4})_(\d{2})(?:_|$)/);
           if (m) {
             const ym = Number(m[1]) * 12 + (Number(m[2]) - 1);
@@ -338,7 +421,7 @@ class PrayerEngine {
   // Çevrimiçi Diyanet API'den Çekme ve Yerel Önbelleğe (Cache) Alma
   async getPrayerTimes(date, lat, lon, tz) {
     const dateStr = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
-    const cacheKey = `tamvakti_v2_${lat.toFixed(2)}_${lon.toFixed(2)}_${dateStr}${this._mk()}`;
+    const cacheKey = this._dailyCacheKey(dateStr, lat, lon);
 
     // Önbellek kontrolü
     const cached = this.getCachedPrayerTimes(date, lat, lon);
@@ -359,14 +442,17 @@ class PrayerEngine {
       if (json) {
         if (json && json.data && json.data.timings) {
           const t = json.data.timings;
+          const sourceTz = json.data.meta && json.data.meta.timezone;
+          const deviceTz = _deviceTimeZone();
+          const conv = hhmm => _convertTimeToDevice(dateStr, hhmm, sourceTz, deviceTz);
           const apiTimes = {
             date: dateStr,
-            imsak: t.Fajr.substring(0, 5),
-            gunes: t.Sunrise.substring(0, 5),
-            ogle: t.Dhuhr.substring(0, 5),
-            ikindi: t.Asr.substring(0, 5),
-            aksam: t.Maghrib.substring(0, 5),
-            yatsi: t.Isha.substring(0, 5),
+            imsak: conv(t.Fajr.substring(0, 5)),
+            gunes: conv(t.Sunrise.substring(0, 5)),
+            ogle: conv(t.Dhuhr.substring(0, 5)),
+            ikindi: conv(t.Asr.substring(0, 5)),
+            aksam: conv(t.Maghrib.substring(0, 5)),
+            yatsi: conv(t.Isha.substring(0, 5)),
             hijri: json.data.date.hijri ? `${json.data.date.hijri.day} ${hijriMonthTr(json.data.date.hijri)} ${json.data.date.hijri.year}` : null,
             hijriDay: json.data.date.hijri ? `${parseInt(json.data.date.hijri.day, 10)} ${hijriMonthTr(json.data.date.hijri)}` : null,
             source: method === 'diyanet' ? 'diyanet-api' : 'api'
@@ -389,7 +475,7 @@ class PrayerEngine {
     const method = this.method;
     const daysInMonth = new Date(year, month, 0).getDate();
     const monthPadded = String(month).padStart(2, '0');
-    const cacheKey = `tamvakti_monthly_v2_${lat.toFixed(2)}_${lon.toFixed(2)}_${year}_${monthPadded}${this._mk()}`;
+    const cacheKey = this._monthlyCacheKey(year, monthPadded, lat, lon);
 
     const trMonths = [
       '', 'Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran',
@@ -425,6 +511,7 @@ class PrayerEngine {
       if (json) {
         if (json && Array.isArray(json.data) && json.data.length > 0) {
           let firstH = null, lastH = null;
+          const deviceTz = _deviceTimeZone();
           const days = json.data.map(item => {
             const t = item.timings;
             const greg = item.date.gregorian;
@@ -432,6 +519,8 @@ class PrayerEngine {
             const dNum = parseInt(greg.day, 10);
             const dDate = new Date(year, month - 1, dNum);
             const dateStr = `${year}-${monthPadded}-${String(dNum).padStart(2, '0')}`;
+            const sourceTz = item.meta && item.meta.timezone;
+            const conv = key => _convertTimeToDevice(dateStr, t[key].substring(0, 5), sourceTz, deviceTz);
 
             if (hijri && hijri.month) {
               const hm = hijriMonthTr(hijri);
@@ -446,12 +535,12 @@ class PrayerEngine {
               dayOfWeekFull: trDaysFull[dDate.getDay()],
               isFriday: (dDate.getDay() === 5),
               isToday: (dateStr === todayStr),
-              imsak: t.Fajr.substring(0, 5),
-              gunes: t.Sunrise.substring(0, 5),
-              ogle: t.Dhuhr.substring(0, 5),
-              ikindi: t.Asr.substring(0, 5),
-              aksam: t.Maghrib.substring(0, 5),
-              yatsi: t.Isha.substring(0, 5),
+              imsak: conv('Fajr'),
+              gunes: conv('Sunrise'),
+              ogle: conv('Dhuhr'),
+              ikindi: conv('Asr'),
+              aksam: conv('Maghrib'),
+              yatsi: conv('Isha'),
               hijriDay: hijri ? `${parseInt(hijri.day, 10)} ${hijriMonthTr(hijri)}` : null
             };
           });

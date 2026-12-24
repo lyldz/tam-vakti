@@ -124,3 +124,270 @@ test('the offline monthly fallback keeps the method selected when its request st
   assert.equal(result.days[0].yatsi, expected.yatsi);
   assert.equal(engine.method, 'isna');
 });
+
+// Aladhan yanıtları konumun saat dilimindedir; uygulama telefonun yerel saatini bekler.
+const { spawnSync } = require('node:child_process');
+
+function runEngineInZone(tz, body, vars = {}) {
+  const enginePath = path.join(__dirname, '..', 'www', 'js', 'prayer-engine.js');
+  const script = `
+const fs = require('node:fs');
+const vm = require('node:vm');
+const enginePath = ${JSON.stringify(enginePath)};
+const vars = ${JSON.stringify(vars)};
+function loadEngine(globals = {}) {
+  const code = fs.readFileSync(enginePath, 'utf8');
+  const ctx = { console, Math, Date, Intl, Number, String, Array, Object, isNaN, parseInt, parseFloat, ...globals };
+  vm.createContext(ctx);
+  vm.runInContext(code + '\\n;this.__exports = { PrayerEngine, CALC_METHODS, methodForLocation, HIJRI_MONTHS_TR };', ctx);
+  return ctx.__exports;
+}
+function makeLocalStorage(initial = {}) {
+  const map = new Map(Object.entries(initial));
+  return {
+    storage: map,
+    localStorage: {
+      getItem: k => (map.has(k) ? map.get(k) : null),
+      setItem: (k, v) => { map.set(k, String(v)); },
+      removeItem: k => { map.delete(k); },
+      clear: () => map.clear(),
+      key: i => Array.from(map.keys())[i] ?? null,
+      get length() { return map.size; }
+    }
+  };
+}
+(async () => {
+${body}
+})().then(result => process.stdout.write(JSON.stringify(result))).catch(err => { console.error(err); process.exit(1); });
+`;
+  const res = spawnSync(process.execPath, ['-e', script], {
+    env: { ...process.env, TZ: tz },
+    encoding: 'utf8'
+  });
+  if (res.status !== 0) throw new Error(res.stderr || String(res.error));
+  return JSON.parse(res.stdout);
+}
+
+test('getPrayerTimes converts location timezone to device time in summer and winter', () => {
+  const result = runEngineInZone('Europe/Berlin', `
+    const { localStorage, storage } = makeLocalStorage();
+    const timings = { Fajr: '06:30', Sunrise: '08:10', Dhuhr: '13:15', Asr: '15:30', Maghrib: '17:45', Isha: '19:30' };
+    let fetchCount = 0;
+    const { PrayerEngine } = loadEngine({
+      localStorage,
+      fetch: async () => {
+        fetchCount++;
+        return { ok: true, json: async () => ({ data: {
+          timings, date: { hijri: { day: '1', month: { number: 1 }, year: '1448' } },
+          meta: { timezone: vars.sourceTz }
+        }})};
+      }
+    });
+    const eng = new PrayerEngine();
+    const winter = await eng.getPrayerTimes(new Date(2026, 0, 15), 41.0082, 28.9784, 3);
+    const summer = await eng.getPrayerTimes(new Date(2026, 6, 15), 41.0082, 28.9784, 3);
+    return { winter, summer, fetchCount, keys: Array.from(storage.keys()) };
+  `, { sourceTz: 'Europe/Istanbul' });
+
+  assert.equal(result.fetchCount, 2);
+  // Ocak: Berlin UTC+1, İstanbul UTC+3 -> 2 saat geri
+  assert.equal(result.winter.imsak, '04:30');
+  assert.equal(result.winter.gunes, '06:10');
+  assert.equal(result.winter.ogle, '11:15');
+  assert.equal(result.winter.ikindi, '13:30');
+  assert.equal(result.winter.aksam, '15:45');
+  assert.equal(result.winter.yatsi, '17:30');
+  // Temmuz: Berlin UTC+2, İstanbul UTC+3 -> 1 saat geri
+  assert.equal(result.summer.imsak, '05:30');
+  assert.equal(result.summer.gunes, '07:10');
+  assert.equal(result.summer.ogle, '12:15');
+  assert.equal(result.summer.ikindi, '14:30');
+  assert.equal(result.summer.aksam, '16:45');
+  assert.equal(result.summer.yatsi, '18:30');
+  assert.ok(result.keys.some(k => k.includes('Europe/Berlin')), `Önbellek anahtarı cihaz dilimini içermeli: ${result.keys}`);
+});
+
+test('getPrayerTimes leaves times unchanged when timezone is same, missing or unknown', () => {
+  const result = runEngineInZone('Europe/Berlin', `
+    const cases = [
+      ['same', 'Europe/Berlin'],
+      ['missing', undefined],
+      ['unknown', 'Mars/Olympus']
+    ];
+    const out = {};
+    for (const [name, tz] of cases) {
+      const { localStorage } = makeLocalStorage();
+      const data = {
+        timings: { Fajr: '06:30', Sunrise: '08:10', Dhuhr: '13:15', Asr: '15:30', Maghrib: '17:45', Isha: '19:30' },
+        date: {},
+        meta: tz === undefined ? {} : { timezone: tz }
+      };
+      const { PrayerEngine } = loadEngine({
+        localStorage,
+        fetch: async () => ({ ok: true, json: async () => ({ data }) })
+      });
+      const eng = new PrayerEngine();
+      const t = await eng.getPrayerTimes(new Date(2026, 0, 15), 41.0082, 28.9784, 1);
+      out[name] = { imsak: t.imsak, yatsi: t.yatsi };
+    }
+    return out;
+  `);
+
+  for (const name of ['same', 'missing', 'unknown']) {
+    assert.deepEqual(result[name], { imsak: '06:30', yatsi: '19:30' }, name);
+  }
+});
+
+test('getMonthlyPrayerTimes converts each day using its meta timezone across DST change', () => {
+  const result = runEngineInZone('Europe/Berlin', `
+    const { localStorage, storage } = makeLocalStorage();
+    const days = Array.from({ length: 31 }, (_, i) => {
+      const day = i + 1;
+      const meta = day === 15 ? {} : { timezone: 'Europe/Istanbul' };
+      return {
+        timings: { Fajr: '06:30', Sunrise: '08:10', Dhuhr: '13:15', Asr: '15:30', Maghrib: '17:45', Isha: '19:30' },
+        date: { gregorian: { day: String(day).padStart(2, '0') }, hijri: { day: String(day), month: { number: 1 }, year: '1448' } },
+        meta
+      };
+    });
+    const { PrayerEngine } = loadEngine({
+      localStorage,
+      fetch: async () => ({ ok: true, json: async () => ({ data: days }) })
+    });
+    const eng = new PrayerEngine();
+    const res = await eng.getMonthlyPrayerTimes(2026, 3, 41.0082, 28.9784, 1, 1);
+    return {
+      source: res.source,
+      day15: res.days[14].imsak,
+      day28: res.days[27].imsak,
+      day29: res.days[28].imsak,
+      day30: res.days[29].imsak,
+      keys: Array.from(storage.keys())
+    };
+  `);
+
+  assert.equal(result.source, 'diyanet-api');
+  assert.equal(result.day15, '06:30', 'meta yoksa değişmemeli');
+  assert.equal(result.day28, '04:30', '28 Mart henüz kış saati (UTC+1)');
+  assert.equal(result.day29, '05:30', '29 Mart yaz saati başladı (UTC+2)');
+  assert.equal(result.day30, '05:30');
+  assert.ok(result.keys.some(k => k.startsWith('tamvakti_monthly_v3_') && k.includes('Europe/Berlin')), `Aylık anahtar: ${result.keys}`);
+});
+
+test('unconverted legacy cache is ignored and device timezone is part of cache key', () => {
+  const legacyTimes = {
+    date: '2026-01-15', imsak: '06:30', gunes: '08:10', ogle: '13:15',
+    ikindi: '15:30', aksam: '17:45', yatsi: '19:30', source: 'diyanet-api'
+  };
+  const berlin = runEngineInZone('Europe/Berlin', `
+    const { localStorage, storage } = makeLocalStorage(vars.initial || {});
+    const cachedBefore = (() => {
+      const { PrayerEngine } = loadEngine({ localStorage, fetch: async () => ({ ok: false }) });
+      return new PrayerEngine().getCachedPrayerTimes(new Date(2026, 0, 15), 41.0082, 28.9784);
+    })();
+    let fetchCount = 0;
+    const { PrayerEngine } = loadEngine({
+      localStorage,
+      fetch: async () => {
+        fetchCount++;
+        return { ok: true, json: async () => ({ data: {
+          timings: { Fajr: '06:30', Sunrise: '08:10', Dhuhr: '13:15', Asr: '15:30', Maghrib: '17:45', Isha: '19:30' },
+          date: {},
+          meta: { timezone: 'Europe/Istanbul' }
+        }})};
+      }
+    });
+    const eng = new PrayerEngine();
+    const t = await eng.getPrayerTimes(new Date(2026, 0, 15), 41.0082, 28.9784, 1);
+    return { cachedBefore: !!cachedBefore, fetchCount, imsak: t.imsak, stored: Object.fromEntries(storage) };
+  `, { initial: { 'tamvakti_v2_41.01_28.98_2026-01-15': JSON.stringify(legacyTimes) } });
+
+  assert.equal(berlin.cachedBefore, false, 'Eski çevrilmemiş kayıt kullanılmamalı');
+  assert.equal(berlin.fetchCount, 1);
+  assert.equal(berlin.imsak, '04:30');
+  assert.ok(Object.keys(berlin.stored).some(k => k.startsWith('tamvakti_v3_') && k.includes('Europe/Berlin')));
+
+  // Cihaz Berlin'den İstanbul'a geçince Berlin anahtarındaki kayıt kullanılmamalı.
+  const istanbul = runEngineInZone('Europe/Istanbul', `
+    const { localStorage, storage } = makeLocalStorage(vars.initial || {});
+    const { PrayerEngine } = loadEngine({ localStorage, fetch: async () => ({ ok: false }) });
+    const cachedBefore = new PrayerEngine().getCachedPrayerTimes(new Date(2026, 0, 15), 41.0082, 28.9784);
+    let fetchCount = 0;
+    const { PrayerEngine: E2 } = loadEngine({
+      localStorage,
+      fetch: async () => {
+        fetchCount++;
+        return { ok: true, json: async () => ({ data: {
+          timings: { Fajr: '06:30', Sunrise: '08:10', Dhuhr: '13:15', Asr: '15:30', Maghrib: '17:45', Isha: '19:30' },
+          date: {},
+          meta: { timezone: 'Europe/Istanbul' }
+        }})};
+      }
+    });
+    const eng = new E2();
+    const t = await eng.getPrayerTimes(new Date(2026, 0, 15), 41.0082, 28.9784, 3);
+    return { cachedBefore: !!cachedBefore, fetchCount, imsak: t.imsak, keys: Array.from(storage.keys()) };
+  `, { initial: berlin.stored });
+
+  assert.equal(istanbul.cachedBefore, false, 'Cihaz dilimi değişince eski çevrim kullanılmamalı');
+  assert.equal(istanbul.fetchCount, 1);
+  assert.equal(istanbul.imsak, '06:30');
+  assert.ok(istanbul.keys.some(k => k.includes('Europe/Istanbul')));
+});
+
+test('pruneCache keeps working with device-timezone cache keys', () => {
+  const now = new Date();
+  const pad = n => String(n).padStart(2, '0');
+  const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const oldDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 60);
+  const recentDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 2);
+  const oldMonthDate = new Date(now.getFullYear(), now.getMonth() - 5, 1);
+  const tzTag = 'Europe/Berlin';
+  const oldDaily = `tamvakti_v3_41.01_28.98_${ymd(oldDate)}_${tzTag}`;
+  const recentDaily = `tamvakti_v3_41.01_28.98_${ymd(recentDate)}_${tzTag}`;
+  const oldMonthly = `tamvakti_monthly_v3_41.01_28.98_${oldMonthDate.getFullYear()}_${pad(oldMonthDate.getMonth() + 1)}_${tzTag}`;
+  const recentMonthly = `tamvakti_monthly_v3_41.01_28.98_${now.getFullYear()}_${pad(now.getMonth() + 1)}_${tzTag}`;
+  const legacyDaily = `tamvakti_v2_41.01_28.98_${ymd(oldDate)}`;
+  const items = new Map([
+    [oldDaily, '{}'], [recentDaily, '{}'], [oldMonthly, '{}'], [recentMonthly, '{}'], [legacyDaily, '{}']
+  ]);
+  const localStorage = {
+    getItem: k => (items.has(k) ? items.get(k) : null),
+    setItem: (k, v) => { items.set(k, String(v)); },
+    removeItem: k => { items.delete(k); },
+    key: i => Array.from(items.keys())[i] ?? null,
+    get length() { return items.size; }
+  };
+  const { PrayerEngine } = loadEngine({ localStorage });
+  new PrayerEngine().pruneCache();
+  assert.equal(items.has(oldDaily), false);
+  assert.equal(items.has(oldMonthly), false);
+  assert.equal(items.has(legacyDaily), false);
+  assert.equal(items.has(recentDaily), true);
+  assert.equal(items.has(recentMonthly), true);
+});
+
+test('far timezone conversion wraps HH:MM across day boundary (documented limitation)', () => {
+  const result = runEngineInZone('America/New_York', `
+    const { localStorage } = makeLocalStorage();
+    const { PrayerEngine } = loadEngine({
+      localStorage,
+      fetch: async () => ({
+        ok: true,
+        json: async () => ({
+          data: {
+            timings: { Fajr: '00:30', Sunrise: '08:10', Dhuhr: '13:15', Asr: '15:30', Maghrib: '17:45', Isha: '19:30' },
+            date: {},
+            meta: { timezone: 'Europe/Istanbul' }
+          }
+        })
+      })
+    });
+    const eng = new PrayerEngine();
+    const t = await eng.getPrayerTimes(new Date(2026, 6, 15), 41.0082, 28.9784, 3);
+    return { imsak: t.imsak, date: t.date };
+  `);
+  // İstanbul 15 Temmuz 00:30 (+3) = New York 14 Temmuz 17:30 (-4): gün sarılır, yalnızca HH:MM kalır.
+  assert.equal(result.imsak, '17:30');
+  assert.equal(result.date, '2026-07-15');
+});
