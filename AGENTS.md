@@ -40,7 +40,7 @@ Katı SemVer `MAJOR.MINOR.PATCH`. **Sürüm numarasını kullanıcıya sorma; de
 - **MAJOR** (`2.x` → `3.0.0`): uyumsuz değişiklik (veri düzeni, minSdk vb.).
 - Birikmiş değişikliklerde en büyüğü belirler: içinde bir yeni özellik varsa MINOR.
 - `versionCode` her sürümde **+100**, asla düşmez. Etiket `vX.Y.Z`; uygulamada "vX.Y.Z • Kod adı".
-- Kod adları `CODENAMES` dosyasında (2.9 İkindi, 2.10 Gurub, 2.11 Şefak, 2.12 İşa, 2.13 Seher, 3.0 Fecr). Yoksa önce satır ekle, `release.sh` durur.
+- Kod adları `CODENAMES` dosyasında (2.9 İkindi, 2.10 Gurub, 2.11 Şefak, 2.12 İşa, 2.13 Seher, 2.14 Kuşluk, 2.15 İsfar, 2.16 Tulû, 3.0 Fecr). Yoksa önce satır ekle, `release.sh` durur.
 - Sürüm notu: `notes/<etiket>.md` (Türkçe, kullanıcıya dönük madde listesi). Yazılmazsa betik commit konularından üretir; elle yazmak tercih edilir.
 - Yayın tek komutla: `./release.sh feature|fix|major|X.Y.Z "mesaj" [--dry]`. Betik sürüm alanlarını (`build.gradle.kts`, `index.html`, `app.js`) günceller, `www/` eşitler, commit + push + etiket atar. Sürüm numarasını elle dosyalara yazma.
 
@@ -62,11 +62,10 @@ Katı SemVer `MAJOR.MINOR.PATCH`. **Sürüm numarasını kullanıcıya sorma; de
 - Güvenlik: WebView dosya erişimi kapalı, dış bağlantılar tarayıcıda açılır, APK indirme yalnızca GitHub'dan (`docs/GUVENLIK.md`).
 
 ## Durum (güncel: 2026-12-24; GitHub doğrulaması)
-- `main`: **v2.15.0 İsfar** (`versionCode`: 25200, yayın commit'i `7ad049a`).
-- Son GitHub Release: [v2.15.0 İsfar](https://github.com/lyldz/tam-vakti/releases/tag/v2.15.0), 24 Aralık 2026. İmzalı APK'nın sertifikası v2.14.6 ile aynı. Telefonda denenmedi (özellikle otomatik titreşim, widget, plan bitiş uyarısı, Android 14 tam ekran izni).
-- [İmzalı yayın derlemesi](https://github.com/lyldz/tam-vakti/actions/runs/51510482299) başarılı. Play AAB, yayın derlemesinin artifact bölümünde.
-- [PR #11](https://github.com/lyldz/tam-vakti/pull/11) birleşti: ikinci denetimin vakit/alarm, plan bitiş uyarısı ve `release.sh` düzeltmeleri. `release.sh` artık yalnızca `origin/main` ve temiz ağaçtan yayınlar.
-- Açık kalanlar (kullanıcı henüz seçmedi): erişilebilirlik (vakit kutuları düğme değil, modal odağı, yakınlaştırma kapalı); tam ekranda rekât bilgisi gönderiliyor ama gösterilmiyor; yurt dışından TR şehri seçince saat dilimi kayabilir.
+- `main`: **v2.16.0 Tulû** (`versionCode`: 25300, yayın commit'i `8082fb8`).
+- Son GitHub Release: [v2.16.0 Tulû](https://github.com/lyldz/tam-vakti/releases/tag/v2.16.0). İmzalı APK'nın sertifikası v2.15.0 ile aynı. Telefonda denenmedi (özellikle açılış, yakınlaştırma, tam ekran bilgi satırı; v2.15.0'dan da otomatik titreşim ve widget).
+- [PR #12](https://github.com/lyldz/tam-vakti/pull/12) birleşti: yarın/dün vakit kaynağı, güneş yayı, yöntem sınırı, erişilebilirlik, CI SHA sabitleme, önceden derlenen CSS, saat dilimi (telefon saatine çevrilir).
+- Açık kalanlar (sürüme alınmadı): CSP'de `unsafe-inline`; Android tarafında test yok; telefonla şehir arasında gün sınırını aşan çok uzak dilim farkında gün kaymaz.
 - BEKLEMEDE, kullanıcıya HATIRLAT: arka plan konum takibi (opsiyonel anahtar, yalnızca github flavor). Rapor: `docs/ARKA-PLAN-KONUM-RAPORU.md`. Kullanıcı karar verince yapılır.
 - Sırada (`TODO.md`): Ramazan modu (beklemede, "erken" denildi); gerçek kısa tekbir klibi (`[!]`, lisans); Google Play hazırlığı (ertelendi, `store/PLAY_STORE.md`).
 

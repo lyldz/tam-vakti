@@ -17,6 +17,7 @@ Bir madde yapılamazsa `- [!]` ile işaretlenir ve altına nedeni yazılır.
 
 ## Tamamlananlar
 
+- [x] 2026-12-24 — Kalan denetim maddeleri ve v2.16.0 yayını (#12). Telefonda denenmedi.
 - [x] 2026-12-24 — İkinci denetim düzeltmeleri ve v2.15.0 yayını (#11). Telefonda denenmedi.
 - [x] 2026-12-24 — Depo incelemesi ve vakit, alarm, WebView, yedek, güncelleme, kısa ekran ve CI düzeltmeleri. Bulgular ve açık işler: [depo incelemesi](docs/raporlar/depo-incelemesi-2026-12-24.md). Telefonda denenmedi.
 - [x] 2026-12-10 — Ayarlar tepesine marka kartı (simge + "Tam Vakti" + sürüm), v2.14.5 hazırlığı (#5). Telefonda denenmedi; sürüm yayını yapılmadı.
