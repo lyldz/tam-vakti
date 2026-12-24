@@ -14,6 +14,12 @@ const PRAYER_LIST = [
 
 const POLICY_URL = "https://lyldz.github.io/tam-vakti/";
 
+// Erişilebilirlik: odak tuzağı ve arka plan inert yönetimi bu pencerelere uygulanır.
+const MODAL_IDS = [
+  "monthlyModal", "settingsModal", "choiceSheet", "locationModal",
+  "aboutModal", "detailModal", "updateFoundModal", "onboardingModal"
+];
+
 const DOWNLOAD_BTN_HTML = `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v12m0 0l-5-5m5 5l5-5M5 20h14"/></svg><span>İndir</span>`;
 
 // Gelişmiş ayarlar: eskiden koda gömülü olan değerler (varsayılanlar eskisiyle aynı)
@@ -220,6 +226,7 @@ class TamVaktiApp {
   }
 
   async init() {
+    this.setupModalA11y();
     if (this.engine && this.engine.pruneCache) this.engine.pruneCache();
     this.renderCitySelector();
     this.compass = new QiblaCompass(this.engine);
@@ -560,6 +567,15 @@ class TamVaktiApp {
       yatsi:  { anchor: "start",  dx: 9,  dy: -23 }
     };
     const curIdx = this.isBeforeImsak() ? -1 : keys.indexOf(this.activePrayerKey);
+    // Dakikalık yeniden çizimde klavye odağı işaretin üzerinde kalsın
+    const focusedMark = document.activeElement && nodesEl.contains && nodesEl.contains(document.activeElement)
+      ? document.activeElement
+      : null;
+    let focusedKey = null;
+    if (focusedMark) {
+      const g = focusedMark.closest ? focusedMark.closest("g[data-prayer-key]") : null;
+      focusedKey = g ? g.getAttribute("data-prayer-key") : focusedMark.getAttribute("data-prayer-key");
+    }
     let html = "";
     keys.forEach((k, idx) => {
       const str = this.currentTimes[k];
@@ -574,8 +590,10 @@ class TamVaktiApp {
       const nameCol = active ? "#7dd3fc" : past ? "#fdba74" : "#94a3b8";
       const pl = lateYatsi ? { anchor: "end", dx: -9, dy: -23 } : place[k];
       const tx = x + pl.dx, ty = y + pl.dy;
+      const alertOff = !!(this.prayerAlerts && typeof this.isAlertOn === "function" && !this.isAlertOn(k));
+      const label = `${names[k]} ${str}${alertOff ? ", uyarı kapalı" : ""}`;
       html += `
-        <g onclick="app.showPrayerDetail('${k}')" class="cursor-pointer">
+        <g onclick="app.showPrayerDetail('${k}')" onkeydown="app.onSolarMarkKeydown(event, '${k}')" role="button" tabindex="0" data-prayer-key="${k}" aria-label="${label}" class="cursor-pointer solar-mark">
           <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${active ? 5 : 3.8}" fill="${fill}" stroke="#090e1a" stroke-width="1.5"/>
           <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="16" fill="transparent"/>
           <text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="${pl.anchor}" fill="${nameCol}" font-size="13.5" font-weight="${active ? 800 : 700}">${names[k]}</text>
@@ -583,6 +601,10 @@ class TamVaktiApp {
         </g>`;
     });
     nodesEl.innerHTML = html;
+    if (focusedKey && nodesEl.querySelector) {
+      const restored = nodesEl.querySelector(`[data-prayer-key="${focusedKey}"]`);
+      if (restored && typeof restored.focus === "function") restored.focus({ preventScroll: true });
+    }
 
     // Şu anki yer: gündüz öğleye doğru artıp akşama doğru azalan parlak güneş;
     // gece yatsıda en parlak, sabaha doğru sönümlenen sakin hilal
@@ -632,6 +654,14 @@ class TamVaktiApp {
     return !!imsak && now < imsak;
   }
 
+  onSolarMarkKeydown(event, key) {
+    if (!event) return;
+    if (event.key === "Enter" || event.key === " " || event.key === "Spacebar") {
+      if (typeof event.preventDefault === "function") event.preventDefault();
+      this.showPrayerDetail(key);
+    }
+  }
+
   renderDayRibbon() {
     const ribbon = document.getElementById("dayTimesRibbon");
     if (!ribbon || !this.currentTimes) return;
@@ -665,17 +695,19 @@ class TamVaktiApp {
       }
 
       const displayName = (item.key === "ogle" && this.isFriday) ? "Cuma" : item.name;
+      const alertOff = !this.isAlertOn(item.key);
+      const ariaLabel = `${displayName} ${timeVal}${alertOff ? ", uyarı kapalı" : ""}`;
       // Yalnızca uyarısı kapalı vakitlerde köşede soluk sessiz zil ikonu (uyarı açık olan kutular tertemiz kalır)
-      const mutedIcon = !this.isAlertOn(item.key)
-        ? '<svg class="w-3 h-3 text-slate-500/75 absolute top-1.5 right-2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-label="Uyarı kapalı"><path stroke-linecap="round" stroke-linejoin="round" d="M13.73 21a2 2 0 01-3.46 0M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M3 3l18 18"/></svg>'
+      const mutedIcon = alertOff
+        ? '<svg class="w-3 h-3 text-slate-500/75 absolute top-1.5 right-2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13.73 21a2 2 0 01-3.46 0M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M3 3l18 18"/></svg>'
         : '';
 
       return `
-        <div onclick="app.showPrayerDetail('${item.key}')" class="${box} cursor-pointer active:scale-95" title="${displayName}: ${timeVal}">
+        <button type="button" onclick="app.showPrayerDetail('${item.key}')" class="${box} cursor-pointer active:scale-95" title="${displayName}: ${timeVal}" aria-label="${ariaLabel}">
           ${mutedIcon}
           <span class="text-[15px] ${nameColor}">${displayName}</span>
           <span class="text-[22px] leading-tight font-mono mt-0.5 ${timeColor}">${timeVal}</span>
-        </div>
+        </button>
       `;
     }).join("");
   }
@@ -871,6 +903,123 @@ class TamVaktiApp {
     }
     if (isOpen("viewQibla")) { this.switchTab("prayer"); return true; }
     return false;
+  }
+
+  // ==========================================
+  // ERİŞİLEBİLİRLİK: MODAL ODAK + ARKA PLAN INERT
+  // ==========================================
+  // Açma/kapama noktalarına dokunmadan tüm modalların class değişimini izler.
+  setupModalA11y() {
+    this._modalStack = [];
+    this._modalReturn = new Map();
+    const modals = MODAL_IDS.map(id => document.getElementById(id)).filter(Boolean);
+    modals.forEach(el => {
+      if (!el.hasAttribute("tabindex")) el.setAttribute("tabindex", "-1");
+    });
+    if (typeof MutationObserver !== "undefined" && !this._modalObserver) {
+      this._modalObserver = new MutationObserver(() => this._syncModals());
+      modals.forEach(el => this._modalObserver.observe(el, { attributes: true, attributeFilter: ["class"] }));
+    }
+    this._syncModals();
+  }
+
+  _applyModalInert(topEl) {
+    if (!document.body) return;
+    const toast = document.getElementById("appToast");
+    const gps = document.getElementById("gpsLocationBanner");
+    Array.from(document.body.children || []).forEach(el => {
+      // Toast ve GPS bildirimi asla inert olmaz
+      if ((toast && el === toast) || (gps && el === gps)) {
+        if (el.hasAttribute("inert")) el.removeAttribute("inert");
+        return;
+      }
+      if (!topEl) {
+        if (el.hasAttribute("inert")) el.removeAttribute("inert");
+        return;
+      }
+      const keepActive = el === topEl || (typeof el.contains === "function" && el.contains(topEl));
+      if (keepActive || el.tagName === "SCRIPT") {
+        if (el.hasAttribute("inert")) el.removeAttribute("inert");
+      } else if (!el.hasAttribute("inert")) {
+        el.setAttribute("inert", "");
+      }
+    });
+  }
+
+  _syncModals() {
+    if (typeof document === "undefined" || !document.body) return;
+    const modals = MODAL_IDS.map(id => document.getElementById(id)).filter(Boolean);
+    const isOpen = el => !el.classList.contains("hidden");
+    const openEls = modals.filter(isOpen);
+    const prevStack = Array.isArray(this._modalStack) ? this._modalStack : [];
+    if (!this._modalReturn) this._modalReturn = new Map();
+    const prevTopId = prevStack[prevStack.length - 1] || null;
+    const active = document.activeElement;
+    const stack = prevStack.filter(id => openEls.some(el => el.id === id));
+    const newlyOpened = [];
+
+    openEls.forEach(el => {
+      if (stack.includes(el.id)) return;
+      let ret = active;
+      if (ret && ret !== document.body) {
+        const owner = modals.find(m => m !== el && typeof m.contains === "function" && m.contains(ret));
+        if (owner && !isOpen(owner) && this._modalReturn.has(owner.id)) {
+          ret = this._modalReturn.get(owner.id);
+        }
+      }
+      if (!ret || ret === document.body || ret.isConnected === false) ret = null;
+      this._modalReturn.set(el.id, ret);
+      stack.push(el.id);
+      newlyOpened.push(el.id);
+    });
+
+    this._modalStack = stack;
+    const topId = stack[stack.length - 1] || null;
+    const topEl = topId ? document.getElementById(topId) : null;
+    this._applyModalInert(topEl);
+
+    const focusIn = el => {
+      if (!el || typeof el.focus !== "function") return;
+      if (!el.hasAttribute("tabindex")) el.setAttribute("tabindex", "-1");
+      el.focus({ preventScroll: true });
+    };
+    const closedIds = prevStack.filter(id => !stack.includes(id));
+    const canUse = el => !!el && el.isConnected !== false && typeof el.focus === "function" &&
+      !(typeof el.closest === "function" && el.closest("[inert]"));
+
+    if (topEl && newlyOpened.length) {
+      const activeNow = document.activeElement;
+      if (!topEl.contains || !topEl.contains(activeNow)) focusIn(topEl);
+    } else if (!topEl) {
+      let restored = false;
+      for (let i = closedIds.length - 1; i >= 0; i--) {
+        const ret = this._modalReturn.get(closedIds[i]);
+        if (canUse(ret)) {
+          ret.focus({ preventScroll: true });
+          restored = true;
+          break;
+        }
+      }
+      if (!restored) {
+        const activeNow = document.activeElement;
+        if (activeNow && activeNow !== document.body && typeof activeNow.blur === "function" &&
+            activeNow.closest && activeNow.closest("[role='dialog']")) {
+          activeNow.blur();
+        }
+      }
+    } else if (topId !== prevTopId) {
+      let restored = false;
+      for (let i = closedIds.length - 1; i >= 0; i--) {
+        const ret = this._modalReturn.get(closedIds[i]);
+        if (canUse(ret)) {
+          ret.focus({ preventScroll: true });
+          restored = true;
+          break;
+        }
+      }
+      if (!restored) focusIn(topEl);
+    }
+    closedIds.forEach(id => this._modalReturn.delete(id));
   }
 
   parseTimeToDate(timeStr, baseDate) {

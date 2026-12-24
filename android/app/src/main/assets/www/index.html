@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta http-equiv="Content-Security-Policy" content="script-src 'self' 'unsafe-inline'; connect-src https://api.aladhan.com https://api.bigdatacloud.net https://api.github.com; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Tam Vakti - Namaz Vakitleri & İmsakiye</title>
   <link rel="stylesheet" href="css/fonts.css">
   <link rel="stylesheet" href="css/style.css">
@@ -492,7 +492,7 @@
   </div>
 
   <!-- MODAL: Ayarlar (3 grup: Konum, Bildirim, Uygulama) -->
-  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-[#090e1a] overflow-y-auto">
+  <div id="settingsModal" role="dialog" aria-modal="true" aria-label="Ayarlar" class="hidden fixed inset-0 z-50 bg-[#090e1a] overflow-y-auto">
     <div class="sticky top-0 z-10 bg-[#090e1a]/95 backdrop-blur-md px-4 py-3 border-b border-sky-400/15 flex items-center justify-between">
       <button onclick="app.closeSettingsModal()" class="flex items-center gap-2 text-slate-100 font-extrabold text-base cursor-pointer">
         <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>

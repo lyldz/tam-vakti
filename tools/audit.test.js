@@ -377,3 +377,167 @@ test('güneş yolu: gece yarısını aşan yatsı sağ uçta, etiketi taşmadan 
   assert.match(normal, /<text x="320\.2" y="[\d.]+" text-anchor="start"[^>]*>Yatsı<\/text>/);
   assert.match(normal, />23:00<\/text>/);
 });
+
+// ---- erişilebilirlik: vakit kutuları, güneş yolu, modallar, yakınlaştırma ----
+
+test('gün şeridi: vakit kutuları anlamlı etiketli düğmedir', () => {
+  const { app, els } = load('2027-06-21T12:00:00');
+  Object.assign(app, {
+    currentTimes: TIMES, activePrayerKey: 'ogle',
+    isAlertOn: key => key !== 'gunes',
+  });
+  app.renderDayRibbon();
+  const html = els.dayTimesRibbon.innerHTML;
+  assert.ok(!/<div[^>]*onclick="app\.showPrayerDetail/.test(html), 'kutu hâlâ div');
+  assert.equal((html.match(/<button type="button"/g) || []).length, 6);
+  assert.match(html, /onclick="app\.showPrayerDetail\('imsak'\)"[\s\S]*?aria-label="İmsak 03:00"/);
+  assert.match(html, /onclick="app\.showPrayerDetail\('gunes'\)"[\s\S]*?aria-label="Güneş 05:00, uyarı kapalı"/);
+  assert.match(html, /onclick="app\.showPrayerDetail\('ogle'\)"[\s\S]*?aria-label="Öğle 13:00"/);
+  assert.match(html, /vakit-nefes/);
+});
+
+test('güneş yolu: işaretler klavyeyle açılır, odak sınıfı ve etiketi vardır', () => {
+  const { app, els } = load('2027-06-21T12:00:00');
+  Object.assign(app, {
+    showSolarArc: true, currentLocation: { lat: 59.9, lon: 10.7 },
+    currentTimes: TIMES, activePrayerKey: 'ogle',
+    engine: { getSunPositionNow: () => ({ altitude: -6 }) },
+  });
+  app.updateSolarTransitCurve();
+  const html = els.solarArcNodes.innerHTML;
+  const block = html.match(/showPrayerDetail\('ogle'\)[\s\S]*?<\/g>/)[0];
+  assert.match(block, /role="button"/);
+  assert.match(block, /tabindex="0"/);
+  assert.match(block, /aria-label="Öğle 13:00"/);
+  assert.match(block, /onkeydown="app\.onSolarMarkKeydown\(event, 'ogle'\)"/);
+
+  const opened = [];
+  let prevented = 0;
+  Object.assign(app, { showPrayerDetail: k => opened.push(k) });
+  app.onSolarMarkKeydown({ key: 'Enter', preventDefault() { prevented++; } }, 'imsak');
+  app.onSolarMarkKeydown({ key: ' ', preventDefault() { prevented++; } }, 'aksam');
+  app.onSolarMarkKeydown({ key: 'Tab', preventDefault() { prevented++; } }, 'aksam');
+  assert.deepEqual(opened, ['imsak', 'aksam']);
+  assert.equal(prevented, 2);
+});
+
+test('güneş yolu: dakikalık yeniden çizimde odaklı işarete odak geri döner', () => {
+  const { app, ctx } = load('2027-06-21T12:00:00');
+  const nodes = ctx.document.getElementById('solarArcNodes');
+  const mark = { getAttribute: n => (n === 'data-prayer-key' ? 'ogle' : null) };
+  const focused = [];
+  nodes.contains = el => el === mark;
+  nodes.querySelector = sel => (sel === '[data-prayer-key="ogle"]' ? { focus: opts => focused.push(opts) } : null);
+  ctx.document.activeElement = mark;
+  Object.assign(app, {
+    showSolarArc: true, currentLocation: { lat: 59.9, lon: 10.7 },
+    currentTimes: TIMES, activePrayerKey: 'ogle',
+    engine: { getSunPositionNow: () => ({ altitude: -6 }) },
+  });
+  app.updateSolarTransitCurve();
+  assert.equal(focused.length, 1);
+  assert.equal(focused[0].preventScroll, true);
+});
+
+function modalFixture() {
+  const doc = { body: null, activeElement: null };
+  const byId = {};
+  const make = (id, tag = 'DIV', parent = null) => {
+    const attrs = new Map();
+    const classes = new Set(['hidden']);
+    const el = {
+      id, tagName: tag, children: [], parentElement: parent, isConnected: true,
+      classList: {
+        contains: c => classes.has(c),
+        add: c => classes.add(c),
+        remove: c => classes.delete(c),
+        toggle: (c, on) => (on ? classes.add(c) : classes.delete(c)),
+      },
+      hasAttribute: k => attrs.has(k),
+      getAttribute: k => (attrs.has(k) ? attrs.get(k) : null),
+      setAttribute: (k, v) => attrs.set(k, String(v)),
+      removeAttribute: k => attrs.delete(k),
+      focus() { doc.activeElement = el; },
+      blur() { if (doc.activeElement === el) doc.activeElement = doc.body; },
+      contains(other) { return other === el || el.children.includes(other); },
+      closest(sel) {
+        if (sel !== '[inert]' && sel !== "[role='dialog']") return null;
+        if (sel === "[role='dialog']") return el.getAttribute('role') === 'dialog' ? el : null;
+        let cur = el;
+        while (cur) { if (cur.hasAttribute('inert')) return cur; cur = cur.parentElement; }
+        return null;
+      },
+    };
+    if (parent) parent.children.push(el);
+    if (id) byId[id] = el;
+    return el;
+  };
+  const body = make('', 'BODY');
+  doc.body = body;
+  const wrap = make('appWrap', 'DIV', body);
+  const trigger = make('trigger', 'BUTTON', wrap);
+  byId.trigger = trigger;
+  ['monthlyModal', 'settingsModal', 'choiceSheet', 'locationModal', 'aboutModal', 'detailModal', 'updateFoundModal', 'onboardingModal']
+    .forEach(id => make(id, 'DIV', body));
+  const row = make('row', 'BUTTON', byId.settingsModal);
+  byId.row = row;
+  const toast = make('appToast', 'DIV', body);
+  const gps = make('gpsLocationBanner', 'DIV', body);
+  const script = make('', 'SCRIPT', body);
+  doc.getElementById = id => byId[id] || null;
+  doc.activeElement = trigger;
+  return { document: doc, byId, wrap, trigger, row, toast, gps, script };
+}
+
+test('modallar: odak içeri taşınır, arka plan inert olur, kapanınca temizlenir', () => {
+  const { app, ctx } = load();
+  const m = modalFixture();
+  ctx.document = m.document;
+  app._modalStack = [];
+  app._modalReturn = new Map();
+  app.setupModalA11y();
+
+  const settings = m.byId.settingsModal, choice = m.byId.choiceSheet;
+  m.trigger.focus();
+  settings.classList.remove('hidden');
+  app._syncModals();
+  assert.equal(m.document.activeElement, settings);
+  assert.ok(m.wrap.hasAttribute('inert'));
+  assert.ok(choice.hasAttribute('inert'));
+  assert.ok(!m.toast.hasAttribute('inert'));
+  assert.ok(!m.gps.hasAttribute('inert'));
+
+  m.row.focus();
+  choice.classList.remove('hidden');
+  app._syncModals();
+  assert.equal(m.document.activeElement, choice);
+  assert.ok(settings.hasAttribute('inert'));
+  assert.ok(!choice.hasAttribute('inert'));
+
+  choice.classList.add('hidden');
+  app._syncModals();
+  assert.equal(m.document.activeElement, m.row);
+  assert.ok(!settings.hasAttribute('inert'));
+
+  settings.classList.add('hidden');
+  app._syncModals();
+  assert.equal(m.document.activeElement, m.trigger);
+  for (const el of m.document.body.children) {
+    assert.ok(!el.hasAttribute('inert'), `${el.id || el.tagName} inert kaldı`);
+  }
+});
+
+test('ayarlar penceresi diyalog rolünde; yakınlaştırma açık', () => {
+  const html = fs.readFileSync(path.join(ROOT, 'www/index.html'), 'utf8');
+  const viewport = html.match(/<meta name="viewport" content="([^"]+)"/)[1];
+  assert.ok(!/maximum-scale/.test(viewport));
+  assert.ok(!/user-scalable/.test(viewport));
+  const settings = html.match(/<div id="settingsModal"[^>]*>/)[0];
+  assert.match(settings, /role="dialog"/);
+  assert.match(settings, /aria-modal="true"/);
+  assert.match(settings, /aria-label="[^"]+"/);
+  const kt = fs.readFileSync(path.join(ROOT, 'android/app/src/main/java/com/tamvakti/app/MainActivity.kt'), 'utf8');
+  assert.match(kt, /settings\.setSupportZoom\(true\)/);
+  assert.match(kt, /settings\.setBuiltInZoomControls\(true\)/);
+  assert.match(kt, /settings\.setDisplayZoomControls\(false\)/);
+});
