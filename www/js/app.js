@@ -352,11 +352,40 @@ class TamVaktiApp {
       this.updateSolarTransitCurve();
     };
 
+    // Yarın/dün değerlerini alarm planıyla aynı aylık kaynaktan tazele (ekran önce yerelle çizilir).
+    const refreshAdjacent = async () => {
+      const monthRows = {};
+      const getRow = d => {
+        const y = d.getFullYear(), m = d.getMonth() + 1;
+        const key = `${y}-${m}`;
+        if (!monthRows[key]) {
+          monthRows[key] = Promise.resolve()
+            .then(() => this.engine.getMonthlyPrayerTimes(y, m, lat, lon))
+            .catch(() => null);
+        }
+        return monthRows[key].then(data => (data && data.days && data.days.find(x => x.day === d.getDate())) || null);
+      };
+      const [tRow, yRow] = await Promise.all([getRow(tomorrow), getRow(yesterday)]);
+      if (seq !== this._prayerSeq) return;
+      if (!tRow && !yRow) return;
+      if (tRow) {
+        const shifted = this.applyOffset(tRow);
+        if (shifted && shifted.imsak) this.tomorrowImsak = shifted.imsak;
+      }
+      if (yRow) {
+        const shifted = this.applyOffset(yRow);
+        if (shifted && shifted.yatsi) this.yesterdayYatsi = shifted.yatsi;
+        if (shifted && shifted.aksam) this.yesterdayAksam = shifted.aksam;
+      }
+      renderNow();
+    };
+
     // Önbellekte yoksa önce çevrimdışı hesapla ekranı gecikmesiz çiz, ardından API'yi bekle
     const cachedToday = this.engine.getCachedPrayerTimes ? this.engine.getCachedPrayerTimes(now, lat, lon) : null;
     this.currentTimes = this.applyOffset(cachedToday || this.engine.calculateTimesOffline(now, lat, lon));
     renderNow();
     this.scheduleSync();
+    this._adjacentRefresh = refreshAdjacent(); // beklenmez: açılışı geciktirmesin
     if (cachedToday) return;
 
     // Geciken yanıt, başka konum/yöntem için güncellenen ekranı geri almasın.

@@ -65,6 +65,31 @@ function syncFixture(app, window, over = {}) {
 }
 const at = s => new Date(s).getTime();
 
+function deferred() {
+  let resolve, reject;
+  const promise = new Promise((res, rej) => { resolve = res; reject = rej; });
+  return { promise, resolve, reject };
+}
+
+// updatePrayers için sahte motor: bugün önbellekte, çevrimdışı sabit, aylık kaynak verilen.
+function prayerApp(now, { monthly, offset = 0, location = { lat: 59.9, lon: 10.7 } } = {}) {
+  const { app } = load(now);
+  let renders = 0;
+  const today = new Date(now).getDate();
+  Object.assign(app, {
+    currentLocation: { ...location }, timeOffsetMin: offset, calcMethodPref: 'auto',
+    applyCalcMethod() {}, shortPlaceName: () => 'Test', updateMiladiDate() {},
+    renderDayRibbon() {}, updateSolarTransitCurve() {},
+    evaluateCurrentPrayer() { renders++; },
+    engine: {
+      getCachedPrayerTimes: d => (d.getDate() === today ? { ...TIMES } : null),
+      calculateTimesOffline: () => ({ ...TIMES }),
+      getMonthlyPrayerTimes: monthly,
+    },
+  });
+  return { app, renders: () => renders };
+}
+
 test('arama: büyük İ ile yazılan adlar küçük harfle bulunur', () => {
   const { app } = load();
   assert.equal(app._normalizeForSearch('İstanbul'), 'istanbul');
@@ -134,6 +159,96 @@ test('geri sayım: gece yarısından sonra, dünün yatsısı henüz girmediyse 
   app.evaluateCurrentPrayer();
   assert.match(els.mainCountdown.innerHTML, />00:06</);
   assert.equal(els.horizonEndName.textContent, 'Yatsı');
+});
+
+test('vakitler: yarın ve dünün satırı aylık kaynaktan alınıp ihtiyatla güncellenir', async () => {
+  const d = deferred();
+  const calls = [];
+  const { app, renders } = prayerApp('2027-06-21T12:00:00', {
+    offset: 5,
+    monthly: async (y, m) => { calls.push([y, m]); return d.promise; },
+  });
+  const pending = app.updatePrayers();
+  // Ekran önce yerel hesapla gecikmesiz çizilir.
+  assert.equal(app.tomorrowImsak, '03:05');
+  assert.equal(app.yesterdayYatsi, '23:05');
+  assert.equal(app.yesterdayAksam, '21:05');
+  assert.equal(renders(), 1);
+  d.resolve({
+    days: [
+      { day: 20, imsak: '02:50', gunes: '04:50', ogle: '13:00', ikindi: '17:00', aksam: '21:10', yatsi: '23:40' },
+      { day: 21, ...TIMES },
+      { day: 22, imsak: '02:35', gunes: '04:40', ogle: '13:00', ikindi: '17:00', aksam: '21:05', yatsi: '23:30' },
+    ],
+  });
+  await pending;
+  await app._adjacentRefresh;
+  assert.ok(calls.length > 0 && calls.every(([y, m]) => y === 2027 && m === 6));
+  assert.equal(app.tomorrowImsak, '02:40');
+  assert.equal(app.yesterdayYatsi, '23:45');
+  assert.equal(app.yesterdayAksam, '21:15');
+  assert.equal(renders(), 2);
+});
+
+test('vakitler: ay/yıl sınırında yarın ve dün doğru aydan alınır', async () => {
+  const monthly = async (y, m) => {
+    if (y === 2027 && m === 1) return { days: [
+      { day: 1, ...TIMES },
+      { day: 2, imsak: '06:10', gunes: '07:30', ogle: '13:00', ikindi: '17:00', aksam: '19:00', yatsi: '20:30' },
+    ]};
+    if (y === 2026 && m === 12) return { days: [
+      { day: 30, ...TIMES },
+      { day: 31, imsak: '06:00', gunes: '07:20', ogle: '13:00', ikindi: '17:00', aksam: '18:40', yatsi: '20:10' },
+    ]};
+    throw new Error('beklenmeyen ay');
+  };
+  const { app } = prayerApp('2027-01-01T12:00:00', { monthly });
+  await app.updatePrayers();
+  await app._adjacentRefresh;
+  assert.equal(app.tomorrowImsak, '06:10');
+  assert.equal(app.yesterdayYatsi, '20:10');
+  assert.equal(app.yesterdayAksam, '18:40');
+});
+
+test('vakitler: aylık kaynak hata verirse yerel değerler korunur', async () => {
+  let called = 0;
+  const { app } = prayerApp('2027-06-21T12:00:00', {
+    monthly: async () => { called++; throw new Error('çevrimdışı'); },
+  });
+  await app.updatePrayers();
+  await app._adjacentRefresh;
+  assert.ok(called > 0);
+  assert.equal(app.tomorrowImsak, '03:00');
+  assert.equal(app.yesterdayYatsi, '23:00');
+  assert.equal(app.yesterdayAksam, '21:00');
+});
+
+test('vakitler: konum değişince geç gelen aylık yanıt ekranı ezmez', async () => {
+  const first = deferred();
+  const monthly = async (y, m, lat) => {
+    if (lat === 1) return first.promise;
+    return { days: [
+      { day: 20, imsak: '02:50', gunes: '04:50', ogle: '13:00', ikindi: '17:00', aksam: '21:10', yatsi: '22:22' },
+      { day: 21, ...TIMES },
+      { day: 22, imsak: '04:20', gunes: '06:00', ogle: '13:00', ikindi: '17:00', aksam: '21:00', yatsi: '23:00' },
+    ]};
+  };
+  const { app } = prayerApp('2027-06-21T12:00:00', { monthly, location: { lat: 1, lon: 1 } });
+  await app.updatePrayers();
+  const p1 = app._adjacentRefresh;
+  app.currentLocation = { lat: 2, lon: 2 };
+  await app.updatePrayers();
+  await app._adjacentRefresh;
+  assert.equal(app.tomorrowImsak, '04:20');
+  assert.equal(app.yesterdayYatsi, '22:22');
+  first.resolve({ days: [
+    { day: 20, imsak: '02:50', gunes: '04:50', ogle: '13:00', ikindi: '17:00', aksam: '21:10', yatsi: '23:59' },
+    { day: 21, ...TIMES },
+    { day: 22, imsak: '01:11', gunes: '06:00', ogle: '13:00', ikindi: '17:00', aksam: '21:00', yatsi: '23:00' },
+  ]});
+  await p1;
+  assert.equal(app.tomorrowImsak, '04:20');
+  assert.equal(app.yesterdayYatsi, '22:22');
 });
 
 for (const fn of ['locateWithGPS', 'onboardingLocateWithGPS']) {
@@ -223,4 +338,12 @@ test('release.sh: ayrık HEAD ile yayınlar, silinen web dosyasını kopyada bı
   assert.equal(r.status, 0, r.stderr + r.stdout);
   assert.ok(!fs.existsSync(path.join(s.repo, 'android/app/src/main/assets/www/silinmis.js')));
   assert.equal(s.git('ls-remote', 'origin', 'refs/heads/main').split('\t')[0], s.git('rev-parse', 'v1.1.0'));
+});
+
+test('vakitler: açılış aylık kaynağı beklemez', async () => {
+  const { app } = prayerApp('2027-06-21T12:00:00', { monthly: () => new Promise(() => {}) });
+  let done = false;
+  app.updatePrayers().then(() => { done = true; });
+  await new Promise(r => setImmediate(r));
+  assert.ok(done);
 });
