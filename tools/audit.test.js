@@ -41,6 +41,9 @@ function load(now = '2027-06-21T12:00:00', extra = {}) {
     setTimeout: () => 0, clearTimeout() {},
   };
   vm.createContext(ctx);
+  for (const file of ['prayer-engine.js', 'alarm-plan.js']) {
+    vm.runInContext(fs.readFileSync(path.join(ROOT, 'www/js', file), 'utf8'), ctx);
+  }
   vm.runInContext(fs.readFileSync(path.join(ROOT, 'www/js/app.js'), 'utf8') + '\n;this.App = TamVaktiApp;', ctx);
   return { app: Object.create(ctx.App.prototype), els, ctx, window };
 }
@@ -58,7 +61,10 @@ function syncFixture(app, window, over = {}) {
     applyCalcMethod() {}, shortPlaceName: () => 'Test', prayerInfoText: () => '',
     engine: {
       getMonthlyPrayerTimes: async (y, m) => ({
-        days: Array.from({ length: new Date(y, m, 0).getDate() }, (_, i) => ({ day: i + 1, ...TIMES, ...over })),
+        days: Array.from({ length: new Date(y, m, 0).getDate() }, (_, i) => ({
+          day: i + 1, dateStr: `${y}-${String(m).padStart(2, '0')}-${String(i + 1).padStart(2, '0')}`,
+          ...TIMES, ...over
+        })),
       }),
     },
   });

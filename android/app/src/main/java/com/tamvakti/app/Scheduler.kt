@@ -13,8 +13,6 @@ import java.util.TimeZone
 object Scheduler {
     private const val ACTION = "com.tamvakti.app.ALARM"
     private const val BASE_CODE = 5000
-    /** AlarmManager uygulama başına ~500 alarmla sınırlı: yalnızca en yakın 120 olay kurulur, her alarmdan sonra pencere yenilenir. */
-    private const val WINDOW = 120
 
     fun canScheduleExact(ctx: Context): Boolean {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return true
@@ -33,7 +31,7 @@ object Scheduler {
         Intent(ctx, AlarmReceiver::class.java).apply { action = ACTION }
 
     private fun cancelAll(ctx: Context, am: AlarmManager) {
-        for (i in 0 until WINDOW) {
+        for (i in 0 until AlarmPlan.WINDOW) {
             val pi = PendingIntent.getBroadcast(
                 ctx, BASE_CODE + i, baseIntent(ctx),
                 PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE
@@ -131,60 +129,25 @@ object Scheduler {
         cancelAll(app, am)
 
         val events = Store.schedule(app)?.optJSONArray("events")
-        var n = 0
-        var hasSilentEnd = false
-        val now = System.currentTimeMillis()
+        val batches = AlarmPlan.window(events, System.currentTimeMillis())
         val exact = canScheduleExact(app)
-
-        // Gelecekteki olayları zamana göre sırala, en yakın WINDOW tanesini kur
-        val upcoming = ArrayList<JSONObject>()
-        if (events != null) {
-            for (i in 0 until events.length()) {
-                val e = events.optJSONObject(i) ?: continue
-                if (e.optLong("t", 0L) > now) upcoming.add(e)
-            }
-            upcoming.sortBy { it.optLong("t", 0L) }
-        }
-
-        val batches = upcoming.groupBy { it.optLong("t", 0L) }
-        for ((t, batch) in batches.entries.take(WINDOW)) {
-            val payload = JSONArray()
-            for (e in batch) {
-                val type = e.optString("type")
-                if (type == "silent_end") hasSilentEnd = true
-
-                if (type == "silent_start") {
-                    var silentUntil = e.optLong("until", 0L)
-                    if (silentUntil <= t) {
-                        // Önceki sürümde saklanmış programlarda bitiş ayrı olay olarak bulunur.
-                        val end = upcoming.firstOrNull {
-                            it.optLong("t") > t && it.optString("type") == "silent_end"
-                        }
-                        silentUntil = end?.optLong("t", 0L) ?: 0L
-                    }
-                    if (silentUntil <= t) continue
-                    e.put("until", silentUntil)
-                }
-                payload.put(e)
-            }
-            if (payload.length() == 0) continue
-
-            val intent = baseIntent(app).putExtra("events", payload.toString())
+        for ((index, batch) in batches.withIndex()) {
+            val intent = baseIntent(app).putExtra("events", batch.payload())
             val pi = PendingIntent.getBroadcast(
-                app, BASE_CODE + n, intent,
+                app, BASE_CODE + index, intent,
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
             try {
-                if (exact) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, pi)
-                else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, pi)
+                if (exact) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, batch.time, pi)
+                else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, batch.time, pi)
             } catch (se: SecurityException) {
-                am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, pi)
+                am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, batch.time, pi)
             }
-            n++
         }
-        Store.prefs(app).edit().putInt("count", n).putInt("remaining", n).apply()
+        Store.prefs(app).edit().putInt("count", batches.size).putInt("remaining", batches.size).apply()
 
         // Otomatik sessiz kapatıldıysa veya telefon yeniden açıldığında süre dolmuşsa sesi geri aç
+        val hasSilentEnd = batches.any { batch -> batch.events.any { it.optString("type") == "silent_end" } }
         if (!hasSilentEnd) Silencer.end(app) else Silencer.endIfExpired(app)
 
         PrayerWidget.updateAll(app)
@@ -200,8 +163,8 @@ object Scheduler {
     fun rescheduleIfNeeded(ctx: Context) {
         val app = ctx.applicationContext
         val p = Store.prefs(app)
-        val rem = (p.getInt("remaining", 0) - 1).coerceAtLeast(0)
+        val rem = AlarmPlan.remainingAfterDelivery(p.getInt("remaining", 0))
         p.edit().putInt("remaining", rem).apply()
-        if (rem <= 30) reschedule(app)
+        if (AlarmPlan.shouldRefill(rem)) reschedule(app)
     }
 }

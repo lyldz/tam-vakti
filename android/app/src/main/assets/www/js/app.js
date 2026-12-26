@@ -154,8 +154,35 @@ class TamVaktiApp {
   }
 
   onNativeCompassUpdate(heading, accuracy, pitch, roll) {
-    if (this.compass) {
-      this.compass.onNativeUpdate(heading, accuracy, pitch, roll);
+    this.runCompass(compass => compass?.onNativeUpdate(heading, accuracy, pitch, roll));
+  }
+
+  runCompass(action) {
+    try {
+      action(this.compass);
+    } catch (error) {
+      console.warn("Kıble pusulası kullanılamadı:", error);
+      const badge = document.getElementById("qiblaSensorBadge");
+      if (badge) badge.textContent = "Pusula kullanılamıyor";
+    }
+  }
+
+  updateQiblaTarget(lat, lon, displayName) {
+    if (!this.compass) return;
+    const qibla = this.engine.calculateQibla(lat, lon);
+    if (!Number.isFinite(qibla?.angle) || !Number.isFinite(qibla.distanceKm)) {
+      throw new Error("Kıble açısı veya mesafesi geçersiz");
+    }
+    this.compass.setTargetQibla(qibla.angle, lat, lon);
+    const labels = {
+      qiblaAngleBig: `${Math.round(qibla.angle)}°`,
+      headerQibla: `${Math.round(qibla.angle)}°`,
+      qiblaDistanceSub: `Kâbe'ye ≈ ${qibla.distanceKm.toLocaleString("tr-TR")} km`,
+      qiblaHeaderCity: displayName
+    };
+    for (const [id, value] of Object.entries(labels)) {
+      const element = document.getElementById(id);
+      if (element) element.textContent = value;
     }
   }
 
@@ -253,7 +280,7 @@ class TamVaktiApp {
     if (this.engine && this.engine.pruneCache) this.engine.pruneCache();
     this.fixRecentLocations();
     this.renderCitySelector();
-    this.compass = new QiblaCompass(this.engine);
+    this.runCompass(() => { this.compass = new QiblaCompass(this.engine); });
 
     // Eski kayıtlı 'Konumum' varsa otomatik ilçe/ile yükselt
     if (this.currentLocation && (this.currentLocation.name === "Konumum" || this.currentLocation.name === "Konum") && this.currentLocation.lat && this.currentLocation.lon) {
@@ -367,20 +394,6 @@ class TamVaktiApp {
     this.yesterdayYatsi = (yesterdayShifted && yesterdayShifted.yatsi) || null;
     this.yesterdayAksam = (yesterdayShifted && yesterdayShifted.aksam) || null;
 
-    // Kıble Açısı ve Mesafe (Kıble etkinse güvenli çalıştır)
-    if (this.compass) {
-      const qiblaInfo = this.engine.calculateQibla(lat, lon);
-      const angleBigEl = document.getElementById("qiblaAngleBig");
-      if (angleBigEl) angleBigEl.textContent = `${Math.round(qiblaInfo.angle)}°`;
-      const hq = document.getElementById("headerQibla");
-      if (hq) hq.textContent = `${Math.round(qiblaInfo.angle)}°`;
-      const distSubEl = document.getElementById("qiblaDistanceSub");
-      if (distSubEl) distSubEl.textContent = `Kâbe'ye ≈ ${qiblaInfo.distanceKm.toLocaleString('tr-TR')} km`;
-      const headerCityEl = document.getElementById("qiblaHeaderCity");
-      if (headerCityEl) headerCityEl.textContent = displayName;
-      this.compass.setTargetQibla(qiblaInfo.angle, lat, lon);
-    }
-
     const renderNow = () => {
       this.updateMiladiDate();
       this.renderDayRibbon();
@@ -399,7 +412,10 @@ class TamVaktiApp {
             .then(() => this.engine.getMonthlyPrayerTimes(y, m, lat, lon))
             .catch(() => null);
         }
-        return monthRows[key].then(data => (data && data.days && data.days.find(x => x.day === d.getDate())) || null);
+        return monthRows[key].then(data => {
+          const row = Array.isArray(data?.days) && data.days.find(x => x?.day === d.getDate());
+          return hasValidPrayerTimes(row) ? row : null;
+        });
       };
       const [tRow, yRow] = await Promise.all([getRow(tomorrow), getRow(yesterday)]);
       if (seq !== this._prayerSeq) return;
@@ -421,7 +437,10 @@ class TamVaktiApp {
     this.currentTimes = this.applyOffset(cachedToday || this.engine.calculateTimesOffline(today, lat, lon));
     renderNow();
     this.scheduleSync();
-    this._adjacentRefresh = refreshAdjacent(); // beklenmez: açılışı geciktirmesin
+    this.runCompass(() => this.updateQiblaTarget(lat, lon, displayName));
+    this._adjacentRefresh = refreshAdjacent().catch(error => {
+      console.warn("Komşu günlerin vakitleri yenilenemedi:", error);
+    });
     if (cachedToday) return;
 
     // Geciken yanıt, başka konum/yöntem için güncellenen ekranı geri almasın.
@@ -455,11 +474,13 @@ class TamVaktiApp {
           this.showToast("İnternet geldi; vakitler ve uyarılar güncellendi.", "🔄", 3500);
         }
       } else {
-        const [y, m] = this._planOffline;
+        const retryMonth = this._planOffline;
+        const [y, m] = retryMonth;
         if (offline(await this.engine.getMonthlyPrayerTimes(y, m, lat, lon))) return;
-        this._planOffline = null;
-        this.scheduleSync();
+        if (retryMonth === this._planOffline) this.scheduleSync();
       }
+    } catch (error) {
+      console.warn("Vakitler yenilenemedi:", error);
     } finally {
       this._netRefreshing = false;
     }
@@ -947,7 +968,7 @@ class TamVaktiApp {
       this.resetUpdateDownloadUI(!!this._updateDownloaded);
     }
     if (this.compass && this.isQiblaVisible() && !this.isOnboardingOpen()) {
-      this.compass.resumeCompass(true); // native taraf onPause'da durdu
+      this.runCompass(compass => compass.resumeCompass(true)); // native taraf onPause'da durdu
     }
   }
 
@@ -1420,7 +1441,7 @@ class TamVaktiApp {
         headerQiblaBtn.setAttribute("aria-pressed", "false");
       }
       if (this.compass) {
-        this.compass.stopCompass();
+        this.runCompass(compass => compass.stopCompass());
       }
     } else if (tab === "qibla") {
       this.closeMonthlyModal();
@@ -1433,11 +1454,12 @@ class TamVaktiApp {
         headerQiblaBtn.setAttribute("aria-pressed", "true");
       }
 
-      if (this.compass) {
-        const qiblaInfo = this.engine.calculateQibla(this.currentLocation.lat, this.currentLocation.lon);
-        this.compass.setTargetQibla(qiblaInfo.angle, this.currentLocation.lat, this.currentLocation.lon);
+      this.runCompass(() => {
+        if (!this.compass) this.compass = new QiblaCompass(this.engine);
+        const { lat, lon } = this.currentLocation;
+        this.updateQiblaTarget(lat, lon, this.shortPlaceName());
         this.compass.startCompass();
-      }
+      });
     } else if (tab === "monthly") {
       this.openMonthlyModal();
     } else if (tab === "settings") {
@@ -1450,7 +1472,7 @@ class TamVaktiApp {
   // ==========================================
   openMonthlyModal() {
     if (this.compass) {
-      this.compass.stopCompass();
+      this.runCompass(compass => compass.stopCompass());
     }
     const modal = document.getElementById("monthlyModal");
     if (!modal) return;
@@ -1475,7 +1497,7 @@ class TamVaktiApp {
     const viewQibla = document.getElementById("viewQibla");
     const isQiblaActive = viewQibla && !viewQibla.classList.contains("hidden");
     if (isQiblaActive && this.compass) {
-      this.compass.resumeCompass();
+      this.runCompass(compass => compass.resumeCompass());
     }
   }
 
@@ -1505,7 +1527,6 @@ class TamVaktiApp {
   }
 
   async loadMonthlyData(autoScroll = true) {
-    this.applyCalcMethod();
     const seq = (this._monthlySeq = (this._monthlySeq || 0) + 1);
     const titleEl = document.getElementById("monthlyTitleText");
     const hijriEl = document.getElementById("monthlyHijriText");
@@ -1513,21 +1534,22 @@ class TamVaktiApp {
     const tableBody = document.getElementById("monthlyTableBody");
     const sourceEl = document.getElementById("monthlySourceBadge");
 
-    if (cityEl) cityEl.textContent = (this.currentLocation && !this.currentLocation.isPlaceholder) ? this.currentLocation.name : "Konum Seçiniz";
-
-    const trMonths = [
-      '', 'Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran',
-      'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'
-    ];
-    if (titleEl) {
-      titleEl.textContent = `${trMonths[this.monthlyMonth] || ''} ${this.monthlyYear}`;
-    }
-
-    if (tableBody) {
-      tableBody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400 font-sans text-xs">Vakitler yükleniyor...</td></tr>`;
-    }
-
     try {
+      this.applyCalcMethod();
+      if (cityEl) cityEl.textContent = (this.currentLocation && !this.currentLocation.isPlaceholder) ? this.currentLocation.name : "Konum Seçiniz";
+
+      const trMonths = [
+        '', 'Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran',
+        'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'
+      ];
+      if (titleEl) {
+        titleEl.textContent = `${trMonths[this.monthlyMonth] || ''} ${this.monthlyYear}`;
+      }
+
+      if (tableBody) {
+        tableBody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400 font-sans text-xs">Vakitler yükleniyor...</td></tr>`;
+      }
+
       const data = await this.engine.getMonthlyPrayerTimes(
         this.monthlyYear,
         this.monthlyMonth,
@@ -1535,6 +1557,11 @@ class TamVaktiApp {
         this.currentLocation.lon
       );
       if (seq !== this._monthlySeq) return; // hızlı ay değiştirmede eski yanıtı yoksay
+
+      const days = data?.days;
+      if (!hasCompletePrayerMonth(days, this.monthlyYear, this.monthlyMonth)) {
+        throw new Error("Aylık vakitler eksik veya geçersiz");
+      }
 
       if (hijriEl) {
         hijriEl.classList.toggle("hidden", !this.showHijriDate);
@@ -1554,7 +1581,7 @@ class TamVaktiApp {
         noteEl.textContent = baseNote + offNote;
       }
 
-      if (!tableBody || !data.days) return;
+      if (!tableBody) return;
 
       const orderKeys = ["imsak", "gunes", "ogle", "ikindi", "aksam", "yatsi"];
       const curIdx = orderKeys.indexOf(this.activePrayerKey);
@@ -1570,7 +1597,7 @@ class TamVaktiApp {
       const today = this.prayerDay(new Date());
       const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
 
-      tableBody.innerHTML = data.days.map(d0 => {
+      tableBody.innerHTML = days.map(d0 => {
         const shifted = this.applyOffset(d0);
         const d = { ...d0, ...shifted, isToday: d0.dateStr ? d0.dateStr === todayStr : d0.isToday };
         const rowClass = d.isToday ? 'monthly-row-today' : (d.isFriday ? 'monthly-row-friday' : '');
@@ -1610,8 +1637,10 @@ class TamVaktiApp {
         }, 120);
       }
     } catch (e) {
-      if (seq === this._monthlySeq && tableBody) {
-        tableBody.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-rose-300 font-sans text-xs">Hesaplama yapılamadı: ${this.escapeHtml(e && e.message ? e.message : String(e))}</td></tr>`;
+      if (seq === this._monthlySeq) {
+        if (sourceEl) sourceEl.textContent = "";
+        if (hijriEl) hijriEl.textContent = "";
+        if (tableBody) tableBody.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-rose-300 font-sans text-xs">Hesaplama yapılamadı: ${this.escapeHtml(e && e.message ? e.message : String(e))}</td></tr>`;
       }
     }
   }
@@ -2044,7 +2073,7 @@ class TamVaktiApp {
 
   openSettingsModal() {
     if (this.compass) {
-      this.compass.stopCompass();
+      this.runCompass(compass => compass.stopCompass());
     }
     const modal = document.getElementById("settingsModal");
     if (modal) modal.classList.remove("hidden");
@@ -2497,7 +2526,7 @@ class TamVaktiApp {
     const viewQibla = document.getElementById("viewQibla");
     const isQiblaActive = viewQibla && !viewQibla.classList.contains("hidden");
     if (isQiblaActive && this.compass) {
-      this.compass.resumeCompass();
+      this.runCompass(compass => compass.resumeCompass());
     }
   }
 
@@ -2686,7 +2715,9 @@ class TamVaktiApp {
     }
     this.showToast("Alarmlar yeniden kuruluyor…", "⏰", 1500);
     clearTimeout(this._syncTimer);
-    await this.syncNativeSchedule();
+    if (!await this.syncNativeSchedule()) {
+      return this.showToast("Alarm planı yenilenemedi.", "⚠️", 3500);
+    }
     this.refreshAlarmInfo();
     try {
       const i = JSON.parse(window.AndroidBridge.getScheduleInfo());
@@ -2741,146 +2772,72 @@ class TamVaktiApp {
   }
 
   async syncNativeSchedule() {
-    if (!window.AndroidBridge || !window.AndroidBridge.syncSchedule) return;
-    if (!this.currentLocation || this.currentLocation.isPlaceholder) return;
-    this.applyCalcMethod();
+    const bridge = window.AndroidBridge;
+    if (!bridge?.syncSchedule || !this.currentLocation || this.currentLocation.isPlaceholder) return false;
     const seq = ++this._syncSeq;
     const { lat, lon } = this.currentLocation;
-    const city = this.shortPlaceName();
-
-    const DAYS = this.scheduleHorizonDays; // uygulama günlerce açılmasa da alarmlar sürsün (native taraf en yakın 120 olayı kurar, kendini yeniler)
-    const monthCache = {};
-    const prayers = [];
-    const events = [];
-    const mode = this.notifMode;
-    const MIN = 60000;
     const now = new Date();
     const start = this.prayerDay(now);
+    const horizonDays = this.scheduleHorizonDays;
+    const months = new Map();
+    const rows = [];
     let planOffline = null;
-
-    for (let i = -1; i < DAYS; i++) { // -1: dünün vakitleri yalnız bildirimdeki ilerleme çubuğu (önceki vakit) için
-      const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
-      const y = d.getFullYear(), m = d.getMonth() + 1;
-      const k = `${y}-${m}`;
-      if (!monthCache[k]) {
-        try {
-          monthCache[k] = await this.engine.getMonthlyPrayerTimes(y, m, lat, lon);
-        } catch (e) { monthCache[k] = null; }
-      }
-      if (seq !== this._syncSeq) return; // daha yeni bir senkronizasyon başladı
-      const data = monthCache[k];
-      if (i >= 0 && !planOffline && (!data || data.source === "offline-astronomical")) planOffline = [y, m];
-      const row = data && data.days ? data.days.find(x => x.day === d.getDate()) : null;
-      if (!row) continue;
-
-      const isFri = d.getDay() === 5;
-      const at = {};
-      const todayTimes = i === 0 && this.currentTimes?.date === row.dateStr ? this.currentTimes : null;
-      PRAYER_LIST.forEach(p => {
-        const str = todayTimes ? todayTimes[p.key] : this.shiftTime(row[p.key], this.timeOffsetMin);
-        const dt = /^\d{1,2}:\d{2}$/.test(str || "") ? this.prayerDate(p.key, str, d) : null;
-        if (!dt) return;
-        at[p.key] = { dt, str };
-        const name = (p.key === "ogle" && isFri) ? "Cuma (Öğle)" : p.name;
-        prayers.push({ key: p.key, name, time: str, t: dt.getTime(), day: row.dateStr });
-      });
-      // Sessize alma dün için de üretilir: gece yarısını aşan bitiş plandan düşmesin.
-      // (Android tarafı geçmiş olayları zaten atar.)
-      if (this.autoSilent) {
-        PRAYER_LIST.forEach((p, pIdx) => {
-          const x = at[p.key];
-          if (!x || p.key === "gunes") return;
-          const t = x.dt.getTime();
-          const dur = (p.key === "ogle" && isFri) ? (this.fridaySilentDurationMin || 60) : (this.silentDurationMin || 30);
-          let endT = t + dur * MIN;
-          const nextP = PRAYER_LIST[pIdx + 1];
-          if (nextP && nextP.key !== "gunes" && at[nextP.key]) {
-            const limitT = at[nextP.key].dt.getTime() - MIN;
-            if (endT > limitT) endT = limitT;
-          }
-          if (endT > t && endT > now.getTime()) {
-            events.push({ t, type: "silent_start", until: endT });
-            events.push({ t: endT, type: "silent_end" });
-          }
-        });
-      }
-      PRAYER_LIST.forEach(p => {
-        const x = at[p.key];
-        // Dünden yalnızca henüz girmemiş vakit (gece yarısını aşan yatsı gibi) kalır.
-        if (!x || (i < 0 && x.dt.getTime() <= now.getTime())) return;
-        const t = x.dt.getTime();
-        const name = (p.key === "ogle" && isFri) ? "Cuma (Öğle)" : p.name;
-
-        const al = this.prayerAlerts[p.key];
-        // Vaktinde bildirim yoksa widget ve sabit bildirimin sıradaki vakte geçmesi için hafif olay ekle
-        if (!al || !al.at) {
-          events.push({ t, type: "prayer" });
-        }
-        if (al && al.before > 0) {
-          events.push({
-            t: t - al.before * MIN, type: "reminder",
-            title: `${name} vaktine ${al.before} dk kaldı`,
-            body: `${city} • ${x.str}`,
-            mode: mode === "sessiz" ? "sessiz" : "bip"
-          });
-        }
-        if (al && al.at) {
-          events.push({
-            t, type: "vakit",
-            title: `${name} vakti girdi`,
-            body: `${city} • ${x.str}`,
-            mode: mode,
-            name: (p.key === "ogle" && isFri) ? "Cuma" : p.name,
-            time: x.str,
-            info: this.prayerInfoText(p.key, isFri)
-          });
-        }
-
-      });
-
-      if (this.kerahatAlert && i >= 0) {
-        const km = this.kerahatMinutes || 45;
-        if (at.gunes) {
-          events.push({ t: at.gunes.dt.getTime(), type: "kerahat", title: "Kerahat vakti başladı", body: `Güneş doğdu; yaklaşık ${km} dk nafile namaz kılınmaz.` });
-        }
-        if (at.ogle) {
-          events.push({ t: at.ogle.dt.getTime() - km * MIN, type: "kerahat", title: "Kerahat vakti (istiva)", body: `Öğle vaktine ${km} dk kaldı.` });
-        }
-        if (at.aksam) {
-          events.push({ t: at.aksam.dt.getTime() - km * MIN, type: "kerahat", title: "Kerahat vakti", body: `Güneş batımına ${km} dk kaldı; ikindi namazını kılmadıysanız acele edin.` });
-        }
-      }
-    }
-
-    // Uygulama hiç açılmazsa plan biter; bitmeden iki gün önce haber ver.
-    const expiryT = new Date(start.getFullYear(), start.getMonth(), start.getDate() + DAYS - 2, 12).getTime();
-    if (events.some(e => e.title || e.type === "silent_start")) {
-      events.push({
-        t: expiryT, type: "expiry",
-        title: "Vakit uyarıları yakında bitecek",
-        body: "Uyarıların devam etmesi için Tam Vakti'yi bir kez açın."
-      });
-    }
-
-    this._planOffline = planOffline;
-    events.sort((a, b) => a.t - b.t);
-    prayers.sort((a, b) => a.t - b.t);
+    let requestedMonth = null;
 
     try {
-      window.AndroidBridge.syncSchedule(JSON.stringify({
-        city,
+      this.applyCalcMethod();
+      const inputs = {
+        now, start, horizonDays, rows, prayerList: PRAYER_LIST,
+        city: this.shortPlaceName(),
+        mode: this.notifMode,
+        prayerAlerts: this.prayerAlerts,
+        autoSilent: this.autoSilent,
+        silentDurationMin: this.silentDurationMin,
+        fridaySilentDurationMin: this.fridaySilentDurationMin,
+        kerahatAlert: this.kerahatAlert,
+        kerahatMinutes: this.kerahatMinutes,
         ongoing: !!this.ongoingNotifEnabled,
         fullscreen: !!this.fullScreenAlert,
         tone: this.alertTone,
-        notifMode: this.notifMode,
-        kerahatMinutes: this.kerahatMinutes,
         keepScreenSec: this.fullScreenKeepScreenSec,
-        autoCloseMin: this.fullScreenAutoCloseMin,
-        prayers,
-        events: events.slice(0, 1500)
-      }));
+        autoCloseMin: this.fullScreenAutoCloseMin
+      };
+      const offset = this.timeOffsetMin;
+      for (let i = -1; i < horizonDays; i++) {
+        const day = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
+        const year = day.getFullYear(), month = day.getMonth() + 1;
+        const key = `${year}-${month}`;
+        requestedMonth = [year, month];
+        if (!months.has(key)) {
+          months.set(key, await this.engine.getMonthlyPrayerTimes(year, month, lat, lon));
+        }
+        if (seq !== this._syncSeq) return false;
+        const data = months.get(key);
+        const row = Array.isArray(data?.days) && data.days.find(entry => entry?.day === day.getDate());
+        if (row?.dateStr !== scheduleDayKey(day) || !hasValidPrayerTimes(row)) {
+          throw new Error(`Geçersiz alarm takvimi (${scheduleDayKey(day)})`);
+        }
+        if (i >= 0 && !planOffline && data.source === "offline-astronomical") planOffline = requestedMonth;
+        rows.push(row);
+      }
+
+      const plan = buildAlarmPlan({
+        ...inputs,
+        currentTimes: this.currentTimes,
+        prayerDate: (key, time, date) => this.prayerDate(key, time, date),
+        shiftTime: time => this.shiftTime(time, offset),
+        prayerInfoText: (key, friday) => this.prayerInfoText(key, friday)
+      });
+      if (!plan) throw new Error("Alarm planı eksik veya geçersiz");
+      bridge.syncSchedule(JSON.stringify(plan));
+      this._planOffline = planOffline;
+      return true;
     } catch (e) {
-      console.warn("Alarm senkronizasyonu başarısız:", e);
+      if (seq === this._syncSeq) {
+        this._planOffline = requestedMonth;
+        console.warn("Alarm senkronizasyonu başarısız:", e);
+      }
+      return false;
     }
   }
 
@@ -3590,7 +3547,7 @@ class TamVaktiApp {
   openOnboarding(step = 1) {
     const modal = document.getElementById("onboardingModal");
     if (!modal) return;
-    this.compass?.stopCompass();
+    this.runCompass(compass => compass?.stopCompass());
     this._obSteps = this.onboardingSteps();
     this._obDenied = { notif: false, loc: false };
     this._obVisited = {};
@@ -3654,7 +3611,7 @@ class TamVaktiApp {
 
     this.refreshPermissionStatus();
     this.applyHomeMode(false);
-    if (this.compass && this.isQiblaVisible()) this.compass.resumeCompass();
+    if (this.compass && this.isQiblaVisible()) this.runCompass(compass => compass.resumeCompass());
   }
 
   // "Atla": konum yoksa konum adımına götürür, varsa kurulumu kapatır

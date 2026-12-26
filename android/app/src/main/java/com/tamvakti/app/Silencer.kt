@@ -16,23 +16,21 @@ object Silencer {
 
     @Synchronized
     fun start(ctx: Context, untilMillis: Long) {
-        if (untilMillis <= System.currentTimeMillis()) return
+        val now = System.currentTimeMillis()
+        if (untilMillis <= now) return
         if (!hasPolicyAccess(ctx)) return
         val am = ctx.getSystemService(Context.AUDIO_SERVICE) as AudioManager
         val p = Store.prefs(ctx)
         val owned = p.getBoolean(KEY, false)
-        if (owned && am.ringerMode == AudioManager.RINGER_MODE_VIBRATE) {
-            val until = maxOf(untilMillis, p.getLong(KEY_UNTIL, 0L))
+        val until = untilForStart(owned, am.ringerMode, p.getLong(KEY_UNTIL, 0L), untilMillis, now) ?: return
+        if (owned) {
             p.edit().putLong(KEY_UNTIL, until).apply()
             return
         }
-        // Yalnızca telefon normal moddaysa ve biz henüz sessize almadıysak
-        if (am.ringerMode == AudioManager.RINGER_MODE_NORMAL && !owned) {
-            try {
-                am.ringerMode = AudioManager.RINGER_MODE_VIBRATE
-                p.edit().putBoolean(KEY, true).putLong(KEY_UNTIL, untilMillis).apply()
-            } catch (e: SecurityException) {
-            }
+        try {
+            am.ringerMode = AudioManager.RINGER_MODE_VIBRATE
+            p.edit().putBoolean(KEY, true).putLong(KEY_UNTIL, until).apply()
+        } catch (e: SecurityException) {
         }
     }
 
@@ -40,9 +38,7 @@ object Silencer {
     @Synchronized
     fun endIfExpired(ctx: Context) {
         val p = Store.prefs(ctx)
-        if (!p.getBoolean(KEY, false)) return
-        val until = p.getLong(KEY_UNTIL, 0L)
-        if (System.currentTimeMillis() >= until) {
+        if (hasExpired(p.getBoolean(KEY, false), p.getLong(KEY_UNTIL, 0L), System.currentTimeMillis())) {
             end(ctx)
         }
     }
@@ -62,4 +58,14 @@ object Silencer {
         }
         p.edit().remove(KEY).remove(KEY_UNTIL).apply()
     }
+
+    internal fun untilForStart(owned: Boolean, mode: Int, storedUntil: Long, requestedUntil: Long, now: Long): Long? =
+        when {
+            requestedUntil <= now -> null
+            owned && mode == AudioManager.RINGER_MODE_VIBRATE -> maxOf(storedUntil, requestedUntil)
+            !owned && mode == AudioManager.RINGER_MODE_NORMAL -> requestedUntil
+            else -> null
+        }
+
+    internal fun hasExpired(owned: Boolean, until: Long, now: Long): Boolean = owned && now >= until
 }

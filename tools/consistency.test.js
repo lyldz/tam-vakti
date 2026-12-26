@@ -45,7 +45,7 @@ function setup({ tz, now, location = ISTANBUL, net = { online: false } }) {
   };
   vm.createContext(ctx);
   const src = f => fs.readFileSync(path.join(WWW, f), 'utf8');
-  vm.runInContext(src('prayer-engine.js') + '\n' + src('app.js') + '\n;this.App = TamVaktiApp; this.Engine = PrayerEngine;', ctx);
+  vm.runInContext(src('prayer-engine.js') + '\n' + src('alarm-plan.js') + '\n' + src('app.js') + '\n;this.App = TamVaktiApp; this.Engine = PrayerEngine;', ctx);
   const app = Object.create(ctx.App.prototype);
   const toasts = [];
   Object.assign(app, {
@@ -58,7 +58,7 @@ function setup({ tz, now, location = ISTANBUL, net = { online: false } }) {
     refreshPermissionStatus() {}, onOnboardingResume() {},
   });
   const plan = async () => { await app.syncNativeSchedule(); return sent.at(-1); };
-  return { app, els, clock, net, toasts, plan };
+  return { app, els, clock, net, toasts, plan, sent, ctx };
 }
 const utc = s => Date.parse(s);
 const near = (a, b, min, msg) => assert.ok(Math.abs(a - b) <= min * 60000, `${msg}: ${new Date(a).toISOString()} != ${new Date(b).toISOString()}`);
@@ -227,4 +227,93 @@ test('gün sınırı: güneş yayı şehrin gününe göre çizilir', async () =
   near(x.ogle * 60000, 170 * 60000, 12, 'öğle yayın ortasında');
   const sun = Number(s.els.solarArcSun.innerHTML.match(/translate\(([\d.]+)/)[1]);
   assert.ok(sun > x.imsak && sun < x.gunes, `güneş imsak ile güneş arasında: ${sun} ${JSON.stringify(x)}`);
+});
+
+test('aylık veri reddi, eksik ay ve bozuk saat kurulu planı ezmez; sayaç ve yeni eşitleme çalışır', async () => {
+  const s = setup({ tz: 'Europe/Istanbul', now: '2027-10-05T10:00:00+03:00' });
+  s.app.showSeconds = true;
+  await s.app.updatePrayers();
+  await s.app._adjacentRefresh;
+  const oldPlan = await s.plan();
+  assert.equal(s.sent.length, 1);
+  const monthly = s.app.engine.getMonthlyPrayerTimes.bind(s.app.engine);
+  s.app.monthlyYear = 2027;
+  s.app.monthlyMonth = 10;
+  for (const broken of [
+    async () => { throw new Error('aylık ağ hatası'); },
+    async () => ({ days: [{ day: 5 }] }),
+    async (...args) => {
+      const data = await monthly(...args);
+      data.days[4].ogle = '99:00';
+      return data;
+    },
+  ]) {
+    s.app.engine.getMonthlyPrayerTimes = broken;
+    await s.app.updatePrayers();
+    await s.app._adjacentRefresh;
+    const before = s.els.mainCountdown.innerHTML;
+    assert.ok(before);
+    s.clock.now += 1000;
+    s.app.tick();
+    assert.notEqual(s.els.mainCountdown.innerHTML, before);
+    await s.app.loadMonthlyData(false);
+    assert.match(s.els.monthlyTableBody.innerHTML, /Hesaplama yapılamadı/);
+    assert.equal(await s.app.syncNativeSchedule(), false);
+    assert.equal(s.sent.length, 1);
+    assert.equal(s.sent[0], oldPlan);
+  }
+
+  s.app.engine.getMonthlyPrayerTimes = monthly;
+  await s.app.loadMonthlyData(false);
+  assert.match(s.els.monthlyTableBody.innerHTML, /monthlyRow-today/);
+  assert.equal(await s.app.syncNativeSchedule(), true);
+  assert.equal(s.sent.length, 2);
+});
+
+test('kıble başlatma, sensör ve çizim hataları günlük açılışı ve eşitlemeyi durdurmaz', async () => {
+  const s = setup({ tz: 'Europe/Istanbul', now: '2027-10-05T10:00:00+03:00' });
+  const fail = () => { throw new Error('test pusula hatası'); };
+  s.ctx.QiblaCompass = class { constructor() { fail(); } };
+  s.ctx.setInterval = () => 0;
+  Object.assign(s.app, {
+    setupModalA11y() {}, fixRecentLocations() {}, renderCitySelector() {},
+    applyHomeMode() {}, applyExtDisplaySettings() {}, openOnboarding() {},
+  });
+  await s.app.init();
+  assert.ok(s.app.currentTimes.ogle);
+  assert.ok(s.els.mainCountdown.innerHTML);
+  assert.equal(s.els.qiblaSensorBadge.textContent, 'Pusula kullanılamıyor');
+  assert.ok(await s.plan());
+
+  s.app.compass = {
+    startCompass: fail, stopCompass: fail, resumeCompass: fail, onNativeUpdate: fail, setTargetQibla() {},
+  };
+  s.app.switchTab('qibla');
+  s.app.onNativeCompassUpdate(120, 3, 0, 0);
+  s.app.compass.setTargetQibla = fail;
+  s.app.onAppResume();
+  await s.app.updatePrayers();
+  assert.ok(s.app.currentTimes.ogle);
+  assert.ok(s.els.mainCountdown.innerHTML);
+  assert.equal(await s.app.syncNativeSchedule(), true);
+  assert.equal(s.sent.length, 2);
+});
+
+test('imsakiye çizim hatasını kendi tablosunda gösterir, günlük DOM ve plan korunur', async () => {
+  const s = setup({ tz: 'Europe/Istanbul', now: '2027-10-05T10:00:00+03:00' });
+  await s.app.updatePrayers();
+  await s.app._adjacentRefresh;
+  await s.plan();
+  const dailyBefore = s.els.mainCountdown.innerHTML;
+  const data = await s.app.engine.getMonthlyPrayerTimes(2027, 10, ISTANBUL.lat, ISTANBUL.lon);
+  s.app.engine.getMonthlyPrayerTimes = async () => data;
+  Object.defineProperty(data.days[0], 'dayOfWeekShort', {
+    get() { throw new Error('test çizim hatası'); },
+  });
+  s.app.monthlyYear = 2027;
+  s.app.monthlyMonth = 10;
+  await s.app.loadMonthlyData(false);
+  assert.match(s.els.monthlyTableBody.innerHTML, /Hesaplama yapılamadı/);
+  assert.equal(s.els.mainCountdown.innerHTML, dailyBefore);
+  assert.equal(s.sent.length, 1);
 });
