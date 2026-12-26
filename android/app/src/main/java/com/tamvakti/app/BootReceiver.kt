@@ -4,6 +4,7 @@ import android.app.AlarmManager
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import java.util.TimeZone
 import kotlin.concurrent.thread
 
 /** Cihaz yeniden açılınca / uygulama güncellenince / alarm izni değişince alarmları yeniden kurar. */
@@ -19,6 +20,8 @@ class BootReceiver : BroadcastReceiver() {
         val pending = goAsync()
         thread(name = "tamvakti-boot-reschedule") {
             try {
+                // Süreç zaten açıksa eski dilim önbellekte kalabiliyor.
+                if (intent.action == Intent.ACTION_TIMEZONE_CHANGED) TimeZone.setDefault(null)
                 Scheduler.reschedule(app)
             } catch (_: Exception) {
             } finally {

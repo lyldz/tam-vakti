@@ -7,6 +7,7 @@ import android.content.Intent
 import android.os.Build
 import org.json.JSONArray
 import org.json.JSONObject
+import java.util.TimeZone
 
 /** JS'ten gelen alarm listesini AlarmManager'a kurar. */
 object Scheduler {
@@ -85,9 +86,47 @@ object Scheduler {
         return o.toString()
     }
 
+    /**
+     * Saat dilimi değiştiyse kayıtlı plandaki yazılı saatleri yeni dilime çevirir.
+     * Alarm anları (epoch) aynı kalır; uygulamanın açılması gerekmez.
+     */
+    private fun localize(app: Context) {
+        val raw = Store.prefs(app).getString("schedule", null) ?: return
+        val plan = try { JSONObject(raw) } catch (e: Exception) { return }
+        val zone = TimeZone.getDefault()
+        if (plan.optString("zone") == zone.id) return
+
+        val prayers = plan.optJSONArray("prayers") ?: JSONArray()
+        val times = java.util.TreeMap<Long, Pair<String, String>>() // an -> (eski, yeni)
+        for (i in 0 until prayers.length()) {
+            val p = prayers.optJSONObject(i) ?: continue
+            val t = p.optLong("t", 0L)
+            if (t <= 0L) continue
+            val time = PlanTime.hhmm(t, zone)
+            times[t] = p.optString("time") to time
+            p.put("time", time)
+        }
+        val events = plan.optJSONArray("events") ?: JSONArray()
+        for (i in 0 until events.length()) {
+            val e = events.optJSONObject(i) ?: continue
+            val t = e.optLong("t", 0L)
+            // Vakit uyarısı kendi anını, hatırlatma ise metnindeki saate ait sonraki vakti yazar.
+            val time = when (e.optString("type")) {
+                "vakit" -> PlanTime.hhmm(t, zone).also { e.put("time", it) }
+                "reminder" -> times.tailMap(t, false).values
+                    .firstOrNull { e.optString("body").endsWith(it.first) }?.second
+                else -> null
+            } ?: continue
+            e.put("body", PlanTime.replaceTrailingTime(e.optString("body"), time))
+        }
+        plan.put("zone", zone.id)
+        Store.prefs(app).edit().putString("schedule", plan.toString()).apply()
+    }
+
     @Synchronized
     fun reschedule(ctx: Context) {
         val app = ctx.applicationContext
+        localize(app)
         val am = app.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         cancelAll(app, am)
 

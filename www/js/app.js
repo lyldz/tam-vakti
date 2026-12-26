@@ -283,6 +283,7 @@ class TamVaktiApp {
     this.applyExtDisplaySettings();
     setInterval(() => this.tick(), 1000);
     this.tick();
+    window.addEventListener("online", () => this.refreshIfOffline());
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") this.handleBack();
     });
@@ -345,6 +346,7 @@ class TamVaktiApp {
     this._prayerZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
     this._prayerZoneOffset = now.getTimezoneOffset();
     const { lat, lon } = this.currentLocation;
+    const today = this.prayerDay(now); // seçili yerin günü (dilim uyuşuyorsa telefon günü)
 
     // Şehir Rozeti
     const isPlaceholder = !this.currentLocation || this.currentLocation.isPlaceholder || this.currentLocation.name === "Konum Seçiniz";
@@ -352,13 +354,13 @@ class TamVaktiApp {
     document.getElementById("headerCityName").textContent = displayName;
 
     // Yarının gerçek imsak ve dünün yatsı saatini hazırla (gece yarısı geri sayım ve başlangıç saati için)
-    const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+    const tomorrow = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1);
     const tomorrowRaw = (this.engine.getCachedPrayerTimes && this.engine.getCachedPrayerTimes(tomorrow, lat, lon))
       || this.engine.calculateTimesOffline(tomorrow, lat, lon);
     const tomorrowShifted = this.applyOffset(tomorrowRaw);
     this.tomorrowImsak = (tomorrowShifted && tomorrowShifted.imsak) || null;
 
-    const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+    const yesterday = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1);
     const yesterdayRaw = (this.engine.getCachedPrayerTimes && this.engine.getCachedPrayerTimes(yesterday, lat, lon))
       || this.engine.calculateTimesOffline(yesterday, lat, lon);
     const yesterdayShifted = this.applyOffset(yesterdayRaw);
@@ -415,15 +417,15 @@ class TamVaktiApp {
     };
 
     // Önbellekte yoksa önce çevrimdışı hesapla ekranı gecikmesiz çiz, ardından API'yi bekle
-    const cachedToday = this.engine.getCachedPrayerTimes ? this.engine.getCachedPrayerTimes(now, lat, lon) : null;
-    this.currentTimes = this.applyOffset(cachedToday || this.engine.calculateTimesOffline(now, lat, lon));
+    const cachedToday = this.engine.getCachedPrayerTimes ? this.engine.getCachedPrayerTimes(today, lat, lon) : null;
+    this.currentTimes = this.applyOffset(cachedToday || this.engine.calculateTimesOffline(today, lat, lon));
     renderNow();
     this.scheduleSync();
     this._adjacentRefresh = refreshAdjacent(); // beklenmez: açılışı geciktirmesin
     if (cachedToday) return;
 
     // Geciken yanıt, başka konum/yöntem için güncellenen ekranı geri almasın.
-    const rawTimes = await this.engine.getPrayerTimes(now, lat, lon);
+    const rawTimes = await this.engine.getPrayerTimes(today, lat, lon);
     if (seq !== this._prayerSeq) return;
     const updatedTimes = this.applyOffset(rawTimes);
     const changed = PRAYER_LIST.some(({ key }) => updatedTimes[key] !== this.currentTimes[key]);
@@ -431,6 +433,36 @@ class TamVaktiApp {
 
     renderNow();
     if (changed) this.scheduleSync();
+  }
+
+  // Çevrimdışı hesapla kalan vakit ya da alarm planını internet gelince yeniler.
+  // Ağ yoksa hiçbir şeye dokunmaz; yalnızca saatler gerçekten değişirse haber verir.
+  async refreshIfOffline() {
+    const offline = t => !t || t.source === "offline-astronomical";
+    const todayOffline = !!this.currentTimes && offline(this.currentTimes);
+    if ((!todayOffline && !this._planOffline) || this._netRefreshing) return;
+    if (!this.currentLocation || this.currentLocation.isPlaceholder) return;
+    this._netRefreshing = true;
+    this._netRetryAt = Date.now();
+    try {
+      const { lat, lon } = this.currentLocation;
+      this.applyCalcMethod();
+      if (todayOffline) {
+        if (offline(await this.engine.getPrayerTimes(this.prayerDay(new Date()), lat, lon))) return;
+        const before = this.currentTimes;
+        await this.updatePrayers();
+        if (PRAYER_LIST.some(({ key }) => before[key] !== this.currentTimes[key])) {
+          this.showToast("İnternet geldi; vakitler ve uyarılar güncellendi.", "🔄", 3500);
+        }
+      } else {
+        const [y, m] = this._planOffline;
+        if (offline(await this.engine.getMonthlyPrayerTimes(y, m, lat, lon))) return;
+        this._planOffline = null;
+        this.scheduleSync();
+      }
+    } finally {
+      this._netRefreshing = false;
+    }
   }
 
   // ==========================================
@@ -456,7 +488,7 @@ class TamVaktiApp {
   }
 
   updateMiladiDate() {
-    const now = new Date();
+    const now = this.prayerDay(new Date()); // seçili yerin günü
     const months = [
       "Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran",
       "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"
@@ -515,7 +547,13 @@ class TamVaktiApp {
     const W = 340, PAD = 16, Y0 = 150, K = 1.9;
     const { lat, lon } = this.currentLocation;
     const now = new Date();
-    const dayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const day = this.prayerDay(now);
+    const dayStart = this.dayStart(now);
+    // Vaktin, yerin günü içindeki dakikası (0-1440); gün dışına taşan uçta kalır.
+    const arcMin = (key) => {
+      const t = this.prayerDate(key, this.currentTimes[key], day);
+      return t ? Math.max(0, Math.min(1440, (t.getTime() - dayStart.getTime()) / 60000)) : null;
+    };
     const xOf = (min) => PAD + (min / 1440) * (W - 2 * PAD);
     const altAt = (min) => {
       const d = new Date(dayStart.getTime() + min * 60000);
@@ -523,10 +561,10 @@ class TamVaktiApp {
     };
     // Ufkun üstü tam ölçek, altı sıkıştırılmış (eğri kırpılmadan sığsın)
     const yOf = (alt) => alt >= 0 ? Y0 - Math.min(alt, 80) * K : Y0 - Math.max(alt, -75) * 0.7;
-    const nowMin = now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
+    const nowMin = Math.max(0, Math.min(1440, (now.getTime() - dayStart.getTime()) / 60000));
 
     // Eğri: 10 dakikalık adımlar gün+konum başına bir kez hesaplanır, dakikada yalnızca geçen yay ve güneş güncellenir
-    const cacheKey = `${dayStart.getFullYear()}-${dayStart.getMonth()}-${dayStart.getDate()}_${lat.toFixed(3)}_${lon.toFixed(3)}`;
+    const cacheKey = `${dayStart.getTime()}_${lat.toFixed(3)}_${lon.toFixed(3)}`;
     if (!this._solarBaseCache || this._solarBaseCache.key !== cacheKey) {
       let dBaseCalc = "";
       let maxAltCalc = 10;
@@ -607,10 +645,9 @@ class TamVaktiApp {
     keys.forEach((k, idx) => {
       const str = this.currentTimes[k];
       if (!/^\d{1,2}:\d{2}$/.test(str || "")) return;
-      const [h, mi] = str.split(":").map(Number);
       // Gece yarısını aşan yatsı (00:11 gibi) gün sonuna (24:00) çizilir; etiketi sağa taşmasın.
-      const lateYatsi = k === "yatsi" && h < 12;
-      const min = lateYatsi ? 1440 : h * 60 + mi;
+      const min = arcMin(k);
+      const lateYatsi = k === "yatsi" && min >= 1440;
       const x = xOf(min), y = yOf(altAt(min));
       const past = idx < curIdx, active = idx === curIdx;
       const fill = active ? "#38bdf8" : past ? "#fb923c" : "#475569";
@@ -654,9 +691,8 @@ class TamVaktiApp {
           <circle r="${(parseFloat(coreR) + 2.4).toFixed(1)}" fill="none" stroke="#fde047" stroke-opacity="${(0.25 + 0.35 * dayGlow).toFixed(2)}" stroke-width="1.2"/>
         </g>`;
     } else {
-      const toMin = (s, fb) => /^\d{1,2}:\d{2}$/.test(s || "") ? s.split(":").map(Number).reduce((h, m) => h * 60 + m) : fb;
-      const aksamMin = toMin(this.currentTimes.aksam, 18 * 60);
-      const gunesMin = toMin(this.currentTimes.gunes, 7 * 60);
+      const aksamMin = arcMin("aksam") ?? 18 * 60;
+      const gunesMin = arcMin("gunes") ?? 7 * 60;
       const elapsedNight = nowMin >= aksamMin ? (nowMin - aksamMin) : (1440 - aksamMin + nowMin);
       const totalNight = Math.max(60, (1440 - aksamMin) + gunesMin);
       const nightProgress = Math.max(0, Math.min(1, elapsedNight / totalNight));
@@ -677,7 +713,7 @@ class TamVaktiApp {
 
   isBeforeImsak() {
     const now = new Date();
-    const imsak = this.parseTimeToDate(this.currentTimes?.imsak, now);
+    const imsak = this.prayerDate("imsak", this.currentTimes?.imsak, this.prayerDay(now));
     return !!imsak && now < imsak;
   }
 
@@ -865,7 +901,7 @@ class TamVaktiApp {
     }
     // Gece yarısı geçildiyse tarihi ve vakitleri yeniden yükle
     const t = new Date();
-    const todayKey = `${t.getFullYear()}-${t.getMonth()}-${t.getDate()}`;
+    const todayKey = this.dayKey(t);
     if (this._dayKey && this._dayKey !== todayKey && !this._refreshingDay) {
       this._refreshingDay = true;
       this._dayKey = todayKey;
@@ -873,6 +909,12 @@ class TamVaktiApp {
       return;
     }
     this._dayKey = todayKey;
+
+    // "online" olayı her WebView'da gelmez; çevrimdışı veri varsa 5 dakikada bir dene.
+    if (t.getTime() - (this._netRetryAt || 0) >= 300000) {
+      this._netRetryAt = t.getTime();
+      this.refreshIfOffline();
+    }
 
     if (this.currentTimes) {
       this.evaluateCurrentPrayer();
@@ -887,7 +929,7 @@ class TamVaktiApp {
   // Android uygulaması arka plandan döndüğünde çağrılır
   onAppResume() {
     const t = new Date();
-    const todayKey = `${t.getFullYear()}-${t.getMonth()}-${t.getDate()}`;
+    const todayKey = this.dayKey(t);
     const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
     if (!this.currentTimes || this._dayKey !== todayKey || zone !== this._prayerZone ||
         t.getTimezoneOffset() !== this._prayerZoneOffset) {
@@ -896,6 +938,7 @@ class TamVaktiApp {
     } else {
       this.evaluateCurrentPrayer();
       this.updateSolarTransitCurve();
+      this.refreshIfOffline();
     }
     this.refreshPermissionStatus();
     this.onOnboardingResume();
@@ -1064,6 +1107,45 @@ class TamVaktiApp {
     return d;
   }
 
+  // Vakitlerin ait olduğu gün. Telefon dilimi seçili yerin boylamıyla uyuşuyorsa telefon günüdür;
+  // belirgin biçimde ayrışıyorsa (ör. telefon New York'ta, şehir İstanbul) o yerin günü alınır.
+  prayerDay(now) {
+    const solar = this.solarOffsetHours(now);
+    if (solar !== null) {
+      const d = new Date(now.getTime() + solar * 3600000);
+      return new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
+    }
+    return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  }
+
+  // Yalnızca ayrışma varsa seçili yerin boylama göre saat farkı; uyuşuyorsa null.
+  solarOffsetHours(now) {
+    const lon = this.currentLocation && this.currentLocation.lon;
+    const solar = Number(lon) / 15;
+    if (lon == null || !Number.isFinite(solar)) return null;
+    return Math.abs(-now.getTimezoneOffset() / 60 - solar) > 3.5 ? solar : null;
+  }
+
+  // Seçili yerin gününün başladığı an (güneş yayının sol ucu).
+  dayStart(now) {
+    const d = this.prayerDay(now);
+    const solar = this.solarOffsetHours(now);
+    return solar === null ? d : new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - solar * 3600000);
+  }
+
+  dayKey(now) {
+    return `${now.toDateString()}|${this.prayerDay(now).toDateString()}`;
+  }
+
+  // "dayDate" gününün vaktinin gerçek anı.
+  prayerDate(key, timeStr, dayDate) {
+    const loc = this.currentLocation;
+    if (this.engine && this.engine.instantOf && loc && loc.lat != null && loc.lon != null) {
+      return this.engine.instantOf(dayDate, key, timeStr, loc.lat, loc.lon);
+    }
+    return this.parsePrayerTime(key, timeStr, dayDate);
+  }
+
   getKerahatTime(targetDate, minusMinutes = 45) {
     if (!targetDate) return "--:--";
     const kerahatDate = new Date(targetDate.getTime() - minusMinutes * 60 * 1000);
@@ -1076,16 +1158,17 @@ class TamVaktiApp {
     if (!this.currentTimes) return;
     const now = new Date();
 
-    const tImsak = this.parseTimeToDate(this.currentTimes.imsak, now);
-    const tGunes = this.parseTimeToDate(this.currentTimes.gunes, now);
-    const tOgle = this.parseTimeToDate(this.currentTimes.ogle, now);
-    const tIkindi = this.parseTimeToDate(this.currentTimes.ikindi, now);
-    const tAksam = this.parseTimeToDate(this.currentTimes.aksam, now);
-    const tYatsi = this.parsePrayerTime("yatsi", this.currentTimes.yatsi, now);
+    const day = this.prayerDay(now);
+    const tImsak = this.prayerDate("imsak", this.currentTimes.imsak, day);
+    const tGunes = this.prayerDate("gunes", this.currentTimes.gunes, day);
+    const tOgle = this.prayerDate("ogle", this.currentTimes.ogle, day);
+    const tIkindi = this.prayerDate("ikindi", this.currentTimes.ikindi, day);
+    const tAksam = this.prayerDate("aksam", this.currentTimes.aksam, day);
+    const tYatsi = this.prayerDate("yatsi", this.currentTimes.yatsi, day);
 
-    const tomorrowDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+    const tomorrowDate = new Date(day.getFullYear(), day.getMonth(), day.getDate() + 1);
     const nextImsakStr = this.tomorrowImsak || this.currentTimes.imsak;
-    const tNextImsak = this.parseTimeToDate(nextImsakStr, tomorrowDate) || new Date(tImsak.getTime() + 86400000);
+    const tNextImsak = this.prayerDate("imsak", nextImsakStr, tomorrowDate) || new Date(tImsak.getTime() + 86400000);
 
     const ogleName = this.isFriday ? "Cuma" : "Öğle";
     const prayerOrder = [
@@ -1099,14 +1182,14 @@ class TamVaktiApp {
 
     let current = null;
     if (now < tImsak) {
-      const yesterdayDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+      const yesterdayDate = new Date(day.getFullYear(), day.getMonth(), day.getDate() - 1);
       const prevYatsiStr = this.yesterdayYatsi || this.currentTimes.yatsi;
-      const prevYatsi = this.parsePrayerTime("yatsi", prevYatsiStr, yesterdayDate) || new Date(tYatsi.getTime() - 86400000);
+      const prevYatsi = this.prayerDate("yatsi", prevYatsiStr, yesterdayDate) || new Date(tYatsi.getTime() - 86400000);
       const prevAksamStr = this.yesterdayAksam || this.currentTimes.aksam;
       current = now < prevYatsi ? {
         key: "aksam",
         name: "Akşam",
-        start: this.parseTimeToDate(prevAksamStr, yesterdayDate),
+        start: this.prayerDate("aksam", prevAksamStr, yesterdayDate),
         startTimeStr: prevAksamStr,
         end: prevYatsi,
         nextName: "Yatsı",
@@ -1369,7 +1452,7 @@ class TamVaktiApp {
     const modal = document.getElementById("monthlyModal");
     if (!modal) return;
 
-    const now = new Date();
+    const now = this.prayerDay(new Date());
     if (!this.monthlyYear || !this.monthlyMonth) {
       this.monthlyYear = now.getFullYear();
       this.monthlyMonth = now.getMonth() + 1;
@@ -1411,7 +1494,7 @@ class TamVaktiApp {
       todayRow.scrollIntoView({ behavior: 'smooth', block: 'center' });
       this.showToast("Bugünkü vakitler gösteriliyor");
     } else {
-      const now = new Date();
+      const now = this.prayerDay(new Date());
       this.monthlyYear = now.getFullYear();
       this.monthlyMonth = now.getMonth() + 1;
       this.loadMonthlyData(true);
@@ -1480,9 +1563,13 @@ class TamVaktiApp {
         return `${p[0]} ${p[1].slice(0, 4)}${p[1].length > 4 ? "." : ""}`;
       };
 
+      // "Bugün" seçili yerin günüdür (motor telefon gününü işaretler).
+      const today = this.prayerDay(new Date());
+      const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+
       tableBody.innerHTML = data.days.map(d0 => {
         const shifted = this.applyOffset(d0);
-        const d = shifted === d0 ? d0 : { ...d0, ...shifted };
+        const d = { ...d0, ...shifted, isToday: d0.dateStr ? d0.dateStr === todayStr : d0.isToday };
         const rowClass = d.isToday ? 'monthly-row-today' : (d.isFriday ? 'monthly-row-friday' : '');
         const rowId = d.isToday ? 'id="monthlyRow-today"' : '';
         const todayBadge = d.isToday ? '<span class="monthly-today-badge">Bugün</span>' : '';
@@ -2660,7 +2747,9 @@ class TamVaktiApp {
     const events = [];
     const mode = this.notifMode;
     const MIN = 60000;
-    const start = new Date();
+    const now = new Date();
+    const start = this.prayerDay(now);
+    let planOffline = null;
 
     for (let i = -1; i < DAYS; i++) { // -1: dünün vakitleri yalnız bildirimdeki ilerleme çubuğu (önceki vakit) için
       const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
@@ -2673,6 +2762,7 @@ class TamVaktiApp {
       }
       if (seq !== this._syncSeq) return; // daha yeni bir senkronizasyon başladı
       const data = monthCache[k];
+      if (i >= 0 && !planOffline && (!data || data.source === "offline-astronomical")) planOffline = [y, m];
       const row = data && data.days ? data.days.find(x => x.day === d.getDate()) : null;
       if (!row) continue;
 
@@ -2681,11 +2771,11 @@ class TamVaktiApp {
       const todayTimes = i === 0 && this.currentTimes?.date === row.dateStr ? this.currentTimes : null;
       PRAYER_LIST.forEach(p => {
         const str = todayTimes ? todayTimes[p.key] : this.shiftTime(row[p.key], this.timeOffsetMin);
-        const dt = /^\d{1,2}:\d{2}$/.test(str || "") ? this.parsePrayerTime(p.key, str, d) : null;
+        const dt = /^\d{1,2}:\d{2}$/.test(str || "") ? this.prayerDate(p.key, str, d) : null;
         if (!dt) return;
         at[p.key] = { dt, str };
         const name = (p.key === "ogle" && isFri) ? "Cuma (Öğle)" : p.name;
-        prayers.push({ key: p.key, name, time: str, t: dt.getTime() });
+        prayers.push({ key: p.key, name, time: str, t: dt.getTime(), day: row.dateStr });
       });
       // Sessize alma dün için de üretilir: gece yarısını aşan bitiş plandan düşmesin.
       // (Android tarafı geçmiş olayları zaten atar.)
@@ -2701,17 +2791,16 @@ class TamVaktiApp {
             const limitT = at[nextP.key].dt.getTime() - MIN;
             if (endT > limitT) endT = limitT;
           }
-          if (endT > t && endT > start.getTime()) {
+          if (endT > t && endT > now.getTime()) {
             events.push({ t, type: "silent_start", until: endT });
             events.push({ t: endT, type: "silent_end" });
           }
         });
       }
-      if (i < 0) continue; // dünün bildirim alarmı kurulmaz
-
       PRAYER_LIST.forEach(p => {
         const x = at[p.key];
-        if (!x) return;
+        // Dünden yalnızca henüz girmemiş vakit (gece yarısını aşan yatsı gibi) kalır.
+        if (!x || (i < 0 && x.dt.getTime() <= now.getTime())) return;
         const t = x.dt.getTime();
         const name = (p.key === "ogle" && isFri) ? "Cuma (Öğle)" : p.name;
 
@@ -2742,7 +2831,7 @@ class TamVaktiApp {
 
       });
 
-      if (this.kerahatAlert) {
+      if (this.kerahatAlert && i >= 0) {
         const km = this.kerahatMinutes || 45;
         if (at.gunes) {
           events.push({ t: at.gunes.dt.getTime(), type: "kerahat", title: "Kerahat vakti başladı", body: `Güneş doğdu; yaklaşık ${km} dk nafile namaz kılınmaz.` });
@@ -2766,6 +2855,7 @@ class TamVaktiApp {
       });
     }
 
+    this._planOffline = planOffline;
     events.sort((a, b) => a.t - b.t);
     prayers.sort((a, b) => a.t - b.t);
 
