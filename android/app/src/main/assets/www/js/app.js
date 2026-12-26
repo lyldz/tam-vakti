@@ -196,7 +196,13 @@ class TamVaktiApp {
     const saved = localStorage.getItem("tamvakti_active_location");
     if (saved) {
       try {
-        const parsed = JSON.parse(saved);
+        let parsed = JSON.parse(saved);
+        const fixed = window.TamVaktiLocationFix && window.TamVaktiLocationFix.fixLocation(parsed);
+        if (fixed) {
+          parsed = fixed;
+          this._locationFixed = true;
+          localStorage.setItem("tamvakti_active_location", JSON.stringify(parsed));
+        }
         if (parsed && (parsed.name === "Konumum" || parsed.name === "Konum") && parsed.lat && parsed.lon) {
           const nearest = this.findNearestLocation(parsed.lat, parsed.lon);
           if (nearest) {
@@ -210,6 +216,23 @@ class TamVaktiApp {
       } catch (e) {}
     }
     return { name: "Konum Seçiniz", lat: 39.9334, lon: 32.8597, isPlaceholder: true };
+  }
+
+  // Son seçilenlerdeki eski (yanlış) ilçe koordinatlarını da düzelt
+  fixRecentLocations() {
+    const fix = window.TamVaktiLocationFix;
+    if (!fix) return;
+    try {
+      const list = JSON.parse(localStorage.getItem("tamvakti_recent_locations") || "[]");
+      if (!Array.isArray(list)) return;
+      let changed = false;
+      const next = list.map(item => {
+        const fixed = fix.fixLocation(item);
+        if (fixed) changed = true;
+        return fixed || item;
+      });
+      if (changed) localStorage.setItem("tamvakti_recent_locations", JSON.stringify(next));
+    } catch (e) {}
   }
 
   saveLocation(loc) {
@@ -228,6 +251,7 @@ class TamVaktiApp {
   async init() {
     this.setupModalA11y();
     if (this.engine && this.engine.pruneCache) this.engine.pruneCache();
+    this.fixRecentLocations();
     this.renderCitySelector();
     this.compass = new QiblaCompass(this.engine);
 
@@ -263,6 +287,9 @@ class TamVaktiApp {
       if (e.key === "Escape") this.handleBack();
     });
 
+    if (this._locationFixed) {
+      this.showToast(`${this.shortPlaceName()} koordinatı düzeltildi; vakitler ve alarmlar güncellendi.`, "📍", 6000);
+    }
     await this.updatePrayers();
     if (typeof this.updateOnboardingLocationDisplay === "function") {
       this.updateOnboardingLocationDisplay();
@@ -2336,8 +2363,9 @@ class TamVaktiApp {
       this.showToast("Geçersiz ayar yedek dosyası", "⚠️");
       return;
     }
-    this.applyFullSettingsObject(parsed.settings, parsed.location);
-    this.showToast("Ayarlar başarıyla içe aktarıldı", "✓");
+    const fixed = window.TamVaktiLocationFix && window.TamVaktiLocationFix.fixLocation(parsed.location);
+    this.applyFullSettingsObject(parsed.settings, fixed || parsed.location);
+    this.showToast(fixed ? "Ayarlar içe aktarıldı; yedekteki ilçe koordinatı düzeltildi." : "Ayarlar başarıyla içe aktarıldı", "✓");
   }
 
   importSettingsBackup(file) {

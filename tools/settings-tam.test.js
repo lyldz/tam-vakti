@@ -91,7 +91,8 @@ test('www and android assets stay identical', () => {
     'js/prayer-engine.js',
     'js/compass.js',
     'js/settings-store.js',
-    'js/cities.js'
+    'js/cities.js',
+    'js/location-fix.js'
   ];
   for (const f of files) {
     assert.equal(fs.readFileSync(path.join(a, f), 'utf8'), fs.readFileSync(path.join(b, f), 'utf8'), f);

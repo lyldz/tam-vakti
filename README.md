@@ -311,6 +311,7 @@ Proje kuralları için [AGENTS.md](AGENTS.md), mimari özet için [PROJE_REHBERI
 ## 🙏 Kaynaklar
 
 - Vakit verisi: [Aladhan API](https://aladhan.com/)
+- İl/ilçe koordinatları: [GeoNames](https://www.geonames.org/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (uyarlanmıştır; [ayrıntı](docs/KOORDINAT-KAYNAGI.md))
 - Yazı tipleri: Plus Jakarta Sans, JetBrains Mono, Amiri (SIL OFL)
 
 ## 📄 Lisans

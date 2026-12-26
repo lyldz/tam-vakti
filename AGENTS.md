@@ -12,7 +12,7 @@ Reklamsız, sade, çevrimdışı çalışan Android namaz vakti uygulaması. Lac
 ## Mimari
 WebView içinde web arayüzü + Kotlin native katman.
 
-- **Web (`www/`):** `index.html`, `js/app.js` (ana mantık, ayarlar, sihirbaz, alarm olayı üretimi `syncNativeSchedule`), `js/prayer-engine.js` (çevrimdışı astronomi motoru; çevrimiçi Aladhan), `js/compass.js` (kıble), `js/cities.js` (il/ilçe), `css/`, `lib/`, `assets/`.
+- **Web (`www/`):** `index.html`, `js/app.js` (ana mantık, ayarlar, sihirbaz, alarm olayı üretimi `syncNativeSchedule`), `js/prayer-engine.js` (çevrimdışı astronomi motoru; çevrimiçi Aladhan), `js/compass.js` (kıble), `js/cities.js` (il/ilçe; koordinat kaynağı `docs/KOORDINAT-KAYNAGI.md`), `js/location-fix.js` (eski yanlış koordinat göçü), `css/`, `lib/`, `assets/`.
 - **Native (`android/app/src/main/java/com/tamvakti/app/`):**
   - `MainActivity.kt`: WebView + JS köprüsü `AndroidBridge`, sensörler, izin yönlendirmeleri
   - `Scheduler.kt`, `AlarmReceiver.kt`, `BootReceiver.kt`: alarmlar. 7–30 günlük ufuk; aynı zamandaki olaylar tek alarmda teslim edilir, en yakın 120 alarm kurulur ve 30 kaldığında pencere yenilenir.

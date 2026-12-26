@@ -1,16 +1,18 @@
 // Tam Vakti - Türkiye İlleri ve Tüm İlçeleri Koordinat Veritabanı
 // Toplam 81 İl ve 1002 İlçe
+// Koordinatlar: GeoNames (https://www.geonames.org), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/);
+// ilçe merkezleri seçilip 4 haneye yuvarlandı. Yöntem: docs/KOORDINAT-KAYNAGI.md
 const TURKEY_CITIES = [
   {
     "id": 1,
     "name": "Adana",
-    "lat": 37.0,
-    "lon": 35.3213,
+    "lat": 36.9862,
+    "lon": 35.3253,
     "districts": [
       {
         "name": "Merkez",
-        "lat": 37.0,
-        "lon": 35.3213
+        "lat": 36.9862,
+        "lon": 35.3253
       },
       {
         "name": "Aladağ",
@@ -24,8 +26,8 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Çukurova",
-        "lat": 37.0,
-        "lon": 35.3213
+        "lat": 37.0563,
+        "lon": 35.1312
       },
       {
         "name": "Feke",
@@ -39,8 +41,8 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Karaisalı",
-        "lat": 36.1332,
-        "lon": 32.9935
+        "lat": 37.2567,
+        "lon": 35.0589
       },
       {
         "name": "Karataş",
@@ -69,8 +71,8 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Seyhan",
-        "lat": 36.9875,
-        "lon": 35.3059
+        "lat": 36.9862,
+        "lon": 35.3253
       },
       {
         "name": "Tufanbeyli",
@@ -92,13 +94,13 @@ const TURKEY_CITIES = [
   {
     "id": 2,
     "name": "Adıyaman",
-    "lat": 37.7648,
-    "lon": 38.2786,
+    "lat": 37.7644,
+    "lon": 38.2763,
     "districts": [
       {
         "name": "Merkez",
-        "lat": 37.7648,
-        "lon": 38.2786
+        "lat": 37.7644,
+        "lon": 38.2763
       },
       {
         "name": "Besni",
@@ -145,13 +147,13 @@ const TURKEY_CITIES = [
   {
     "id": 3,
     "name": "Afyonkarahisar",
-    "lat": 38.7507,
-    "lon": 30.5567,
+    "lat": 38.7567,
+    "lon": 30.5433,
     "districts": [
       {
         "name": "Merkez",
-        "lat": 38.7507,
-        "lon": 30.5567
+        "lat": 38.7567,
+        "lon": 30.5433
       },
       {
         "name": "Başmakçı",
@@ -160,8 +162,8 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Bayat",
-        "lat": 40.6458,
-        "lon": 34.2614
+        "lat": 38.9831,
+        "lon": 30.9247
       },
       {
         "name": "Bolvadin",
@@ -170,8 +172,8 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Çay",
-        "lat": 39.2299,
-        "lon": 42.8666
+        "lat": 38.5917,
+        "lon": 31.0286
       },
       {
         "name": "Çobanlar",
@@ -195,8 +197,8 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Evciler",
-        "lat": 37.5984,
-        "lon": 28.0617
+        "lat": 38.0414,
+        "lon": 29.8867
       },
       {
         "name": "Hocalar",
@@ -205,8 +207,8 @@ const TURKEY_CITIES = [
       },
       {
         "name": "İhsaniye",
-        "lat": 40.6909,
-        "lon": 29.8347
+        "lat": 39.0292,
+        "lon": 30.4164
       },
       {
         "name": "İscehisar",
@@ -215,13 +217,13 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Kızılören",
-        "lat": 37.8685,
-        "lon": 32.1162
+        "lat": 38.2581,
+        "lon": 30.1517
       },
       {
         "name": "Sandıklı",
-        "lat": 37.8451,
-        "lon": 27.7327
+        "lat": 38.4647,
+        "lon": 30.2695
       },
       {
         "name": "Sinanpaşa",
@@ -243,13 +245,13 @@ const TURKEY_CITIES = [
   {
     "id": 4,
     "name": "Ağrı",
-    "lat": 39.7191,
-    "lon": 43.0503,
+    "lat": 39.7147,
+    "lon": 43.0401,
     "districts": [
       {
         "name": "Merkez",
-        "lat": 39.7191,
-        "lon": 43.0503
+        "lat": 39.7147,
+        "lon": 43.0401
       },
       {
         "name": "Diyadin",
@@ -291,12 +293,12 @@ const TURKEY_CITIES = [
   {
     "id": 5,
     "name": "Amasya",
-    "lat": 40.6534,
+    "lat": 40.6533,
     "lon": 35.8331,
     "districts": [
       {
         "name": "Merkez",
-        "lat": 40.6534,
+        "lat": 40.6533,
         "lon": 35.8331
       },
       {
@@ -334,13 +336,13 @@ const TURKEY_CITIES = [
   {
     "id": 6,
     "name": "Ankara",
-    "lat": 39.9334,
-    "lon": 32.8597,
+    "lat": 39.9199,
+    "lon": 32.8543,
     "districts": [
       {
         "name": "Merkez",
-        "lat": 39.9334,
-        "lon": 32.8597
+        "lat": 39.9199,
+        "lon": 32.8543
       },
       {
         "name": "Akyurt",
@@ -349,8 +351,8 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Altındağ",
-        "lat": 39.9334,
-        "lon": 32.8597
+        "lat": 39.9667,
+        "lon": 32.9225
       },
       {
         "name": "Ayaş",
@@ -394,13 +396,13 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Evren",
-        "lat": 40.2453,
-        "lon": 39.1754
+        "lat": 39.024,
+        "lon": 33.8063
       },
       {
         "name": "Gölbaşı",
-        "lat": 37.7836,
-        "lon": 37.6367
+        "lat": 39.7904,
+        "lon": 32.809
       },
       {
         "name": "Güdül",
@@ -414,8 +416,8 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Kahramankazan",
-        "lat": 39.9334,
-        "lon": 32.8597
+        "lat": 40.2317,
+        "lon": 32.6839
       },
       {
         "name": "Kalecik",
@@ -424,8 +426,8 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Keçiören",
-        "lat": 39.9334,
-        "lon": 32.8597
+        "lat": 40.0013,
+        "lon": 32.8724
       },
       {
         "name": "Kızılcahamam",
@@ -454,8 +456,8 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Sincan",
-        "lat": 39.4717,
-        "lon": 37.8708
+        "lat": 39.9723,
+        "lon": 32.5841
       },
       {
         "name": "Şereflikoçhisar",
@@ -464,21 +466,21 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Yenimahalle",
-        "lat": 39.9334,
-        "lon": 32.8597
+        "lat": 39.9779,
+        "lon": 32.8015
       }
     ]
   },
   {
     "id": 7,
     "name": "Antalya",
-    "lat": 36.8969,
-    "lon": 30.7133,
+    "lat": 36.9081,
+    "lon": 30.6956,
     "districts": [
       {
         "name": "Merkez",
-        "lat": 36.8969,
-        "lon": 30.7133
+        "lat": 36.9081,
+        "lon": 30.6956
       },
       {
         "name": "Akseki",
@@ -487,8 +489,8 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Aksu",
-        "lat": 40.0896,
-        "lon": 38.0347
+        "lat": 36.9411,
+        "lon": 30.824
       },
       {
         "name": "Alanya",
@@ -507,8 +509,8 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Elmalı",
-        "lat": 41.139,
-        "lon": 29.1297
+        "lat": 36.7358,
+        "lon": 29.9178
       },
       {
         "name": "Finike",
@@ -557,8 +559,8 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Kumluca",
-        "lat": 40.7756,
-        "lon": 31.3292
+        "lat": 36.3703,
+        "lon": 30.2869
       },
       {
         "name": "Manavgat",
@@ -580,13 +582,13 @@ const TURKEY_CITIES = [
   {
     "id": 8,
     "name": "Artvin",
-    "lat": 41.1828,
-    "lon": 41.8183,
+    "lat": 41.1816,
+    "lon": 41.8217,
     "districts": [
       {
         "name": "Merkez",
-        "lat": 41.1828,
-        "lon": 41.8183
+        "lat": 41.1816,
+        "lon": 41.8217
       },
       {
         "name": "Ardanuç",
@@ -633,18 +635,18 @@ const TURKEY_CITIES = [
   {
     "id": 9,
     "name": "Aydın",
-    "lat": 37.856,
-    "lon": 27.8416,
+    "lat": 37.845,
+    "lon": 27.8396,
     "districts": [
       {
         "name": "Merkez",
-        "lat": 37.856,
-        "lon": 27.8416
+        "lat": 37.845,
+        "lon": 27.8396
       },
       {
         "name": "Bozdoğan",
-        "lat": 36.6946,
-        "lon": 33.2233
+        "lat": 37.6713,
+        "lon": 28.3139
       },
       {
         "name": "Buharkent",
@@ -663,8 +665,8 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Efeler",
-        "lat": 37.856,
-        "lon": 27.8416
+        "lat": 37.845,
+        "lon": 27.8396
       },
       {
         "name": "Germencik",
@@ -703,8 +705,8 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Kuyucak",
-        "lat": 37.8631,
-        "lon": 38.3436
+        "lat": 37.9133,
+        "lon": 28.4592
       },
       {
         "name": "Nazilli",
@@ -723,26 +725,26 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Yenipazar",
-        "lat": 40.1783,
-        "lon": 30.52
+        "lat": 37.8233,
+        "lon": 28.1957
       }
     ]
   },
   {
     "id": 10,
     "name": "Balıkesir",
-    "lat": 39.6484,
-    "lon": 27.8826,
+    "lat": 39.6492,
+    "lon": 27.8861,
     "districts": [
       {
         "name": "Merkez",
-        "lat": 39.6484,
-        "lon": 27.8826
+        "lat": 39.6492,
+        "lon": 27.8861
       },
       {
         "name": "Altıeylül",
-        "lat": 39.6484,
-        "lon": 27.8826
+        "lat": 39.641,
+        "lon": 27.8864
       },
       {
         "name": "Ayvalık",
@@ -806,8 +808,8 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Karesi",
-        "lat": 39.6484,
-        "lon": 27.8826
+        "lat": 39.6492,
+        "lon": 27.8861
       },
       {
         "name": "Kepsut",
@@ -844,13 +846,13 @@ const TURKEY_CITIES = [
   {
     "id": 11,
     "name": "Bilecik",
-    "lat": 40.1451,
-    "lon": 29.9799,
+    "lat": 40.1419,
+    "lon": 29.9793,
     "districts": [
       {
         "name": "Merkez",
-        "lat": 40.1451,
-        "lon": 29.9799
+        "lat": 40.1419,
+        "lon": 29.9793
       },
       {
         "name": "Bozüyük",
@@ -892,13 +894,13 @@ const TURKEY_CITIES = [
   {
     "id": 12,
     "name": "Bingöl",
-    "lat": 38.8854,
-    "lon": 40.4983,
+    "lat": 38.8847,
+    "lon": 40.4939,
     "districts": [
       {
         "name": "Merkez",
-        "lat": 38.8854,
-        "lon": 40.4983
+        "lat": 38.8847,
+        "lon": 40.4939
       },
       {
         "name": "Adaklı",
@@ -940,13 +942,13 @@ const TURKEY_CITIES = [
   {
     "id": 13,
     "name": "Bitlis",
-    "lat": 38.4006,
-    "lon": 42.1095,
+    "lat": 38.4012,
+    "lon": 42.1078,
     "districts": [
       {
         "name": "Merkez",
-        "lat": 38.4006,
-        "lon": 42.1095
+        "lat": 38.4012,
+        "lon": 42.1078
       },
       {
         "name": "Adilcevaz",
@@ -983,12 +985,12 @@ const TURKEY_CITIES = [
   {
     "id": 14,
     "name": "Bolu",
-    "lat": 40.735,
+    "lat": 40.7358,
     "lon": 31.6061,
     "districts": [
       {
         "name": "Merkez",
-        "lat": 40.735,
+        "lat": 40.7358,
         "lon": 31.6061
       },
       {
@@ -1056,18 +1058,18 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Bucak",
-        "lat": 37.8693,
-        "lon": 39.062
+        "lat": 37.4592,
+        "lon": 30.595
       },
       {
         "name": "Çavdır",
-        "lat": 36.3661,
-        "lon": 29.3519
+        "lat": 37.155,
+        "lon": 29.6939
       },
       {
         "name": "Çeltikçi",
-        "lat": 40.3219,
-        "lon": 32.4557
+        "lat": 37.5295,
+        "lon": 30.4803
       },
       {
         "name": "Gölhisar",
@@ -1081,8 +1083,8 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Kemer",
-        "lat": 36.5978,
-        "lon": 30.5606
+        "lat": 37.3522,
+        "lon": 30.0631
       },
       {
         "name": "Tefenni",
@@ -1091,21 +1093,21 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Yeşilova",
-        "lat": 38.1557,
-        "lon": 36.2576
+        "lat": 37.5081,
+        "lon": 29.7547
       }
     ]
   },
   {
     "id": 16,
     "name": "Bursa",
-    "lat": 40.1885,
-    "lon": 29.061,
+    "lat": 40.1956,
+    "lon": 29.0601,
     "districts": [
       {
         "name": "Merkez",
-        "lat": 40.1885,
-        "lon": 29.061
+        "lat": 40.1956,
+        "lon": 29.0601
       },
       {
         "name": "Büyükorhan",
@@ -1184,8 +1186,8 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Yenişehir",
-        "lat": 40.5833,
-        "lon": 43.0949
+        "lat": 40.2644,
+        "lon": 29.6531
       },
       {
         "name": "Yıldırım",
@@ -1197,18 +1199,18 @@ const TURKEY_CITIES = [
   {
     "id": 17,
     "name": "Çanakkale",
-    "lat": 40.1553,
-    "lon": 26.4142,
+    "lat": 40.1555,
+    "lon": 26.4127,
     "districts": [
       {
         "name": "Merkez",
-        "lat": 40.1553,
-        "lon": 26.4142
+        "lat": 40.1555,
+        "lon": 26.4127
       },
       {
         "name": "Ayvacık",
-        "lat": 40.9911,
-        "lon": 36.6314
+        "lat": 39.6011,
+        "lon": 26.4047
       },
       {
         "name": "Bayramiç",
@@ -1257,21 +1259,21 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Yenice",
-        "lat": 41.1996,
-        "lon": 32.3313
+        "lat": 39.9308,
+        "lon": 27.2581
       }
     ]
   },
   {
     "id": 18,
     "name": "Çankırı",
-    "lat": 40.6013,
-    "lon": 33.6134,
+    "lat": 40.5999,
+    "lon": 33.6153,
     "districts": [
       {
         "name": "Merkez",
-        "lat": 40.6013,
-        "lon": 33.6134
+        "lat": 40.5999,
+        "lon": 33.6153
       },
       {
         "name": "Atkaracalar",
@@ -1310,8 +1312,8 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Kurşunlu",
-        "lat": 40.0371,
-        "lon": 29.6597
+        "lat": 40.841,
+        "lon": 33.2603
       },
       {
         "name": "Orta",
@@ -1333,13 +1335,13 @@ const TURKEY_CITIES = [
   {
     "id": 19,
     "name": "Çorum",
-    "lat": 40.5506,
-    "lon": 34.9556,
+    "lat": 40.5489,
+    "lon": 34.9533,
     "districts": [
       {
         "name": "Merkez",
-        "lat": 40.5506,
-        "lon": 34.9556
+        "lat": 40.5489,
+        "lon": 34.9533
       },
       {
         "name": "Alaca",
@@ -1388,8 +1390,8 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Ortaköy",
-        "lat": 37.1819,
-        "lon": 28.4231
+        "lat": 40.2735,
+        "lon": 35.2518
       },
       {
         "name": "Osmancık",
@@ -1411,13 +1413,13 @@ const TURKEY_CITIES = [
   {
     "id": 20,
     "name": "Denizli",
-    "lat": 37.7765,
-    "lon": 29.0864,
+    "lat": 37.7742,
+    "lon": 29.0875,
     "districts": [
       {
         "name": "Merkez",
-        "lat": 37.7765,
-        "lon": 29.0864
+        "lat": 37.7742,
+        "lon": 29.0875
       },
       {
         "name": "Acıpayam",
@@ -1446,8 +1448,8 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Bozkurt",
-        "lat": 41.9577,
-        "lon": 34.0109
+        "lat": 37.8242,
+        "lon": 29.6097
       },
       {
         "name": "Buldan",
@@ -1476,8 +1478,8 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Güney",
-        "lat": 37.4969,
-        "lon": 29.555
+        "lat": 38.1544,
+        "lon": 29.0678
       },
       {
         "name": "Honaz",
@@ -1486,8 +1488,8 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Kale",
-        "lat": 40.3869,
-        "lon": 39.6833
+        "lat": 37.4392,
+        "lon": 28.8453
       },
       {
         "name": "Merkezefendi",
@@ -1519,18 +1521,18 @@ const TURKEY_CITIES = [
   {
     "id": 21,
     "name": "Diyarbakır",
-    "lat": 37.9144,
-    "lon": 40.2306,
+    "lat": 37.9136,
+    "lon": 40.2172,
     "districts": [
       {
         "name": "Merkez",
-        "lat": 37.9144,
-        "lon": 40.2306
+        "lat": 37.9136,
+        "lon": 40.2172
       },
       {
         "name": "Bağlar",
-        "lat": 39.3446,
-        "lon": 42.0817
+        "lat": 37.9138,
+        "lon": 40.2058
       },
       {
         "name": "Bismil",
@@ -1554,8 +1556,8 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Dicle",
-        "lat": 37.2887,
-        "lon": 42.0672
+        "lat": 38.3657,
+        "lon": 40.0645
       },
       {
         "name": "Eğil",
@@ -1579,13 +1581,13 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Kayapınar",
-        "lat": 37.5576,
-        "lon": 41.1623
+        "lat": 37.9373,
+        "lon": 40.1776
       },
       {
         "name": "Kocaköy",
-        "lat": 40.2893,
-        "lon": 43.4609
+        "lat": 38.2889,
+        "lon": 40.4979
       },
       {
         "name": "Kulp",
@@ -1609,21 +1611,21 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Yenişehir",
-        "lat": 40.5833,
-        "lon": 43.0949
+        "lat": 37.9136,
+        "lon": 40.2172
       }
     ]
   },
   {
     "id": 22,
     "name": "Edirne",
-    "lat": 41.6818,
-    "lon": 26.5623,
+    "lat": 41.6772,
+    "lon": 26.556,
     "districts": [
       {
         "name": "Merkez",
-        "lat": 41.6818,
-        "lon": 26.5623
+        "lat": 41.6772,
+        "lon": 26.556
       },
       {
         "name": "Enez",
@@ -1670,13 +1672,13 @@ const TURKEY_CITIES = [
   {
     "id": 23,
     "name": "Elazığ",
-    "lat": 38.681,
-    "lon": 39.2264,
+    "lat": 38.6743,
+    "lon": 39.2232,
     "districts": [
       {
         "name": "Merkez",
-        "lat": 38.681,
-        "lon": 39.2264
+        "lat": 38.6743,
+        "lon": 39.2232
       },
       {
         "name": "Ağın",
@@ -1725,21 +1727,21 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Sivrice",
-        "lat": 37.277,
-        "lon": 41.3359
+        "lat": 38.4422,
+        "lon": 39.3094
       }
     ]
   },
   {
     "id": 24,
     "name": "Erzincan",
-    "lat": 39.75,
-    "lon": 39.5,
+    "lat": 39.7392,
+    "lon": 39.4901,
     "districts": [
       {
         "name": "Merkez",
-        "lat": 39.75,
-        "lon": 39.5
+        "lat": 39.7392,
+        "lon": 39.4901
       },
       {
         "name": "Çayırlı",
@@ -1778,21 +1780,21 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Üzümlü",
-        "lat": 37.5406,
-        "lon": 31.6038
+        "lat": 39.7095,
+        "lon": 39.7002
       }
     ]
   },
   {
     "id": 25,
     "name": "Erzurum",
-    "lat": 39.9043,
-    "lon": 41.2679,
+    "lat": 39.9086,
+    "lon": 41.2769,
     "districts": [
       {
         "name": "Merkez",
-        "lat": 39.9043,
-        "lon": 41.2679
+        "lat": 39.9086,
+        "lon": 41.2769
       },
       {
         "name": "Aşkale",
@@ -1801,8 +1803,8 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Aziziye",
-        "lat": 39.9043,
-        "lon": 41.2679
+        "lat": 39.9541,
+        "lon": 41.1348
       },
       {
         "name": "Çat",
@@ -1891,8 +1893,8 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Yakutiye",
-        "lat": 39.8982,
-        "lon": 41.2692
+        "lat": 39.9086,
+        "lon": 41.2769
       }
     ]
   },
@@ -1934,8 +1936,8 @@ const TURKEY_CITIES = [
       },
       {
         "name": "İnönü",
-        "lat": 39.2328,
-        "lon": 42.8639
+        "lat": 39.8153,
+        "lon": 30.1455
       },
       {
         "name": "Mahmudiye",
@@ -1982,13 +1984,13 @@ const TURKEY_CITIES = [
   {
     "id": 27,
     "name": "Gaziantep",
-    "lat": 37.0662,
-    "lon": 37.3833,
+    "lat": 37.0594,
+    "lon": 37.3825,
     "districts": [
       {
         "name": "Merkez",
-        "lat": 37.0662,
-        "lon": 37.3833
+        "lat": 37.0594,
+        "lon": 37.3825
       },
       {
         "name": "Araban",
@@ -2040,13 +2042,13 @@ const TURKEY_CITIES = [
   {
     "id": 28,
     "name": "Giresun",
-    "lat": 40.9128,
-    "lon": 38.3895,
+    "lat": 40.917,
+    "lon": 38.3874,
     "districts": [
       {
         "name": "Merkez",
-        "lat": 40.9128,
-        "lon": 38.3895
+        "lat": 40.917,
+        "lon": 38.3874
       },
       {
         "name": "Alucra",
@@ -2105,13 +2107,13 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Piraziz",
-        "lat": 40.9224,
-        "lon": 38.1246
+        "lat": 40.9518,
+        "lon": 38.124
       },
       {
         "name": "Şebinkarahisar",
-        "lat": 40.9128,
-        "lon": 38.3895
+        "lat": 40.2883,
+        "lon": 38.4236
       },
       {
         "name": "Tirebolu",
@@ -2120,8 +2122,8 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Yağlıdere",
-        "lat": 40.5443,
-        "lon": 39.5276
+        "lat": 40.8567,
+        "lon": 38.6204
       }
     ]
   },
@@ -2129,12 +2131,12 @@ const TURKEY_CITIES = [
     "id": 29,
     "name": "Gümüşhane",
     "lat": 40.46,
-    "lon": 39.4814,
+    "lon": 39.4718,
     "districts": [
       {
         "name": "Merkez",
         "lat": 40.46,
-        "lon": 39.4814
+        "lon": 39.4718
       },
       {
         "name": "Kelkit",
@@ -2166,13 +2168,13 @@ const TURKEY_CITIES = [
   {
     "id": 30,
     "name": "Hakkâri",
-    "lat": 37.5833,
-    "lon": 43.7333,
+    "lat": 37.5744,
+    "lon": 43.7408,
     "districts": [
       {
         "name": "Merkez",
-        "lat": 37.5833,
-        "lon": 43.7333
+        "lat": 37.5744,
+        "lon": 43.7408
       },
       {
         "name": "Çukurca",
@@ -2194,13 +2196,13 @@ const TURKEY_CITIES = [
   {
     "id": 31,
     "name": "Hatay",
-    "lat": 36.4018,
-    "lon": 36.3498,
+    "lat": 36.2066,
+    "lon": 36.1572,
     "districts": [
       {
         "name": "Merkez",
-        "lat": 36.4018,
-        "lon": 36.3498
+        "lat": 36.2066,
+        "lon": 36.1572
       },
       {
         "name": "Altınözü",
@@ -2224,8 +2226,8 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Defne",
-        "lat": 36.4018,
-        "lon": 36.3498
+        "lat": 36.155,
+        "lon": 36.1383
       },
       {
         "name": "Dörtyol",
@@ -2282,18 +2284,18 @@ const TURKEY_CITIES = [
   {
     "id": 32,
     "name": "Isparta",
-    "lat": 37.7648,
-    "lon": 30.5566,
+    "lat": 37.7644,
+    "lon": 30.5522,
     "districts": [
       {
         "name": "Merkez",
-        "lat": 37.7648,
-        "lon": 30.5566
+        "lat": 37.7644,
+        "lon": 30.5522
       },
       {
         "name": "Aksu",
-        "lat": 40.0896,
-        "lon": 38.0347
+        "lat": 37.7989,
+        "lon": 31.0711
       },
       {
         "name": "Atabey",
@@ -2312,8 +2314,8 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Gönen",
-        "lat": 40.1049,
-        "lon": 27.654
+        "lat": 37.9564,
+        "lon": 30.5114
       },
       {
         "name": "Keçiborlu",
@@ -2355,18 +2357,18 @@ const TURKEY_CITIES = [
   {
     "id": 33,
     "name": "Mersin",
-    "lat": 36.8121,
-    "lon": 34.6415,
+    "lat": 36.812,
+    "lon": 34.6389,
     "districts": [
       {
         "name": "Merkez",
-        "lat": 36.8121,
-        "lon": 34.6415
+        "lat": 36.812,
+        "lon": 34.6389
       },
       {
         "name": "Akdeniz",
-        "lat": 36.8121,
-        "lon": 34.6415
+        "lat": 36.8227,
+        "lon": 34.6442
       },
       {
         "name": "Anamur",
@@ -2375,13 +2377,13 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Aydıncık",
-        "lat": 40.1273,
-        "lon": 35.2876
+        "lat": 36.1437,
+        "lon": 33.3202
       },
       {
         "name": "Bozyazı",
-        "lat": 36.1082,
-        "lon": 32.9611
+        "lat": 36.1133,
+        "lon": 32.9789
       },
       {
         "name": "Çamlıyayla",
@@ -2420,26 +2422,26 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Toroslar",
-        "lat": 36.8121,
-        "lon": 34.6415
+        "lat": 36.8297,
+        "lon": 34.6132
       },
       {
         "name": "Yenişehir",
-        "lat": 40.5833,
-        "lon": 43.0949
+        "lat": 36.8,
+        "lon": 34.5667
       }
     ]
   },
   {
     "id": 34,
     "name": "İstanbul",
-    "lat": 41.0082,
-    "lon": 28.9784,
+    "lat": 41.0138,
+    "lon": 28.9497,
     "districts": [
       {
         "name": "Merkez",
-        "lat": 41.0082,
-        "lon": 28.9784
+        "lat": 41.0138,
+        "lon": 28.9497
       },
       {
         "name": "Adalar",
@@ -2448,18 +2450,18 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Arnavutköy",
-        "lat": 41.0683,
-        "lon": 29.0434
+        "lat": 41.1835,
+        "lon": 28.7402
       },
       {
         "name": "Ataşehir",
-        "lat": 38.4885,
-        "lon": 27.0613
+        "lat": 40.9833,
+        "lon": 29.1167
       },
       {
         "name": "Avcılar",
-        "lat": 41.0082,
-        "lon": 28.9784
+        "lat": 40.9827,
+        "lon": 28.7232
       },
       {
         "name": "Bağcılar",
@@ -2468,13 +2470,13 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Bahçelievler",
-        "lat": 39.7263,
-        "lon": 43.0506
+        "lat": 41.001,
+        "lon": 28.863
       },
       {
         "name": "Bakırköy",
-        "lat": 41.0082,
-        "lon": 28.9784
+        "lat": 40.9894,
+        "lon": 28.8712
       },
       {
         "name": "Başakşehir",
@@ -2483,18 +2485,18 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Bayrampaşa",
-        "lat": 40.6142,
-        "lon": 43.1004
+        "lat": 41.0523,
+        "lon": 28.8989
       },
       {
         "name": "Beşiktaş",
-        "lat": 41.0082,
-        "lon": 28.9784
+        "lat": 41.0454,
+        "lon": 29.0099
       },
       {
         "name": "Beykoz",
-        "lat": 41.0082,
-        "lon": 28.9784
+        "lat": 41.1439,
+        "lon": 29.0906
       },
       {
         "name": "Beylikdüzü",
@@ -2503,8 +2505,8 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Beyoğlu",
-        "lat": 41.0082,
-        "lon": 28.9784
+        "lat": 41.0369,
+        "lon": 28.9775
       },
       {
         "name": "Büyükçekmece",
@@ -2533,38 +2535,38 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Eyüp",
-        "lat": 41.0082,
-        "lon": 28.9784
+        "lat": 41.199,
+        "lon": 28.8867
       },
       {
         "name": "Fatih",
-        "lat": 39.7307,
-        "lon": 43.0498
+        "lat": 41.0225,
+        "lon": 28.9408
       },
       {
         "name": "Gaziosmanpaşa",
-        "lat": 39.8962,
-        "lon": 32.8665
+        "lat": 41.077,
+        "lon": 28.9001
       },
       {
         "name": "Güngören",
-        "lat": 41.0082,
-        "lon": 28.9784
+        "lat": 41.0185,
+        "lon": 28.8836
       },
       {
         "name": "Kadıköy",
-        "lat": 41.1366,
-        "lon": 28.3642
+        "lat": 40.9788,
+        "lon": 29.0827
       },
       {
         "name": "Kağıthane",
-        "lat": 41.0082,
-        "lon": 28.9784
+        "lat": 41.0794,
+        "lon": 28.9647
       },
       {
         "name": "Kartal",
-        "lat": 37.1063,
-        "lon": 36.9801
+        "lat": 40.9049,
+        "lon": 29.1886
       },
       {
         "name": "Küçükçekmece",
@@ -2573,8 +2575,8 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Maltepe",
-        "lat": 38.492,
-        "lon": 27.075
+        "lat": 40.9357,
+        "lon": 29.1551
       },
       {
         "name": "Pendik",
@@ -2588,8 +2590,8 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Sarıyer",
-        "lat": 40.7725,
-        "lon": 31.3102
+        "lat": 41.1667,
+        "lon": 29.05
       },
       {
         "name": "Silivri",
@@ -2618,8 +2620,8 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Tuzla",
-        "lat": 36.7007,
-        "lon": 35.0873
+        "lat": 40.8191,
+        "lon": 29.2983
       },
       {
         "name": "Ümraniye",
@@ -2641,13 +2643,13 @@ const TURKEY_CITIES = [
   {
     "id": 35,
     "name": "İzmir",
-    "lat": 38.4237,
-    "lon": 27.1428,
+    "lat": 38.4127,
+    "lon": 27.1384,
     "districts": [
       {
         "name": "Merkez",
-        "lat": 38.4237,
-        "lon": 27.1428
+        "lat": 38.4127,
+        "lon": 27.1384
       },
       {
         "name": "Aliağa",
@@ -2656,8 +2658,8 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Balçova",
-        "lat": 38.4237,
-        "lon": 27.1428
+        "lat": 38.392,
+        "lon": 27.0426
       },
       {
         "name": "Bayındır",
@@ -2676,8 +2678,8 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Beydağ",
-        "lat": 38.4237,
-        "lon": 27.1428
+        "lat": 38.0859,
+        "lon": 28.2084
       },
       {
         "name": "Bornova",
@@ -2716,8 +2718,8 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Güzelbahçe",
-        "lat": 38.4237,
-        "lon": 27.1428
+        "lat": 38.3604,
+        "lon": 26.8865
       },
       {
         "name": "Karabağlar",
@@ -2731,13 +2733,13 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Karşıyaka",
-        "lat": 39.5334,
-        "lon": 42.7711
+        "lat": 38.4577,
+        "lon": 27.1142
       },
       {
         "name": "Kemalpaşa",
-        "lat": 41.4834,
-        "lon": 41.5275
+        "lat": 38.4262,
+        "lon": 27.4173
       },
       {
         "name": "Kınık",
@@ -2751,8 +2753,8 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Konak",
-        "lat": 38.4,
-        "lon": 27.1
+        "lat": 38.4127,
+        "lon": 27.1384
       },
       {
         "name": "Menderes",
@@ -2766,8 +2768,8 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Narlıdere",
-        "lat": 38.2268,
-        "lon": 41.8901
+        "lat": 38.3939,
+        "lon": 27.0128
       },
       {
         "name": "Ödemiş",
@@ -2804,13 +2806,13 @@ const TURKEY_CITIES = [
   {
     "id": 36,
     "name": "Kars",
-    "lat": 40.6013,
-    "lon": 43.0975,
+    "lat": 40.5983,
+    "lon": 43.0855,
     "districts": [
       {
         "name": "Merkez",
-        "lat": 40.6013,
-        "lon": 43.0975
+        "lat": 40.5983,
+        "lon": 43.0855
       },
       {
         "name": "Akyaka",
@@ -2852,13 +2854,13 @@ const TURKEY_CITIES = [
   {
     "id": 37,
     "name": "Kastamonu",
-    "lat": 41.3887,
-    "lon": 33.7827,
+    "lat": 41.3781,
+    "lon": 33.7753,
     "districts": [
       {
         "name": "Merkez",
-        "lat": 41.3887,
-        "lon": 33.7827
+        "lat": 41.3781,
+        "lon": 33.7753
       },
       {
         "name": "Abana",
@@ -2907,8 +2909,8 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Doğanyurt",
-        "lat": 40.6881,
-        "lon": 36.7164
+        "lat": 42.0046,
+        "lon": 33.4603
       },
       {
         "name": "Hanönü",
@@ -2927,13 +2929,13 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Küre",
-        "lat": 41.2835,
-        "lon": 41.5626
+        "lat": 41.8058,
+        "lon": 33.7116
       },
       {
         "name": "Pınarbaşı",
-        "lat": 38.4906,
-        "lon": 42.2767
+        "lat": 41.6039,
+        "lon": 33.111
       },
       {
         "name": "Seydiler",
@@ -2947,8 +2949,8 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Taşköprü",
-        "lat": 40.6736,
-        "lon": 29.3911
+        "lat": 41.5098,
+        "lon": 34.2141
       },
       {
         "name": "Tosya",
@@ -2960,13 +2962,13 @@ const TURKEY_CITIES = [
   {
     "id": 38,
     "name": "Kayseri",
-    "lat": 38.7312,
-    "lon": 35.4787,
+    "lat": 38.7322,
+    "lon": 35.4853,
     "districts": [
       {
         "name": "Merkez",
-        "lat": 38.7312,
-        "lon": 35.4787
+        "lat": 38.7322,
+        "lon": 35.4853
       },
       {
         "name": "Akkışla",
@@ -2990,13 +2992,13 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Hacılar",
-        "lat": 41.4911,
-        "lon": 32.093
+        "lat": 38.6439,
+        "lon": 35.4513
       },
       {
         "name": "İncesu",
-        "lat": 37.219,
-        "lon": 37.2898
+        "lat": 38.6224,
+        "lon": 35.1826
       },
       {
         "name": "Kocasinan",
@@ -3015,8 +3017,8 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Pınarbaşı",
-        "lat": 38.4906,
-        "lon": 42.2767
+        "lat": 38.7229,
+        "lon": 36.3931
       },
       {
         "name": "Sarıoğlan",
@@ -3045,21 +3047,21 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Yeşilhisar",
-        "lat": 38.6744,
-        "lon": 29.9406
+        "lat": 38.3523,
+        "lon": 35.0887
       }
     ]
   },
   {
     "id": 39,
     "name": "Kırklareli",
-    "lat": 41.7333,
-    "lon": 27.2167,
+    "lat": 41.7351,
+    "lon": 27.2252,
     "districts": [
       {
         "name": "Merkez",
-        "lat": 41.7333,
-        "lon": 27.2167
+        "lat": 41.7351,
+        "lon": 27.2252
       },
       {
         "name": "Babaeski",
@@ -3068,8 +3070,8 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Demirköy",
-        "lat": 41.7333,
-        "lon": 27.2167
+        "lat": 41.8241,
+        "lon": 27.7651
       },
       {
         "name": "Kofçaz",
@@ -3101,13 +3103,13 @@ const TURKEY_CITIES = [
   {
     "id": 40,
     "name": "Kırşehir",
-    "lat": 39.1425,
-    "lon": 34.1709,
+    "lat": 39.1458,
+    "lon": 34.1639,
     "districts": [
       {
         "name": "Merkez",
-        "lat": 39.1425,
-        "lon": 34.1709
+        "lat": 39.1458,
+        "lon": 34.1639
       },
       {
         "name": "Akçakent",
@@ -3116,13 +3118,13 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Akpınar",
-        "lat": 41.2806,
-        "lon": 28.8073
+        "lat": 39.45,
+        "lon": 33.9648
       },
       {
         "name": "Boztepe",
-        "lat": 40.1878,
-        "lon": 35.8875
+        "lat": 39.2697,
+        "lon": 34.2611
       },
       {
         "name": "Çiçekdağı",
@@ -3144,18 +3146,18 @@ const TURKEY_CITIES = [
   {
     "id": 41,
     "name": "Kocaeli",
-    "lat": 40.8533,
-    "lon": 29.8815,
+    "lat": 40.765,
+    "lon": 29.9293,
     "districts": [
       {
         "name": "Merkez",
-        "lat": 40.8533,
-        "lon": 29.8815
+        "lat": 40.765,
+        "lon": 29.9293
       },
       {
         "name": "Başiskele",
-        "lat": 40.8533,
-        "lon": 29.8815
+        "lat": 40.664,
+        "lon": 29.939
       },
       {
         "name": "Çayırova",
@@ -3164,8 +3166,8 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Darıca",
-        "lat": 40.0206,
-        "lon": 27.8637
+        "lat": 40.7797,
+        "lon": 29.3945
       },
       {
         "name": "Derince",
@@ -3174,8 +3176,8 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Dilovası",
-        "lat": 40.8533,
-        "lon": 29.8815
+        "lat": 40.789,
+        "lon": 29.5421
       },
       {
         "name": "Gebze",
@@ -3209,21 +3211,21 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Körfez",
-        "lat": 38.4881,
-        "lon": 27.1377
+        "lat": 40.767,
+        "lon": 29.7828
       }
     ]
   },
   {
     "id": 42,
     "name": "Konya",
-    "lat": 37.8746,
-    "lon": 32.4932,
+    "lat": 37.8713,
+    "lon": 32.4846,
     "districts": [
       {
         "name": "Merkez",
-        "lat": 37.8746,
-        "lon": 32.4932
+        "lat": 37.8713,
+        "lon": 32.4846
       },
       {
         "name": "Ahırlı",
@@ -3232,8 +3234,8 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Akören",
-        "lat": 41.1968,
-        "lon": 28.3337
+        "lat": 37.4534,
+        "lon": 32.3707
       },
       {
         "name": "Akşehir",
@@ -3292,8 +3294,8 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Ereğli",
-        "lat": 41.2826,
-        "lon": 31.4181
+        "lat": 37.5133,
+        "lon": 34.0467
       },
       {
         "name": "Güneysınır",
@@ -3327,8 +3329,8 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Karapınar",
-        "lat": 37.7609,
-        "lon": 38.2572
+        "lat": 37.716,
+        "lon": 33.5506
       },
       {
         "name": "Karatay",
@@ -3385,12 +3387,12 @@ const TURKEY_CITIES = [
   {
     "id": 43,
     "name": "Kütahya",
-    "lat": 39.4167,
+    "lat": 39.4242,
     "lon": 29.9833,
     "districts": [
       {
         "name": "Merkez",
-        "lat": 39.4167,
+        "lat": 39.4242,
         "lon": 29.9833
       },
       {
@@ -3415,8 +3417,8 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Dumlupınar",
-        "lat": 40.123,
-        "lon": 32.9435
+        "lat": 38.8541,
+        "lon": 29.9772
       },
       {
         "name": "Emet",
@@ -3450,21 +3452,21 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Tavşanlı",
-        "lat": 40.8188,
-        "lon": 29.5114
+        "lat": 39.5424,
+        "lon": 29.4987
       }
     ]
   },
   {
     "id": 44,
     "name": "Malatya",
-    "lat": 38.3552,
-    "lon": 38.3095,
+    "lat": 38.3502,
+    "lon": 38.3167,
     "districts": [
       {
         "name": "Merkez",
-        "lat": 38.3552,
-        "lon": 38.3095
+        "lat": 38.3502,
+        "lon": 38.3167
       },
       {
         "name": "Akçadağ",
@@ -3508,8 +3510,8 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Kale",
-        "lat": 40.3869,
-        "lon": 39.6833
+        "lat": 38.4154,
+        "lon": 38.7709
       },
       {
         "name": "Kuluncak",
@@ -3528,31 +3530,31 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Yeşilyurt",
-        "lat": 40.3279,
-        "lon": 36.3514
+        "lat": 38.296,
+        "lon": 38.2453
       }
     ]
   },
   {
     "id": 45,
     "name": "Manisa",
-    "lat": 38.6191,
-    "lon": 27.4289,
+    "lat": 38.612,
+    "lon": 27.4265,
     "districts": [
       {
         "name": "Merkez",
-        "lat": 38.6191,
-        "lon": 27.4289
+        "lat": 38.612,
+        "lon": 27.4265
       },
       {
         "name": "Ahmetli",
-        "lat": 41.1461,
-        "lon": 29.5776
+        "lat": 38.5196,
+        "lon": 27.9386
       },
       {
         "name": "Akhisar",
-        "lat": 40.1183,
-        "lon": 29.4662
+        "lat": 38.9185,
+        "lon": 27.8401
       },
       {
         "name": "Alaşehir",
@@ -3581,8 +3583,8 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Köprübaşı",
-        "lat": 36.1091,
-        "lon": 32.8434
+        "lat": 38.7497,
+        "lon": 28.4047
       },
       {
         "name": "Kula",
@@ -3596,8 +3598,8 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Sarıgöl",
-        "lat": 40.9475,
-        "lon": 41.4948
+        "lat": 38.2395,
+        "lon": 28.6966
       },
       {
         "name": "Saruhanlı",
@@ -3616,31 +3618,31 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Şehzadeler",
-        "lat": 38.6191,
-        "lon": 27.4289
+        "lat": 38.612,
+        "lon": 27.4265
       },
       {
         "name": "Turgutlu",
-        "lat": 37.5122,
-        "lon": 35.8011
+        "lat": 38.4953,
+        "lon": 27.6997
       },
       {
         "name": "Yunusemre",
-        "lat": 39.2448,
-        "lon": 42.8805
+        "lat": 38.6206,
+        "lon": 27.4081
       }
     ]
   },
   {
     "id": 46,
     "name": "Kahramanmaraş",
-    "lat": 37.5858,
-    "lon": 36.9371,
+    "lat": 37.5847,
+    "lon": 36.9264,
     "districts": [
       {
         "name": "Merkez",
-        "lat": 37.5858,
-        "lon": 36.9371
+        "lat": 37.5847,
+        "lon": 36.9264
       },
       {
         "name": "Afşin",
@@ -3659,8 +3661,8 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Dulkadiroğlu",
-        "lat": 37.5858,
-        "lon": 36.9371
+        "lat": 37.5847,
+        "lon": 36.9264
       },
       {
         "name": "Ekinözü",
@@ -3684,8 +3686,8 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Onikişubat",
-        "lat": 37.5858,
-        "lon": 36.9371
+        "lat": 37.59,
+        "lon": 36.9055
       },
       {
         "name": "Pazarcık",
@@ -3702,18 +3704,18 @@ const TURKEY_CITIES = [
   {
     "id": 47,
     "name": "Mardin",
-    "lat": 37.3212,
-    "lon": 40.7245,
+    "lat": 37.3131,
+    "lon": 40.7436,
     "districts": [
       {
         "name": "Merkez",
-        "lat": 37.3212,
-        "lon": 40.7245
+        "lat": 37.3131,
+        "lon": 40.7436
       },
       {
         "name": "Artuklu",
-        "lat": 37.3212,
-        "lon": 40.7245
+        "lat": 37.3131,
+        "lon": 40.7436
       },
       {
         "name": "Dargeçit",
@@ -3747,8 +3749,8 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Ömerli",
-        "lat": 40.3125,
-        "lon": 28.0483
+        "lat": 37.399,
+        "lon": 40.9544
       },
       {
         "name": "Savur",
@@ -3765,13 +3767,13 @@ const TURKEY_CITIES = [
   {
     "id": 48,
     "name": "Muğla",
-    "lat": 37.2153,
-    "lon": 28.3636,
+    "lat": 37.2181,
+    "lon": 28.3665,
     "districts": [
       {
         "name": "Merkez",
-        "lat": 37.2153,
-        "lon": 28.3636
+        "lat": 37.2181,
+        "lon": 28.3665
       },
       {
         "name": "Bodrum",
@@ -3795,13 +3797,13 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Kavaklıdere",
-        "lat": 39.9115,
-        "lon": 32.858
+        "lat": 37.4446,
+        "lon": 28.3628
       },
       {
         "name": "Köyceğiz",
-        "lat": 37.2153,
-        "lon": 28.3636
+        "lat": 36.922,
+        "lon": 28.7179
       },
       {
         "name": "Marmaris",
@@ -3810,8 +3812,8 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Menteşe",
-        "lat": 37.1167,
-        "lon": 28.2667
+        "lat": 37.2181,
+        "lon": 28.3665
       },
       {
         "name": "Milas",
@@ -3825,8 +3827,8 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Seydikemer",
-        "lat": 37.2153,
-        "lon": 28.3636
+        "lat": 36.6431,
+        "lon": 29.3493
       },
       {
         "name": "Ula",
@@ -3843,13 +3845,13 @@ const TURKEY_CITIES = [
   {
     "id": 49,
     "name": "Muş",
-    "lat": 38.7432,
-    "lon": 41.5064,
+    "lat": 38.7316,
+    "lon": 41.4848,
     "districts": [
       {
         "name": "Merkez",
-        "lat": 38.7432,
-        "lon": 41.5064
+        "lat": 38.7316,
+        "lon": 41.4848
       },
       {
         "name": "Bulanık",
@@ -3858,8 +3860,8 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Hasköy",
-        "lat": 40.9929,
-        "lon": 42.8842
+        "lat": 38.6823,
+        "lon": 41.6785
       },
       {
         "name": "Korkut",
@@ -3868,8 +3870,8 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Malazgirt",
-        "lat": 37.7717,
-        "lon": 38.2723
+        "lat": 39.1465,
+        "lon": 42.5354
       },
       {
         "name": "Varto",
@@ -3929,13 +3931,13 @@ const TURKEY_CITIES = [
   {
     "id": 51,
     "name": "Niğde",
-    "lat": 37.9667,
-    "lon": 34.6833,
+    "lat": 37.9658,
+    "lon": 34.6793,
     "districts": [
       {
         "name": "Merkez",
-        "lat": 37.9667,
-        "lon": 34.6833
+        "lat": 37.9658,
+        "lon": 34.6793
       },
       {
         "name": "Altunhisar",
@@ -3954,8 +3956,8 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Çiftlik",
-        "lat": 40.0723,
-        "lon": 42.2562
+        "lat": 38.1758,
+        "lon": 34.4853
       },
       {
         "name": "Ulukışla",
@@ -3967,13 +3969,13 @@ const TURKEY_CITIES = [
   {
     "id": 52,
     "name": "Ordu",
-    "lat": 40.9839,
-    "lon": 37.8764,
+    "lat": 40.9778,
+    "lon": 37.8905,
     "districts": [
       {
         "name": "Merkez",
-        "lat": 40.9839,
-        "lon": 37.8764
+        "lat": 40.9778,
+        "lon": 37.8905
       },
       {
         "name": "Akkuş",
@@ -4012,8 +4014,8 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Gölköy",
-        "lat": 40.6991,
-        "lon": 31.5101
+        "lat": 40.6869,
+        "lon": 37.6154
       },
       {
         "name": "Gülyalı",
@@ -4057,8 +4059,8 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Perşembe",
-        "lat": 41.4187,
-        "lon": 32.1598
+        "lat": 41.0656,
+        "lon": 37.7714
       },
       {
         "name": "Ulubey",
@@ -4075,13 +4077,13 @@ const TURKEY_CITIES = [
   {
     "id": 53,
     "name": "Rize",
-    "lat": 41.0201,
-    "lon": 40.5234,
+    "lat": 41.0208,
+    "lon": 40.5219,
     "districts": [
       {
         "name": "Merkez",
-        "lat": 41.0201,
-        "lon": 40.5234
+        "lat": 41.0208,
+        "lon": 40.5219
       },
       {
         "name": "Ardeşen",
@@ -4135,21 +4137,21 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Pazar",
-        "lat": 40.2765,
-        "lon": 36.2835
+        "lat": 41.1802,
+        "lon": 40.8866
       }
     ]
   },
   {
     "id": 54,
     "name": "Sakarya",
-    "lat": 40.7569,
-    "lon": 30.3783,
+    "lat": 40.7806,
+    "lon": 30.4033,
     "districts": [
       {
         "name": "Merkez",
-        "lat": 40.7569,
-        "lon": 30.3783
+        "lat": 40.7806,
+        "lon": 30.4033
       },
       {
         "name": "Adapazarı",
@@ -4168,8 +4170,8 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Erenler",
-        "lat": 40.755,
-        "lon": 30.3934
+        "lat": 40.7556,
+        "lon": 30.4145
       },
       {
         "name": "Ferizli",
@@ -4236,18 +4238,18 @@ const TURKEY_CITIES = [
   {
     "id": 55,
     "name": "Samsun",
-    "lat": 41.2928,
-    "lon": 36.3313,
+    "lat": 41.2798,
+    "lon": 36.3361,
     "districts": [
       {
         "name": "Merkez",
-        "lat": 41.2928,
-        "lon": 36.3313
+        "lat": 41.2798,
+        "lon": 36.3361
       },
       {
         "name": "19 Mayıs",
-        "lat": 41.2928,
-        "lon": 36.3313
+        "lat": 41.5011,
+        "lon": 36.0689
       },
       {
         "name": "Alaçam",
@@ -4261,8 +4263,8 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Atakum",
-        "lat": 41.2928,
-        "lon": 36.3313
+        "lat": 41.3473,
+        "lon": 36.2305
       },
       {
         "name": "Ayvacık",
@@ -4276,8 +4278,8 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Canik",
-        "lat": 41.2928,
-        "lon": 36.3313
+        "lat": 41.2386,
+        "lon": 36.3369
       },
       {
         "name": "Çarşamba",
@@ -4326,21 +4328,21 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Yakakent",
-        "lat": 38.5079,
-        "lon": 27.0734
+        "lat": 41.6325,
+        "lon": 35.5289
       }
     ]
   },
   {
     "id": 56,
     "name": "Siirt",
-    "lat": 37.9333,
-    "lon": 41.95,
+    "lat": 37.9293,
+    "lon": 41.9413,
     "districts": [
       {
         "name": "Merkez",
-        "lat": 37.9333,
-        "lon": 41.95
+        "lat": 37.9293,
+        "lon": 41.9413
       },
       {
         "name": "Baykan",
@@ -4349,8 +4351,8 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Eruh",
-        "lat": 37.7418,
-        "lon": 42.1742
+        "lat": 37.7491,
+        "lon": 42.1796
       },
       {
         "name": "Kurtalan",
@@ -4377,13 +4379,13 @@ const TURKEY_CITIES = [
   {
     "id": 57,
     "name": "Sinop",
-    "lat": 42.0231,
-    "lon": 35.1531,
+    "lat": 42.0268,
+    "lon": 35.1625,
     "districts": [
       {
         "name": "Merkez",
-        "lat": 42.0231,
-        "lon": 35.1531
+        "lat": 42.0268,
+        "lon": 35.1625
       },
       {
         "name": "Ayancık",
@@ -4430,13 +4432,13 @@ const TURKEY_CITIES = [
   {
     "id": 58,
     "name": "Sivas",
-    "lat": 39.7477,
-    "lon": 37.0179,
+    "lat": 39.7483,
+    "lon": 37.0161,
     "districts": [
       {
         "name": "Merkez",
-        "lat": 39.7477,
-        "lon": 37.0179
+        "lat": 39.7483,
+        "lon": 37.0161
       },
       {
         "name": "Akıncılar",
@@ -4445,8 +4447,8 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Altınyayla",
-        "lat": 36.9972,
-        "lon": 29.5458
+        "lat": 39.2725,
+        "lon": 36.751
       },
       {
         "name": "Divriği",
@@ -4505,8 +4507,8 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Ulaş",
-        "lat": 36.9971,
-        "lon": 34.7822
+        "lat": 39.4449,
+        "lon": 37.039
       },
       {
         "name": "Yıldızeli",
@@ -4523,13 +4525,13 @@ const TURKEY_CITIES = [
   {
     "id": 59,
     "name": "Tekirdağ",
-    "lat": 40.9833,
-    "lon": 27.5167,
+    "lat": 40.9781,
+    "lon": 27.511,
     "districts": [
       {
         "name": "Merkez",
-        "lat": 40.9833,
-        "lon": 27.5167
+        "lat": 40.9781,
+        "lon": 27.511
       },
       {
         "name": "Çerkezköy",
@@ -4543,8 +4545,8 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Ergene",
-        "lat": 40.9833,
-        "lon": 27.5167
+        "lat": 41.203,
+        "lon": 27.779
       },
       {
         "name": "Hayrabolu",
@@ -4563,8 +4565,8 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Marmaraereğlisi",
-        "lat": 40.9833,
-        "lon": 27.5167
+        "lat": 40.9691,
+        "lon": 27.955
       },
       {
         "name": "Muratlı",
@@ -4578,8 +4580,8 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Süleymanpaşa",
-        "lat": 40.9833,
-        "lon": 27.5167
+        "lat": 40.9781,
+        "lon": 27.511
       },
       {
         "name": "Şarköy",
@@ -4591,13 +4593,13 @@ const TURKEY_CITIES = [
   {
     "id": 60,
     "name": "Tokat",
-    "lat": 40.3167,
-    "lon": 36.55,
+    "lat": 40.3139,
+    "lon": 36.5544,
     "districts": [
       {
         "name": "Merkez",
-        "lat": 40.3167,
-        "lon": 36.55
+        "lat": 40.3139,
+        "lon": 36.5544
       },
       {
         "name": "Almus",
@@ -4646,8 +4648,8 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Yeşilyurt",
-        "lat": 40.3279,
-        "lon": 36.3514
+        "lat": 40.0064,
+        "lon": 36.2207
       },
       {
         "name": "Zile",
@@ -4659,13 +4661,13 @@ const TURKEY_CITIES = [
   {
     "id": 61,
     "name": "Trabzon",
-    "lat": 41.0015,
-    "lon": 39.7178,
+    "lat": 41.005,
+    "lon": 39.7269,
     "districts": [
       {
         "name": "Merkez",
-        "lat": 41.0015,
-        "lon": 39.7178
+        "lat": 41.005,
+        "lon": 39.7269
       },
       {
         "name": "Akçaabat",
@@ -4714,8 +4716,8 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Köprübaşı",
-        "lat": 36.1091,
-        "lon": 32.8434
+        "lat": 40.8069,
+        "lon": 40.1144
       },
       {
         "name": "Maçka",
@@ -4729,8 +4731,8 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Ortahisar",
-        "lat": 41.0015,
-        "lon": 39.7178
+        "lat": 41.005,
+        "lon": 39.7269
       },
       {
         "name": "Sürmene",
@@ -4762,13 +4764,13 @@ const TURKEY_CITIES = [
   {
     "id": 62,
     "name": "Tunceli",
-    "lat": 39.1079,
-    "lon": 39.5401,
+    "lat": 39.0992,
+    "lon": 39.5435,
     "districts": [
       {
         "name": "Merkez",
-        "lat": 39.1079,
-        "lon": 39.5401
+        "lat": 39.0992,
+        "lon": 39.5435
       },
       {
         "name": "Çemişgezek",
@@ -4792,8 +4794,8 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Ovacık",
-        "lat": 36.1703,
-        "lon": 33.5567
+        "lat": 39.3526,
+        "lon": 39.2089
       },
       {
         "name": "Pertek",
@@ -4802,26 +4804,26 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Pülümür",
-        "lat": 39.1079,
-        "lon": 39.5401
+        "lat": 39.4845,
+        "lon": 39.8953
       }
     ]
   },
   {
     "id": 63,
     "name": "Şanlıurfa",
-    "lat": 37.1674,
-    "lon": 38.7955,
+    "lat": 37.1671,
+    "lon": 38.7939,
     "districts": [
       {
         "name": "Merkez",
-        "lat": 37.1674,
-        "lon": 38.7955
+        "lat": 37.1671,
+        "lon": 38.7939
       },
       {
         "name": "Akçakale",
-        "lat": 38.0897,
-        "lon": 39.6997
+        "lat": 36.7111,
+        "lon": 38.9475
       },
       {
         "name": "Birecik",
@@ -4830,8 +4832,8 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Bozova",
-        "lat": 37.2161,
-        "lon": 30.2858
+        "lat": 37.3625,
+        "lon": 38.5267
       },
       {
         "name": "Ceylanpınar",
@@ -4840,8 +4842,8 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Eyyübiye",
-        "lat": 37.1674,
-        "lon": 38.7955
+        "lat": 37.142,
+        "lon": 38.786
       },
       {
         "name": "Halfeti",
@@ -4850,8 +4852,8 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Haliliye",
-        "lat": 37.1674,
-        "lon": 38.7955
+        "lat": 37.1671,
+        "lon": 38.7939
       },
       {
         "name": "Harran",
@@ -4888,13 +4890,13 @@ const TURKEY_CITIES = [
   {
     "id": 64,
     "name": "Uşak",
-    "lat": 38.6823,
-    "lon": 29.4082,
+    "lat": 38.6735,
+    "lon": 29.4058,
     "districts": [
       {
         "name": "Merkez",
-        "lat": 38.6823,
-        "lon": 29.4082
+        "lat": 38.6735,
+        "lon": 29.4058
       },
       {
         "name": "Banaz",
@@ -4903,8 +4905,8 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Eşme",
-        "lat": 37.1549,
-        "lon": 40.6412
+        "lat": 38.3998,
+        "lon": 28.969
       },
       {
         "name": "Karahallı",
@@ -4918,21 +4920,21 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Ulubey",
-        "lat": 40.8686,
-        "lon": 37.754
+        "lat": 38.4199,
+        "lon": 29.2913
       }
     ]
   },
   {
     "id": 65,
     "name": "Van",
-    "lat": 38.4891,
-    "lon": 43.4089,
+    "lat": 38.4946,
+    "lon": 43.3832,
     "districts": [
       {
         "name": "Merkez",
-        "lat": 38.4891,
-        "lon": 43.4089
+        "lat": 38.4946,
+        "lon": 43.3832
       },
       {
         "name": "Bahçesaray",
@@ -4956,8 +4958,8 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Edremit",
-        "lat": 39.5961,
-        "lon": 27.0244
+        "lat": 38.4207,
+        "lon": 43.2589
       },
       {
         "name": "Erciş",
@@ -4971,18 +4973,18 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Gürpınar",
-        "lat": 40.992,
-        "lon": 28.603
+        "lat": 38.3237,
+        "lon": 43.4099
       },
       {
         "name": "İpekyolu",
-        "lat": 38.4891,
-        "lon": 43.4089
+        "lat": 38.4946,
+        "lon": 43.3832
       },
       {
         "name": "Muradiye",
-        "lat": 38.6602,
-        "lon": 27.3384
+        "lat": 38.9857,
+        "lon": 43.7531
       },
       {
         "name": "Özalp",
@@ -4991,26 +4993,26 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Saray",
-        "lat": 41.4425,
-        "lon": 27.9206
+        "lat": 38.6469,
+        "lon": 44.1612
       },
       {
         "name": "Tuşba",
-        "lat": 38.4891,
-        "lon": 43.4089
+        "lat": 38.5272,
+        "lon": 43.3742
       }
     ]
   },
   {
     "id": 66,
     "name": "Yozgat",
-    "lat": 39.8181,
-    "lon": 34.8147,
+    "lat": 39.82,
+    "lon": 34.8044,
     "districts": [
       {
         "name": "Merkez",
-        "lat": 39.8181,
-        "lon": 34.8147
+        "lat": 39.82,
+        "lon": 34.8044
       },
       {
         "name": "Akdağmadeni",
@@ -5029,8 +5031,8 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Çandır",
-        "lat": 40.2572,
-        "lon": 33.4687
+        "lat": 39.2445,
+        "lon": 35.514
       },
       {
         "name": "Çayıralan",
@@ -5082,13 +5084,13 @@ const TURKEY_CITIES = [
   {
     "id": 67,
     "name": "Zonguldak",
-    "lat": 41.4564,
-    "lon": 31.7987,
+    "lat": 41.4514,
+    "lon": 31.7931,
     "districts": [
       {
         "name": "Merkez",
-        "lat": 41.4564,
-        "lon": 31.7987
+        "lat": 41.4514,
+        "lon": 31.7931
       },
       {
         "name": "Alaplı",
@@ -5122,21 +5124,21 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Kozlu",
-        "lat": 40.6088,
-        "lon": 36.4786
+        "lat": 41.4319,
+        "lon": 31.7458
       }
     ]
   },
   {
     "id": 68,
     "name": "Aksaray",
-    "lat": 38.3687,
-    "lon": 34.037,
+    "lat": 38.3725,
+    "lon": 34.0254,
     "districts": [
       {
         "name": "Merkez",
-        "lat": 38.3687,
-        "lon": 34.037
+        "lat": 38.3725,
+        "lon": 34.0254
       },
       {
         "name": "Ağaçören",
@@ -5160,8 +5162,8 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Ortaköy",
-        "lat": 37.1819,
-        "lon": 28.4231
+        "lat": 38.7373,
+        "lon": 34.0387
       },
       {
         "name": "Sarıyahşi",
@@ -5178,13 +5180,13 @@ const TURKEY_CITIES = [
   {
     "id": 69,
     "name": "Bayburt",
-    "lat": 40.2552,
-    "lon": 40.2249,
+    "lat": 40.2563,
+    "lon": 40.2229,
     "districts": [
       {
         "name": "Merkez",
-        "lat": 40.2552,
-        "lon": 40.2249
+        "lat": 40.2563,
+        "lon": 40.2229
       },
       {
         "name": "Aydıntepe",
@@ -5201,13 +5203,13 @@ const TURKEY_CITIES = [
   {
     "id": 70,
     "name": "Karaman",
-    "lat": 37.1759,
-    "lon": 33.2287,
+    "lat": 37.1811,
+    "lon": 33.215,
     "districts": [
       {
         "name": "Merkez",
-        "lat": 37.1759,
-        "lon": 33.2287
+        "lat": 37.1811,
+        "lon": 33.215
       },
       {
         "name": "Ayrancı",
@@ -5226,8 +5228,8 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Kazımkarabekir",
-        "lat": 39.916,
-        "lon": 41.2814
+        "lat": 37.2303,
+        "lon": 32.9589
       },
       {
         "name": "Sarıveliler",
@@ -5239,13 +5241,13 @@ const TURKEY_CITIES = [
   {
     "id": 71,
     "name": "Kırıkkale",
-    "lat": 39.8468,
-    "lon": 33.5153,
+    "lat": 39.8453,
+    "lon": 33.5064,
     "districts": [
       {
         "name": "Merkez",
-        "lat": 39.8468,
-        "lon": 33.5153
+        "lat": 39.8453,
+        "lon": 33.5064
       },
       {
         "name": "Bahşili",
@@ -5292,13 +5294,13 @@ const TURKEY_CITIES = [
   {
     "id": 72,
     "name": "Batman",
-    "lat": 37.8812,
-    "lon": 41.1294,
+    "lat": 37.8874,
+    "lon": 41.1322,
     "districts": [
       {
         "name": "Merkez",
-        "lat": 37.8812,
-        "lon": 41.1294
+        "lat": 37.8874,
+        "lon": 41.1322
       },
       {
         "name": "Beşiri",
@@ -5312,8 +5314,8 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Hasankeyf",
-        "lat": 39.5602,
-        "lon": 44.0882
+        "lat": 37.7061,
+        "lon": 41.4048
       },
       {
         "name": "Kozluk",
@@ -5330,13 +5332,13 @@ const TURKEY_CITIES = [
   {
     "id": 73,
     "name": "Şırnak",
-    "lat": 37.5164,
-    "lon": 42.4594,
+    "lat": 37.5139,
+    "lon": 42.4543,
     "districts": [
       {
         "name": "Merkez",
-        "lat": 37.5164,
-        "lon": 42.4594
+        "lat": 37.5139,
+        "lon": 42.4543
       },
       {
         "name": "Beytüşşebap",
@@ -5373,12 +5375,12 @@ const TURKEY_CITIES = [
   {
     "id": 74,
     "name": "Bartın",
-    "lat": 41.6344,
+    "lat": 41.6358,
     "lon": 32.3375,
     "districts": [
       {
         "name": "Merkez",
-        "lat": 41.6344,
+        "lat": 41.6358,
         "lon": 32.3375
       },
       {
@@ -5401,12 +5403,12 @@ const TURKEY_CITIES = [
   {
     "id": 75,
     "name": "Ardahan",
-    "lat": 41.1105,
+    "lat": 41.1087,
     "lon": 42.7022,
     "districts": [
       {
         "name": "Merkez",
-        "lat": 41.1105,
+        "lat": 41.1087,
         "lon": 42.7022
       },
       {
@@ -5439,18 +5441,18 @@ const TURKEY_CITIES = [
   {
     "id": 76,
     "name": "Iğdır",
-    "lat": 39.9196,
+    "lat": 39.9237,
     "lon": 44.045,
     "districts": [
       {
         "name": "Merkez",
-        "lat": 39.9196,
+        "lat": 39.9237,
         "lon": 44.045
       },
       {
         "name": "Aralık",
-        "lat": 37.8295,
-        "lon": 40.6803
+        "lat": 39.8728,
+        "lon": 44.5192
       },
       {
         "name": "Karakoyunlu",
@@ -5467,13 +5469,13 @@ const TURKEY_CITIES = [
   {
     "id": 77,
     "name": "Yalova",
-    "lat": 40.65,
-    "lon": 29.2667,
+    "lat": 40.655,
+    "lon": 29.2769,
     "districts": [
       {
         "name": "Merkez",
-        "lat": 40.65,
-        "lon": 29.2667
+        "lat": 40.655,
+        "lon": 29.2769
       },
       {
         "name": "Altınova",
@@ -5505,13 +5507,13 @@ const TURKEY_CITIES = [
   {
     "id": 78,
     "name": "Karabük",
-    "lat": 41.2061,
-    "lon": 32.6204,
+    "lat": 41.2049,
+    "lon": 32.6277,
     "districts": [
       {
         "name": "Merkez",
-        "lat": 41.2061,
-        "lon": 32.6204
+        "lat": 41.2049,
+        "lon": 32.6277
       },
       {
         "name": "Eflani",
@@ -5525,8 +5527,8 @@ const TURKEY_CITIES = [
       },
       {
         "name": "Ovacık",
-        "lat": 36.1703,
-        "lon": 33.5567
+        "lat": 41.0766,
+        "lon": 32.9199
       },
       {
         "name": "Safranbolu",
@@ -5543,18 +5545,18 @@ const TURKEY_CITIES = [
   {
     "id": 79,
     "name": "Kilis",
-    "lat": 36.7184,
-    "lon": 37.1212,
+    "lat": 36.7161,
+    "lon": 37.115,
     "districts": [
       {
         "name": "Merkez",
-        "lat": 36.7184,
-        "lon": 37.1212
+        "lat": 36.7161,
+        "lon": 37.115
       },
       {
         "name": "Elbeyli",
-        "lat": 40.4861,
-        "lon": 29.7247
+        "lat": 36.6742,
+        "lon": 37.4667
       },
       {
         "name": "Musabeyli",
@@ -5572,12 +5574,12 @@ const TURKEY_CITIES = [
     "id": 80,
     "name": "Osmaniye",
     "lat": 37.0742,
-    "lon": 36.2472,
+    "lon": 36.2478,
     "districts": [
       {
         "name": "Merkez",
         "lat": 37.0742,
-        "lon": 36.2472
+        "lon": 36.2478
       },
       {
         "name": "Bahçe",
@@ -5614,13 +5616,13 @@ const TURKEY_CITIES = [
   {
     "id": 81,
     "name": "Düzce",
-    "lat": 40.8438,
-    "lon": 31.1565,
+    "lat": 40.8389,
+    "lon": 31.1639,
     "districts": [
       {
         "name": "Merkez",
-        "lat": 40.8438,
-        "lon": 31.1565
+        "lat": 40.8389,
+        "lon": 31.1639
       },
       {
         "name": "Akçakoca",
