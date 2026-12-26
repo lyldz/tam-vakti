@@ -1,6 +1,6 @@
 # Tam Vakti — Proje bağlamı ve kurallar
 
-Bu dosya, bu repoda çalışan her geliştirme oturumunun (VPS, uzak oturumlar, sabah otomatik görevi) **tek bağlam kaynağıdır**. Kalıcı bir karar, kural ya da durum değişince burayı güncelle. `HANDOFF.md` yalnızca buraya yönlendirir; içerik orada tutulmaz.
+Bu dosya, bu repoda çalışan her geliştirme oturumunun (VPS, uzak oturumlar, sabah otomatik görevi) **tek bağlam kaynağıdır**. Kalıcı bir karar, kural ya da durum değişince burayı güncelle.
 
 ## Uygulama
 Reklamsız, sade, çevrimdışı çalışan Android namaz vakti uygulaması. Lacivert/camgöbeği "Arctic" koyu tema (açık tema yok). Yazı tipleri ve Tailwind yerel pakette (offline-first).
@@ -12,7 +12,7 @@ Reklamsız, sade, çevrimdışı çalışan Android namaz vakti uygulaması. Lac
 ## Mimari
 WebView içinde web arayüzü + Kotlin native katman.
 
-- **Web (`www/`):** `index.html`, `js/app.js` (ana mantık, ayarlar, sihirbaz, alarm verisi ve köprü eşitlemesi), `js/alarm-plan.js` (saf alarm planı üretimi), `js/prayer-engine.js` (çevrimdışı astronomi motoru; çevrimiçi Aladhan), `js/compass.js` (kıble), `js/cities.js` (il/ilçe; koordinat kaynağı `docs/KOORDINAT-KAYNAGI.md`), `js/location-fix.js` (eski yanlış koordinat göçü), `css/`, `lib/`, `assets/`.
+- **Web (`www/`):** `index.html`, `js/app.js` (ana mantık, ayarlar, sihirbaz, alarm verisi ve köprü eşitlemesi), `js/alarm-plan.js` (saf alarm planı üretimi), `js/settings-store.js` (ayar doğrulama, JSON yedek biçimi), `js/prayer-engine.js` (çevrimdışı astronomi motoru; çevrimiçi Aladhan), `js/compass.js` (kıble), `js/cities.js` (il/ilçe; koordinat kaynağı `docs/KOORDINAT-KAYNAGI.md`), `js/location-fix.js` (eski yanlış koordinat göçü), `css/`, `assets/`.
 - **Native (`android/app/src/main/java/com/tamvakti/app/`):**
   - `MainActivity.kt`: WebView + JS köprüsü `AndroidBridge`, sensörler, izin yönlendirmeleri
   - `Scheduler.kt`, `AlarmReceiver.kt`, `BootReceiver.kt`: alarmlar. 7–30 günlük ufuk; aynı zamandaki olaylar tek alarmda teslim edilir, en yakın 120 alarm kurulur ve 30 kaldığında pencere yenilenir.
@@ -20,16 +20,18 @@ WebView içinde web arayüzü + Kotlin native katman.
   - `PrayerAlertActivity.kt`: tam ekran vakit bildirimi (overlay izniyle telefon açıkken de)
   - `Widgets.kt`: 7 widget'ın ortak kodu; `PrayerWidget.kt` eski sınıf, yerleşik widget'lar bozulmasın diye kalıyor
   - `Store.kt`, `Silencer.kt`: kalıcı veri, Rahatsız Etmeyin
+  - `PageQueue.kt`: sayfa yüklenmeden gelen dosya seçici sonuçlarını bekletir
   - `PlanTime.kt`: saatle ilgili saf kurallar (dilime göre yazım, gecikmiş uyarı); testi `android/app/src/test/`
   - `AlarmPlan.kt`: alarm gruplama, pencere ve teslim kuralları. CI'daki JUnit testleri bu kuralları ve `Silencer` süre kurallarını kapsar.
 - **Dağıtım flavor'ları:** `github` (APK, uygulama içi kendini güncelleme var) / `play` (AAB, `IS_PLAY=true`, kendini güncelleme yok).
 - **`www/` eşitleme:** `www/` değişince `cp -r www/. android/app/src/main/assets/www/`; silinen dosyayı iki yerden de sil. Sonra `diff -rq www android/app/src/main/assets/www` ve `node --check` ile JS'i denetle.
 - **Tailwind CSS önceden derlenir:** sınıf ekleyip değiştirince `npm --prefix tools run css` (çıktı `www/css/tailwind.css`, elle düzenlenmez; bayatsa test kırılır).
+- **Testler:** `npm --prefix tools test` (Node). Yeni bir `tamvakti_` anahtarı `tools/backup.test.js` içinde sınıflandırılmalı.
 - **Araçlar (`tools/`, uygulamaya dahil değil):** `smoke.js` (Playwright duman testi, temiz kalmalı), `fit.js` (ekran sığma), `shot.js`, `store/` (mağaza görselleri), `sounds/` (ses üreticileri).
 
 ## Derleme ve CI
 - Gradle yerelde çalışmaz; Kotlin yalnızca GitHub Actions'ta derlenir (`build-apk.yml`). VPS'te `gh` oturumu açık.
-- `main`'e açılan PR ve `main`'e push: JavaScript testleri, `www/` eşitlik denetimi ve iki Android dağıtımının deneme derlemesi (artifact `dev`). Yayın imza anahtarı yalnızca sürüm etiketiyle çalışan derlemede kullanılır.
+- `main`'e açılan PR ve `main`'e push: JavaScript testleri, `www/` eşitlik denetimi ve native JUnit testleri ve iki Android dağıtımının deneme derlemesi (artifact `dev`; her derlemede farklı debug anahtarıyla imzalanır, kurulu yayın sürümünün üstüne kurulmaz). Yayın imza anahtarı yalnızca sürüm etiketiyle çalışan derlemede kullanılır.
 - `v*` etiketi push: imzalı APK + AAB derlenir, GitHub Release oluşur, gövdesi `notes/<etiket>.md`'den gelir.
 - Yalnızca doküman değişen commit'lere (`AGENTS.md`, `TODO.md`, `docs/` vb.) `[skip ci]` ekle.
 - İmza anahtarı depoda değil: GitHub Secrets (`KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`) ya da yerel `android/keystore.properties`.
@@ -63,23 +65,22 @@ Katı SemVer `MAJOR.MINOR.PATCH`. **Sürüm numarasını kullanıcıya sorma; de
 - Android 16 Canlı Güncelleme v2.7.2'de denendi, Xiaomi'de başarısız oldu, v2.7.4'te kaldırıldı. İstenmedikçe önerme.
 - Güvenlik: WebView dosya erişimi kapalı, dış bağlantılar tarayıcıda açılır, APK indirme yalnızca GitHub'dan (`docs/GUVENLIK.md`).
 
-## Durum (güncel: 2026-12-24; GitHub doğrulaması)
-- `main`: **v2.16.0 Tulû** (`versionCode`: 25300, yayın commit'i `8082fb8`).
-- Son GitHub Release: [v2.16.0 Tulû](https://github.com/lyldz/tam-vakti/releases/tag/v2.16.0). İmzalı APK'nın sertifikası v2.15.0 ile aynı. Telefonda denenmedi (özellikle açılış, yakınlaştırma, tam ekran bilgi satırı; v2.15.0'dan da otomatik titreşim ve widget).
-- [PR #12](https://github.com/lyldz/tam-vakti/pull/12) birleşti: yarın/dün vakit kaynağı, güneş yayı, yöntem sınırı, erişilebilirlik, CI SHA sabitleme, önceden derlenen CSS, saat dilimi (telefon saatine çevrilir).
-- Açık kalanlar (sürüme alınmadı): CSP'de `unsafe-inline`; alarm planı en çok 30 gün sürer (uygulama açılmazsa biter, iki gün önce uyarır).
-- Yapı ve bakım PR'ı [#16](https://github.com/lyldz/tam-vakti/pull/16). R8 ve kaynak küçültme ölçüldü, etkinleştirme kararı için cihaz doğrulaması bekleniyor. [Ölçüm ve test raporu](docs/raporlar/alarm-plani-ve-apk-boyutu.md).
-- Vakit/alarm tutarlılığı (sürüme alınmadı, telefonda denenmedi): şehir ile telefon dilimi ayrışınca doğru gün/an, saat dilimi değişince native saat yazıları, gecikmiş uyarıların atlanması, internet gelince tazeleme.
+## Durum (güncel: 2026-12-26)
+- Son GitHub Release: [v2.16.0 Tulû](https://github.com/lyldz/tam-vakti/releases/tag/v2.16.0) (`versionCode`: 25300, yayın commit'i `8082fb8`). Telefonda denenmedi (özellikle açılış, yakınlaştırma, tam ekran bilgi satırı; v2.15.0'dan da otomatik titreşim ve widget).
+- `main`'de olup sürüme alınmayanlar (telefonda denenmedi): il/ilçe koordinat düzeltmesi ve göçü (#13); vakit/alarm tutarlılığı, saat dilimi, gecikmiş uyarılar, internet gelince tazeleme (#14); kontrast, dokunma alanı, ARIA (#15); alarm planı ayrımı ve hata sınırları (#16); tasarım tokenları (#17).
+- Cihaz testi listesi (performans başlangıç ölçümü dahil): `docs/CIHAZ-TESTI.md`.
+- R8 ve kaynak küçültme ölçüldü, kapalı; etkinleştirmek için cihaz doğrulaması gerekiyor. [Ölçüm ve test raporu](docs/raporlar/alarm-plani-ve-apk-boyutu.md).
+- Açık kalanlar: CSP'de `unsafe-inline`; alarm planı en çok 30 gün sürer (uygulama açılmazsa biter, iki gün önce uyarır).
 - BEKLEMEDE, kullanıcıya HATIRLAT: arka plan konum takibi (opsiyonel anahtar, yalnızca github flavor). Rapor: `docs/ARKA-PLAN-KONUM-RAPORU.md`. Kullanıcı karar verince yapılır.
 - Sırada (`TODO.md`): Ramazan modu (beklemede, "erken" denildi); gerçek kısa tekbir klibi (`[!]`, lisans); Google Play hazırlığı (ertelendi, `store/PLAY_STORE.md`).
 
 ## Dokümanlar
 - `tamvakti.md` **proje hafıza ve takip dosyası** (yapılan aşamalar, kararlar, öğrenilen dersler ve güncel durum burada tutulur)
 - `docs/raporlar/README.md` inceleme ve tasarım raporları arşivi
-- `docs/KURULUM.md` sihirbaz şeması · `docs/RAKIP-ANALIZI.md` · `docs/GELIR-MODELI.md` · `docs/GUVENLIK.md` · `docs/EZAN-SESI-ARASTIRMA.md` · `store/PLAY_STORE.md`
+- `docs/KURULUM.md` sihirbaz şeması · `docs/RAKIP-ANALIZI.md` · `docs/GELIR-MODELI.md` · `docs/GUVENLIK.md` · `docs/CIHAZ-TESTI.md` · `docs/EZAN-SESI-ARASTIRMA.md` · `store/PLAY_STORE.md`
 
 ## Çalışma ortamı
-- Geliştirme, VPS'te `/root/tam-vakti` deposunda yapılır; oturumlar telefondan veya uzaktan yönetilir. `projeler` gibi ara ya da kopya klasör açma, klasör yerini sorma.
-- Kardeş uygulamalar: `/root/yeter`, `/root/harf-tepsisi`.
+- Geliştirme, VPS'te `/root/repolar/tam-vakti` deposunda (ve worktree'lerinde) yapılır; oturumlar telefondan veya uzaktan yönetilir. `projeler` gibi ara ya da kopya klasör açma, klasör yerini sorma.
+- Kardeş uygulama: `/root/repolar/Harf-Tepsisi`.
 - VPS ve uzak oturumlar GitHub üzerinden senkron olur: işe başlarken `git pull`, iş bitince commit + push.
 - İletişim Türkçe, kısa ve doğrudan.
