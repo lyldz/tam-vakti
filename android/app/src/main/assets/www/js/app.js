@@ -115,6 +115,8 @@ class TamVaktiApp {
     this.currentLocation = this.loadSavedLocation();
     this.currentTimes = null;
     this.activePrayerKey = null;
+    this.peekTomorrow = false;
+    this._tomorrowPreview = null;
 
     // Ses Tercihleri
     this.prayerAlerts = this.loadPrayerAlerts();
@@ -177,10 +179,16 @@ class TamVaktiApp {
     try {
       action(this.compass);
     } catch (error) {
-      console.warn("Kıble pusulası kullanılamadı:", error);
       const badge = document.getElementById("qiblaSensorBadge");
       if (badge) badge.textContent = "Pusula kullanılamıyor";
     }
+  }
+
+  retryQiblaSensor() {
+    this.runCompass(compass => {
+      if (compass && typeof compass.retrySensor === "function") compass.retrySensor();
+      else if (compass && typeof compass.startCompass === "function") compass.startCompass();
+    });
   }
 
   updateQiblaTarget(lat, lon, displayName) {
@@ -376,6 +384,17 @@ class TamVaktiApp {
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") this.handleBack();
     });
+    const bindTapOnce = (id, handler) => {
+      const el = document.getElementById(id);
+      if (!el || typeof el.addEventListener !== "function") return;
+      if (typeof el.hasAttribute === "function" && el.hasAttribute("onclick")) return;
+      if (el.dataset && el.dataset.tamvaktiBound === "1") return;
+      if (el.dataset) el.dataset.tamvaktiBound = "1";
+      el.addEventListener("click", handler);
+    };
+    bindTapOnce("dayPeekToggle", () => this.toggleTomorrowPeek());
+    bindTapOnce("qiblaRetryBtn", () => this.retryQiblaSensor());
+    this._updateDayPeekUi();
 
     if (this._locationFixed) {
       this.showToast(`${this.shortPlaceName()} koordinatı düzeltildi; vakitler ve alarmlar güncellendi.`, "📍", 6000);
@@ -452,6 +471,10 @@ class TamVaktiApp {
       || this.engine.calculateTimesOffline(tomorrow, lat, lon);
     const tomorrowShifted = this.applyOffset(tomorrowRaw);
     this.tomorrowImsak = (tomorrowShifted && tomorrowShifted.imsak) || null;
+    const tomorrowSnap = (this.engine.getDayPrayerSnapshot && !isPlaceholder)
+      ? this.engine.getDayPrayerSnapshot(tomorrow, lat, lon)
+      : null;
+    this._tomorrowPreview = tomorrowSnap ? this.applyOffset(tomorrowSnap) : null;
 
     const yesterday = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1);
     const yesterdayRaw = (this.engine.getCachedPrayerTimes && this.engine.getCachedPrayerTimes(yesterday, lat, lon))
@@ -489,6 +512,14 @@ class TamVaktiApp {
       if (tRow) {
         const shifted = this.applyOffset(tRow);
         if (shifted && shifted.imsak) this.tomorrowImsak = shifted.imsak;
+        if (shifted) {
+          const prev = this._tomorrowPreview || {};
+          this._tomorrowPreview = {
+            ...prev, ...shifted,
+            hijri: prev.hijri || null,
+            hijriDay: shifted.hijriDay || prev.hijriDay || null
+          };
+        }
       }
       if (yRow) {
         const shifted = this.applyOffset(yRow);
@@ -504,9 +535,7 @@ class TamVaktiApp {
     renderNow();
     this.scheduleSync();
     this.runCompass(() => this.updateQiblaTarget(lat, lon, displayName));
-    this._adjacentRefresh = refreshAdjacent().catch(error => {
-      console.warn("Komşu günlerin vakitleri yenilenemedi:", error);
-    });
+    this._adjacentRefresh = refreshAdjacent().catch(() => {});
     if (cachedToday) return;
 
     // Geciken yanıt, başka konum/yöntem için güncellenen ekranı geri almasın.
@@ -545,8 +574,8 @@ class TamVaktiApp {
         if (offline(await this.engine.getMonthlyPrayerTimes(y, m, lat, lon))) return;
         if (retryMonth === this._planOffline) this.scheduleSync();
       }
-    } catch (error) {
-      console.warn("Vakitler yenilenemedi:", error);
+    } catch (e) {
+      // Çevrimdışı/çevrimiçi tazeleme başarısız; mevcut yerel veri korunur.
     } finally {
       this._netRefreshing = false;
     }
@@ -814,18 +843,25 @@ class TamVaktiApp {
 
   renderDayRibbon() {
     const ribbon = document.getElementById("dayTimesRibbon");
-    if (!ribbon || !this.currentTimes) return;
+    const isPeek = !!this.peekTomorrow && !!this._tomorrowPreview;
+    const times = isPeek ? this._tomorrowPreview : this.currentTimes;
+    if (!ribbon || !times) return;
 
     const orderKeys = ["imsak", "gunes", "ogle", "ikindi", "aksam", "yatsi"];
+    const today = this.prayerDay(new Date());
+    const shownDay = isPeek
+      ? new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1)
+      : today;
+    const shownFriday = shownDay.getDay() === 5;
     // İmsaktan önce aktif vakit dünün yatsısıdır; bugünün kutuları henüz başlamadı.
-    const beforeImsak = this.isBeforeImsak();
-    const currentIdx = beforeImsak ? -1 : Math.max(0, orderKeys.indexOf(this.activePrayerKey));
+    const beforeImsak = !isPeek && this.isBeforeImsak();
+    const currentIdx = isPeek ? -1 : (beforeImsak ? -1 : Math.max(0, orderKeys.indexOf(this.activePrayerKey)));
 
     // 3x2 büyük kutu: yaşlılar ve küçük ekranlar için okunaklı (ad 15px, saat 22px)
     ribbon.innerHTML = PRAYER_LIST.map((item, idx) => {
-      const timeVal = this.currentTimes[item.key] || "--:--";
-      const isCurrent = !beforeImsak && item.key === this.activePrayerKey;
-      const isPassed = idx < currentIdx;
+      const timeVal = times[item.key] || "--:--";
+      const isCurrent = !isPeek && !beforeImsak && item.key === this.activePrayerKey;
+      const isPassed = !isPeek && idx < currentIdx;
 
       let box = "relative flex flex-col items-center justify-center py-3 px-1 rounded-2xl transition-all border";
       let nameColor, timeColor;
@@ -844,9 +880,9 @@ class TamVaktiApp {
         timeColor = "text-sky-50 font-bold";
       }
 
-      const displayName = (item.key === "ogle" && this.isFriday) ? "Cuma" : item.name;
+      const displayName = (item.key === "ogle" && shownFriday) ? "Cuma" : item.name;
       const alertOff = !this.isAlertOn(item.key);
-      const ariaLabel = `${displayName} ${timeVal}${alertOff ? ", uyarı kapalı" : ""}`;
+      const ariaLabel = `${isPeek ? "Yarın " : ""}${displayName} ${timeVal}${alertOff ? ", uyarı kapalı" : ""}`;
       const state = isCurrent ? "current" : isPassed ? "past" : "upcoming";
       // Yalnızca uyarısı kapalı vakitlerde köşede soluk sessiz zil ikonu (uyarı açık olan kutular tertemiz kalır)
       const mutedIcon = alertOff
@@ -857,10 +893,51 @@ class TamVaktiApp {
         <button type="button" onclick="app.showPrayerDetail('${item.key}')" data-state="${state}"${isCurrent ? ' aria-current="time"' : ''} class="${box} cursor-pointer active:scale-95" title="${displayName}: ${timeVal}" aria-label="${ariaLabel}">
           ${mutedIcon}
           <span class="text-[15px] ${nameColor}">${displayName}</span>
-          <span class="text-[22px] leading-tight font-mono mt-0.5 ${timeColor}">${timeVal}</span>
+          <span class="text-[22px] leading-tight font-mono tabular-nums mt-0.5 ${timeColor}">${timeVal}</span>
         </button>
       `;
     }).join("");
+  }
+
+  _hasSixValidTimes(times) {
+    return !!times && PRAYER_LIST.every(p => /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(String(times[p.key] || "")));
+  }
+
+  _updateDayPeekUi() {
+    const on = !!this.peekTomorrow;
+    const btn = document.getElementById("dayPeekToggle");
+    if (btn) btn.setAttribute("aria-pressed", on ? "true" : "false");
+    const banner = document.getElementById("dayPeekBanner");
+    if (banner) banner.classList.toggle("hidden", !on);
+  }
+
+  // Bugün ↔ Yarın: yalnızca vakit kartlarını yarının 6 vaktiyle çizer; geri sayım ve alarmlara dokunmaz.
+  toggleTomorrowPeek() {
+    if (this.peekTomorrow) {
+      this.exitTomorrowPeek();
+      return false;
+    }
+    const today = this.prayerDay(new Date());
+    const tomorrow = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1);
+    const loc = this.currentLocation || {};
+    const snap = (this.engine && this.engine.getDayPrayerSnapshot)
+      ? this.engine.getDayPrayerSnapshot(tomorrow, loc.lat, loc.lon)
+      : null;
+    const shifted = snap ? this.applyOffset(snap) : null;
+    if (!this._hasSixValidTimes(shifted)) return false;
+    this._tomorrowPreview = shifted;
+    this.peekTomorrow = true;
+    this._updateDayPeekUi();
+    this.renderDayRibbon();
+    return true;
+  }
+
+  exitTomorrowPeek() {
+    if (!this.peekTomorrow) return false;
+    this.peekTomorrow = false;
+    this._updateDayPeekUi();
+    this.renderDayRibbon();
+    return true;
   }
 
   // ==========================================
@@ -1037,6 +1114,10 @@ class TamVaktiApp {
       this._netRetryAt = t.getTime();
       this.refreshIfOffline();
     }
+    if (!this._healthCheckedAt || t.getTime() - this._healthCheckedAt >= 60000) {
+      this._healthCheckedAt = t.getTime();
+      this.renderScheduleHealth();
+    }
 
     if (this.currentTimes) {
       this.evaluateCurrentPrayer();
@@ -1074,6 +1155,8 @@ class TamVaktiApp {
 
   // Android fiziksel geri tuşu: açık modal/sekme varsa onu kapatır ve true döner
   handleBack() {
+    // Yarın önizlemesi açıksa geri tuşu önce bugüne döndürür.
+    if (this.peekTomorrow) { this.exitTomorrowPeek(); return true; }
     const isOpen = (id) => {
       const el = document.getElementById(id);
       return !!el && !el.classList.contains("hidden");
@@ -1393,11 +1476,12 @@ class TamVaktiApp {
     // 2. İlerleme çizgisi: mevcut vaktin ne kadarı geçti
     const totalDuration = Math.max(1, current.end.getTime() - current.start.getTime());
     const elapsed = Math.min(Math.max(0, now.getTime() - current.start.getTime()), totalDuration);
-    const pct = ((elapsed / totalDuration) * 100).toFixed(1);
+    const progressRatio = Math.min(1, Math.max(0, elapsed / totalDuration));
+    const progressTransform = `scaleX(${progressRatio.toFixed(4)})`;
 
     const setText = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
     const hPassed = document.getElementById("horizonPassedSegment");
-    if (hPassed) hPassed.style.width = `${pct}%`;
+    if (hPassed) hPassed.style.transform = progressTransform;
     setText("horizonStartName", current.name);
     setText("horizonStartTime", current.startTimeStr || this.currentTimes[current.key] || "--:--");
     setText("horizonEndName", current.nextName);
@@ -1474,7 +1558,7 @@ class TamVaktiApp {
 
     // Sade / Odak modu ince ilerleme çizgisi ve tek satır kerahat hapı
     const fBar = document.getElementById("focusProgressBar");
-    if (fBar) fBar.style.width = `${pct}%`;
+    if (fBar) fBar.style.transform = progressTransform;
     const fZone = document.getElementById("focusKerahatZone");
     if (fZone) {
       if (zoneStart !== null) {
@@ -1807,7 +1891,7 @@ class TamVaktiApp {
       if (seq === this._monthlySeq) {
         if (sourceEl) sourceEl.textContent = "";
         if (hijriEl) hijriEl.textContent = "";
-        if (tableBody) tableBody.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-rose-300 font-sans text-xs">Hesaplama yapılamadı: ${this.escapeHtml(e && e.message ? e.message : String(e))}</td></tr>`;
+        if (tableBody) tableBody.innerHTML = `<tr><td colspan="7" class="py-6 px-4 text-center font-sans text-xs text-slate-200">Hesaplama yapılamadı. Bağlantınızı kontrol edip tekrar deneyin.<div class="mt-2"><button type="button" onclick="app.loadMonthlyData(false)" class="min-h-[44px] px-4 rounded-full bg-slate-800 border border-slate-500 text-slate-100 text-xs font-bold active:scale-95 transition-transform">Tekrar dene</button></div></td></tr>`;
       }
     }
   }
@@ -1940,7 +2024,11 @@ class TamVaktiApp {
           </button>`;
       }).join("") + `</div>`;
     } else if (!showCenter) {
-      html = `<div class="text-center py-10 text-slate-400 text-sm font-semibold">İlçe bulunamadı</div>`;
+      html = `<div class="text-center py-10 px-2">
+        <div class="text-sm font-bold text-slate-200">İlçe bulunamadı</div>
+        <div class="text-[11px] text-slate-400 mt-1">Farklı bir ilçe adı deneyin veya aramayı temizleyin.</div>
+        <button type="button" onclick="app.clearCitySearch()" class="mt-3 min-h-[44px] px-4 rounded-full bg-sky-500/20 border border-sky-400/40 text-sky-100 text-xs font-bold active:scale-95 transition-transform">Aramayı temizle</button>
+      </div>`;
     }
 
     listEl.innerHTML = html;
@@ -1987,9 +2075,10 @@ class TamVaktiApp {
             ` : ""}
           </div>`;
       }).join("") + `</div>` : `
-        <div class="text-center py-10">
-          <div class="text-sm font-bold text-slate-300">Sonuç bulunamadı</div>
-          <div class="text-[11px] text-slate-400 mt-1">Farklı bir il veya ilçe adı deneyin</div>
+        <div class="text-center py-10 px-2">
+          <div class="text-sm font-bold text-slate-200">Sonuç bulunamadı</div>
+          <div class="text-[11px] text-slate-400 mt-1">Farklı bir il veya ilçe adı deneyin veya aramayı temizleyin.</div>
+          <button type="button" onclick="app.clearCitySearch()" class="mt-3 min-h-[44px] px-4 rounded-full bg-sky-500/20 border border-sky-400/40 text-sky-100 text-xs font-bold active:scale-95 transition-transform">Aramayı temizle</button>
         </div>`;
       const countEl = document.getElementById("cityResultCount");
       if (countEl) countEl.textContent = `${results.length} sonuç bulundu`;
@@ -2959,6 +3048,56 @@ class TamVaktiApp {
   // ==========================================
   // İZİNLER (alarm, rahatsız etme, bildirim)
   // Sıradaki uyarı bilgisi, "Vakit uyarıları" satırının altında kısa gösterilir
+  renderScheduleHealth() {
+    const banner = document.getElementById("scheduleHealthBanner");
+    const textEl = document.getElementById("scheduleHealthText");
+    const actionEl = document.getElementById("scheduleHealthAction");
+    const hide = () => {
+      if (banner) banner.classList.add("hidden");
+      if (textEl) textEl.textContent = "";
+      if (actionEl) {
+        actionEl.classList.add("hidden");
+        actionEl.onclick = null;
+        if (typeof actionEl.removeAttribute === "function") actionEl.removeAttribute("onclick");
+      }
+      return null;
+    };
+    if (!banner) return null;
+    const bridge = window.AndroidBridge;
+    if (!bridge || typeof bridge.getScheduleInfo !== "function" || this.isPlaceholderOrPreviewLocation()) {
+      return hide();
+    }
+    let info = null;
+    try {
+      const raw = bridge.getScheduleInfo();
+      info = typeof raw === "string" ? JSON.parse(raw) : raw;
+    } catch (e) { info = null; }
+    if (!info || typeof info !== "object") return hide();
+    const perm = this.getPermissionState ? this.getPermissionState() : null;
+    const health = typeof evaluateScheduleHealth === "function"
+      ? evaluateScheduleHealth(info, perm, Date.now())
+      : null;
+    if (!health) return hide();
+    banner.classList.remove("hidden");
+    if (textEl) textEl.textContent = health.message || health.text || "";
+    if (actionEl) {
+      actionEl.classList.remove("hidden");
+      actionEl.textContent = health.actionLabel || "Alarmları yenile";
+      actionEl.onclick = (event) => {
+        if (event && typeof event.preventDefault === "function") event.preventDefault();
+        this.handleScheduleHealthAction(health.action);
+      };
+    }
+    return health;
+  }
+
+  handleScheduleHealthAction(action) {
+    if (action === "resync") return this.resyncAlarms();
+    if (action === "open_notifications") return this.fixPermission("notif");
+    if (action === "open_exact") return this.fixPermission("exact");
+    return null;
+  }
+
   refreshAlarmInfo() {
     const el = document.getElementById("settingsAlertsDesc");
     if (!el) return;
@@ -3011,9 +3150,10 @@ class TamVaktiApp {
     if (this.autoSilent && !p.dnd) missing++;
     const sumChip = document.getElementById("permSummaryChip");
     if (sumChip) {
-      sumChip.textContent = missing === 0 ? "✓ Tümü hazır" : `${missing} izin eksik`;
+      sumChip.textContent = missing === 0 ? "Tümü hazır" : `${missing} izin eksik`;
       sumChip.className = "text-[13px] font-semibold " + (missing === 0 ? "text-sky-300" : "text-amber-300");
     }
+    this.renderScheduleHealth();
   }
 
   // Üreticiye özel adımlar (yalnızca arka planda uygulama öldürmesiyle bilinen markalarda gösterilir)
@@ -3021,7 +3161,7 @@ class TamVaktiApp {
     const m = String(mfr || "");
     if (/xiaomi|redmi|poco/.test(m)) return { name: "Xiaomi / Redmi / POCO", steps: [
       "“Otomatik başlat”: Ayarlar > Uygulamalar > İzinler > Otomatik başlat listesinde Tam Vakti'ni açın (düğme bu listeyi doğrudan açar; açılmazsa bu yolu elle izleyin).",
-      "UYGULAMAYI KİLİTLEYİN (en önemlisi): Güvenlik > Hız artır > ⚙ > “Uygulamaları kilitle” listesinde Tam Vakti'ni açın (düğme Güvenlik uygulamasını açar, oradan bu yolu izleyin). Ya da son uygulamalar ekranında Tam Vakti kartına basılı tutup kilit simgesine dokunun.",
+      "UYGULAMAYI KİLİTLEYİN (en önemlisi): Güvenlik > Hız artır > Ayarlar > “Uygulamaları kilitle” listesinde Tam Vakti'ni açın (düğme Güvenlik uygulamasını açar, oradan bu yolu izleyin). Ya da son uygulamalar ekranında Tam Vakti kartına basılı tutup kilit simgesine dokunun.",
       "“İzin sayfası”: “Kilit ekranında göster” ve “Arka planda açılır pencere” anahtarlarını açın (tam ekran bildirim için).",
       "“Pil ayarı”: “Kısıtlama yok” seçin (Pil tasarrufu kapalı).",
       "“Bildirim kanalı”: Vakit bildirimlerinde “Kilit ekranında göster” ve “Yüzen bildirim” açık olsun."] };
@@ -3055,7 +3195,7 @@ class TamVaktiApp {
     const xiaomi = /xiaomi|redmi|poco/.test(String(mfr));
     const opts = [];
     if (xiaomi) opts.push({ value: "auto", label: "1. Otomatik başlat", desc: "Uygulama listesinde Tam Vakti'ni açın" });
-    if (xiaomi) opts.push({ value: "lock", label: "2. Uygulamayı kilitle", desc: "Güvenlik uygulaması: Hız artır > ⚙ > Uygulamaları kilitle" });
+    if (xiaomi) opts.push({ value: "lock", label: "2. Uygulamayı kilitle", desc: "Güvenlik uygulaması: Hız artır > Ayarlar > Uygulamaları kilitle" });
     opts.push({ value: "perm", label: xiaomi ? "3. İzin sayfası" : "Ayarları aç", desc: xiaomi ? "Kilit ekranında göster, arka planda açılır pencere" : "Otomatik başlatma / izin sayfası" });
     if (xiaomi) opts.push({ value: "batt", label: "4. Pil ayarı (Kısıtlama yok)", desc: "Xiaomi pil tasarrufu sayfası" });
     if (xiaomi) opts.push({ value: "chan", label: "5. Bildirim kanalı ayarı", desc: "Kilit ekranı ve yüzen bildirim" });
@@ -3070,7 +3210,7 @@ class TamVaktiApp {
       else if (v === "auto") ok = !!(b.openOemSettings && b.openOemSettings(2));
       else if (v === "lock") {
         ok = !!(b.openOemSettings && b.openOemSettings(3));
-        if (ok) { this.showToast("Hız artır > ⚙ > Uygulamaları kilitle: Tam Vakti'ni açın", "🔒", 6000); return; }
+        if (ok) { this.showToast("Hız artır > Ayarlar > Uygulamaları kilitle: Tam Vakti'ni açın", "🔒", 6000); return; }
         this.showToast("Güvenlik uygulaması açılamadı: Son uygulamalar ekranında Tam Vakti kartını kilitleyin", "🔒", 6000);
         return;
       }
@@ -3211,11 +3351,11 @@ class TamVaktiApp {
       if (!plan) throw new Error("Alarm planı eksik veya geçersiz");
       bridge.syncSchedule(JSON.stringify(plan));
       this._planOffline = planOffline;
+      setTimeout(() => this.renderScheduleHealth(), 900);
       return true;
     } catch (e) {
       if (seq === this._syncSeq) {
         this._planOffline = requestedMonth;
-        console.warn("Alarm senkronizasyonu başarısız:", e);
       }
       return false;
     }
@@ -3792,7 +3932,7 @@ class TamVaktiApp {
           localStorage.removeItem("tamvakti_update_dismissed");
         } catch (e) {}
         this.renderUpdateIndicators();
-        if (statusEl) statusEl.textContent = "✓ Sürüm güncel";
+        if (statusEl) statusEl.textContent = "Sürüm güncel";
 
         if (!silent) {
           this.showToast("Uygulamanız zaten en güncel sürümde (" + this.currentVersion + ").", "✓");
@@ -3802,7 +3942,7 @@ class TamVaktiApp {
       // İnternet yoksa / hata varsa sessizce geç (bilinen güncelleme rozeti kalır)
       if (!silent) {
         if (this.updateInfo) this.renderUpdateIndicators();
-        else if (statusEl) statusEl.textContent = "Denetlenemedi";
+        else if (statusEl) statusEl.innerHTML = 'Denetlenemedi · <button type="button" onclick="app.checkForUpdates(false)" class="underline font-bold text-sky-300 min-h-[44px] px-1">Tekrar dene</button>';
         this.showToast("Güncelleme kontrolü yapılamadı. İnternet bağlantınızı kontrol ediniz.", "⚠️");
       }
     } finally {
@@ -3903,16 +4043,18 @@ class TamVaktiApp {
     const modalBtn = document.getElementById("modalBtnStartUpdate");
 
     const txt = statusText || `İndiriliyor... %${percent}`;
-    if (bar) bar.style.width = `${percent}%`;
+    const pctNum = Math.min(100, Math.max(0, Number(percent) || 0));
+    const barTransform = `scaleX(${(pctNum / 100).toFixed(4)})`;
+    if (bar) bar.style.transform = barTransform;
     if (status) status.textContent = txt;
-    if (modalBar) modalBar.style.width = `${percent}%`;
+    if (modalBar) modalBar.style.transform = barTransform;
     if (modalStatus) modalStatus.textContent = txt;
 
     if (percent >= 100) {
       this.isDownloadingUpdate = false;
       this._updateDownloaded = true;
       this._updateInstallerLaunched = true;
-      const finishText = `<span>📦</span><span>Paket Yükleyici Başlatılıyor...</span>`;
+      const finishText = `<span>Paket Yükleyici Başlatılıyor...</span>`;
       if (btn) btn.innerHTML = finishText;
       if (modalBtn) modalBtn.innerHTML = finishText;
 
@@ -3945,7 +4087,7 @@ class TamVaktiApp {
 
     if (btn) {
       btn.classList.remove("opacity-50", "pointer-events-none");
-      btn.innerHTML = `<span>🔄</span><span>Tekrar Dene</span>`;
+      btn.innerHTML = `<span>Tekrar Dene</span>`;
     }
     if (modalBtn) {
       modalBtn.classList.remove("opacity-50", "pointer-events-none");
@@ -4234,14 +4376,14 @@ class TamVaktiApp {
   renderOnboardingSummary(p) {
     const box = document.getElementById("obSummary");
     if (!box) return;
-    const rows = [["📍 Konum", this.hasChosenLocation() ? this.shortPlaceName() : "Seçilmedi", this.hasChosenLocation() ? "ok" : "bad"]];
+    const rows = [["Konum", this.hasChosenLocation() ? this.shortPlaceName() : "Seçilmedi", this.hasChosenLocation() ? "ok" : "bad"]];
     let missing = false;
     if (p) {
       const add = (label, ok) => { rows.push([label, ok ? "Verildi" : "Kapalı", ok ? "ok" : "bad"]); if (!ok) missing = true; };
-      add("🔔 Bildirimler", p.notif);
-      add("⏰ Tam zamanında uyarı", p.exact);
-      add("🔋 Pil kısıtlaması yok", p.battery);
-      if (this.autoSilent) add("📵 Sessize alma erişimi", p.dnd);
+      add("Bildirimler", p.notif);
+      add("Tam zamanında uyarı", p.exact);
+      add("Pil kısıtlaması yok", p.battery);
+      if (this.autoSilent) add("Sessize alma erişimi", p.dnd);
     }
     box.innerHTML = "";
     rows.forEach(([label, val, st]) => {
