@@ -110,3 +110,47 @@ function buildAlarmPlan({
     city, ongoing, fullscreen, tone, notifMode: mode, kerahatMinutes, keepScreenSec, autoCloseMin, prayers, events
   };
 }
+
+
+// Kurulu alarm planının sağlığını değerlendirir. Saf fonksiyon: her şey yolundaysa null döner.
+// Öncelik sırası: kalan ufuk <= 3 gün (low_horizon) > bildirim/kanal kapalı (notif_off) > tam zamanlı alarm kapalı (exact_off).
+function evaluateScheduleHealth(scheduleInfo, permState, nowMs) {
+  const now = Number.isFinite(nowMs) ? nowMs : Date.now();
+  const info = scheduleInfo && typeof scheduleInfo === "object" ? scheduleInfo : {};
+  const perm = permState && typeof permState === "object" ? permState : {};
+  const DAY = 86400000;
+
+  const lastT = Number(info.lastT);
+  const count = Number(info.count);
+  const hasHorizon = Number.isFinite(lastT) && lastT > 0;
+  const remainingDays = hasHorizon ? (lastT - now) / DAY : -Infinity;
+  const noSchedule = (info === null || scheduleInfo === null) ||
+    (Number.isFinite(count) && count <= 0);
+  if (noSchedule || !hasHorizon || remainingDays <= 3) {
+    return {
+      code: "low_horizon", reason: "low_horizon", type: "low_horizon",
+      message: "Alarm planı 3 gün içinde bitiyor.", text: "Alarm planı 3 gün içinde bitiyor.", summary: "Alarm planı 3 gün içinde bitiyor.",
+      action: "resync", actionType: "resync", actionLabel: "Alarmları yenile"
+    };
+  }
+  if (perm.notif === false || perm.chan === false) {
+    return {
+      code: "notif_off", reason: "notif_off", type: "notif_off",
+      message: "Vakit bildirimleri kapalı.", text: "Vakit bildirimleri kapalı.", summary: "Vakit bildirimleri kapalı.",
+      action: "open_notifications", actionType: "open_notifications", actionLabel: "İzni aç"
+    };
+  }
+  const exactOff = perm.exact === false || (perm.exact === undefined && info.exact === false);
+  if (exactOff) {
+    return {
+      code: "exact_off", reason: "exact_off", type: "exact_off",
+      message: "Tam zamanlı uyarılar kapalı.", text: "Tam zamanlı uyarılar kapalı.", summary: "Tam zamanlı uyarılar kapalı.",
+      action: "open_exact", actionType: "open_exact", actionLabel: "İzni aç"
+    };
+  }
+  return null;
+}
+
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = { scheduleDayKey, buildAlarmPlan, evaluateScheduleHealth };
+}

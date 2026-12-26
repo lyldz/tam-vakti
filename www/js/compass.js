@@ -206,6 +206,31 @@ class QiblaCompass {
     this._attach();
   }
 
+  // "Sensörü yeniden dene": sayaçları sıfırla, sensör köprüsünü yeniden başlat,
+  // Kıble Saati hatırlatmasını koru ve kalibrasyon ekranından tekrar bekle.
+  retrySensor() {
+    this._noSensor = false;
+    this._hasData = false;
+    this._accuracy = -1;
+    this._goodSince = 0;
+    this._lowSince = 0;
+    this._lastUpdateTs = 0;
+    this._lastFrame = 0;
+    this._motion = 0;
+    this._skipped = false;
+    if (this._noSensorTimer) {
+      clearTimeout(this._noSensorTimer);
+      this._noSensorTimer = 0;
+    }
+    if (this.isListening) this.stopCompass();
+    this._startTs = performance.now();
+    this._calibStart = this._startTs;
+    this.startCompass();
+    // Kıble Saati bilgisi bu sıfırlamadan etkilenmez; tazelenerek korunur.
+    if (typeof this.updateSunPosition === "function") this.updateSunPosition();
+    return true;
+  }
+
   _attach() {
     this.isListening = true;
     this._pausedByVisibility = false;
@@ -215,7 +240,7 @@ class QiblaCompass {
         window.AndroidBridge.startCompass(this.userLat, this.userLon);
         label = "Donanım sensörü";
       } catch (error) {
-        console.warn("Kıble sensörü başlatılamadı:", error);
+        label = null;
       }
     } else if (window.DeviceOrientationEvent) {
       this._bindWebOrientation();
@@ -244,7 +269,7 @@ class QiblaCompass {
       try {
         window.AndroidBridge.stopCompass();
       } catch (error) {
-        console.warn("Kıble sensörü durdurulamadı:", error);
+        // sensör köprüsü zaten kapalı olabilir
       }
     }
     if (this._webHandler) {
@@ -416,7 +441,6 @@ class QiblaCompass {
     } catch (error) {
       this.stopCompass();
       this._setBadge("Pusula kullanılamıyor", "low");
-      console.warn("Kıble pusulası çizilemedi:", error);
       return;
     }
 

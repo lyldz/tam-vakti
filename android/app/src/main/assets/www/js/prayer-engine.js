@@ -281,7 +281,7 @@ class PrayerEngine {
         }
       }
     } catch (e) {
-      console.warn("Kıble saati hesaplanamadı:", e);
+      // Kıble saati bu tarihte hesaplanamadı; sessizce yok say.
     }
     return null;
   }
@@ -419,6 +419,63 @@ class PrayerEngine {
     } finally {
       if (id) clearTimeout(id);
     }
+  }
+
+  // Belirli bir günün 6 vaktini + tarih/hicri bilgisini anında (önbellek veya çevrimdışı hesap) döndürür.
+  // İsteğe bağlı `offsetDays` komşu günü (ör. +1 yarın) seçmek içindir.
+  getDayPrayerSnapshot(date, lat, lon, offsetDays = 0) {
+    let day;
+    if (date instanceof Date) {
+      day = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+    } else if (typeof date === "string" && /^\d{4}-\d{2}-\d{2}/.test(date)) {
+      const [y, m, d] = date.slice(0, 10).split("-").map(Number);
+      day = new Date(y, m - 1, d);
+    } else {
+      day = new Date();
+      day = new Date(day.getFullYear(), day.getMonth(), day.getDate());
+    }
+    if (Number.isNaN(day.getTime())) return null;
+    const shift = Number(offsetDays);
+    if (Number.isFinite(shift) && shift !== 0) day.setDate(day.getDate() + Math.trunc(shift));
+
+    const nLat = Number(lat), nLon = Number(lon);
+    if (!Number.isFinite(nLat) || !Number.isFinite(nLon)) return null;
+
+    const cached = this.getCachedPrayerTimes(day, nLat, nLon);
+    const raw = cached || this.calculateTimesOffline(day, nLat, nLon);
+    if (!raw || !hasValidPrayerTimes(raw)) return null;
+
+    let hijri = raw.hijri || null;
+    let hijriDay = raw.hijriDay || null;
+    if (!hijri || !hijriDay) {
+      try {
+        const parts = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', {
+          day: 'numeric', month: 'numeric', year: 'numeric'
+        }).formatToParts(day);
+        const hDay = (parts.find(p => p.type === 'day')?.value || '').replace(/\D/g, '');
+        const hMonthNum = parseInt(parts.find(p => p.type === 'month')?.value || '1', 10);
+        const hYear = (parts.find(p => p.type === 'year')?.value || '').replace(/\D/g, '');
+        const hMonth = HIJRI_MONTHS_TR[hMonthNum] || '';
+        if (hDay && hMonth) {
+          if (!hijriDay) hijriDay = `${hDay} ${hMonth}`;
+          if (!hijri) hijri = `${hDay} ${hMonth}${hYear ? ' ' + hYear : ''}`;
+        }
+      } catch (e) { /* hicri hesap desteklenmiyorsa boş kalır */ }
+    }
+
+    const dateStr = `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, '0')}-${String(day.getDate()).padStart(2, '0')}`;
+    return {
+      date: raw.date || dateStr,
+      imsak: raw.imsak,
+      gunes: raw.gunes,
+      ogle: raw.ogle,
+      ikindi: raw.ikindi,
+      aksam: raw.aksam,
+      yatsi: raw.yatsi,
+      hijriDay,
+      hijri,
+      source: raw.source || (cached ? 'cache' : 'offline-astronomical')
+    };
   }
 
   // Önbellekte bugüne ait kayıt varsa eşzamanlı döndür (açılışta gecikmesiz çizim için)

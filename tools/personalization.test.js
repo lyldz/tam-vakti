@@ -313,7 +313,7 @@ test('tek elle alt çubuk: 3 hedef >= 48px, net etiketler, ARIA ve üst çubukta
   app.evaluateCurrentPrayer = () => {};
   app.closeSettingsModal = () => {};
   app.loadMonthlyData = () => {};
-  app.compass = { stopCompass() {}, startCompass() {}, setTargetQibla() {}, setReducedMotion() {} };
+  app.compass = { stopCompass() {}, startCompass() {}, resumeCompass() {}, setTargetQibla() {}, setReducedMotion() {} };
   app.currentLocation = { name: 'Ankara/Çankaya', lat: 39.9, lon: 32.85 };
   app.engine = { calculateQibla: () => ({ angle: 156, distanceKm: 2000 }) };
 

@@ -10,6 +10,8 @@ Tam Vakti arayüzü yalnızca koyu temalarla çalışır: **Arctic koyu tema** (
 - **Dokunma alanı ve tek elle kullanım:** Etkileşimli her düğme en az **44×44px** (`--touch-min`), alttaki tek elle başparmak gezinme çubuğundaki 3 ana hedef (**Vakitler / Mod geçişi**, **Kıble**, **İmsakiye**) ise en az **48px** (`--thumb-min`) yüksekliğindedir.
 - **Hareket ve odak erişilebilirliği:** Klavye odağı yalnızca `:focus-visible` ile `--focus-ring` üzerinden gösterilir. `reducedMotion` (`tamvakti_reduced_motion`, varsayılan `false`) ayarı açıksa **veya** sistemde `prefers-reduced-motion: reduce` etkinse (`data-reduced-motion="true"`), tüm CSS animasyon/geçişleri en aza indirilir, JS yumuşak kaydırma/silinme efektleri kapatılır ve `compass.js` pusula rAF yumuşatması düşük gecikmeli doğrudan açı güncellemesine geçer.
 - **Sade dil ve içerik:** Uygulama yalnızca namaz vakitleri, kıble ve imsakiye sunar; reklam ve gereksiz süsleme eklenmez.
+- **Font sınırı:** En fazla 2 font ailesi kullanılır: **Plus Jakarta Sans** (arayüz) ve **JetBrains Mono** (sayısal değerler). Ek font ailesi yüklenmez; hiyerarşi ağırlık ve boyutla kurulur.
+- **Sade yüzey kuralı:** Sürekli görünen kartlar `bg-surface-card` / `bg-surface-elevated` ton farkı ve 1px kenarlıkla ayrılır; `backdrop-blur`, glow `drop-shadow` ve ağır gölgeler kullanılmaz. Birincil butonlar düz `bg-accent-strong` (`active:bg-accent-pressed`), gradyan kullanılmaz.
 
 ## 2. Merkezi Tasarım Token Tablosu
 
@@ -68,9 +70,9 @@ Tüm CSS değişkenleri [`www/css/style.css`](../www/css/style.css) dosyasındak
 
 | Token | Değer | Tailwind Sınıfı | Kullanım Yeri |
 |---|---|---|---|
-| `--accent` / `--accent-rgb` | `#38bdf8` / `56 189 248` | `to-accent` / `primary` | Ana camgöbeği vurgu, aktif vakit, kalibrasyon/hizalama, güncelleme noktası |
-| `--accent-strong` / `-rgb` | `#0ea5e9` / `14 165 233` | `from-accent-strong` | Dolu birincil düğme, aktif switch, hizalı kıble rozeti |
-| `--accent-pressed` / `-rgb` | `#0284c7` / `2 132 199` | `active:from-accent-pressed` | Birincil düğme basılı durumu, bugün rozeti gradyan başlangıcı |
+| `--accent` / `--accent-rgb` | `#38bdf8` / `56 189 248` | `bg-accent` / `primary` | Ana camgöbeği vurgu, aktif vakit, kalibrasyon/hizalama, güncelleme noktası |
+| `--accent-strong` / `-rgb` | `#0ea5e9` / `14 165 233` | `bg-accent-strong` | Düz birincil düğme, aktif switch, hizalı kıble rozeti |
+| `--accent-pressed` / `-rgb` | `#0284c7` / `2 132 199` | `active:bg-accent-pressed` | Birincil düğme basılı durumu, bugün rozeti |
 | `--accent-soft` | `#7dd3fc` | — | Geri sayım saniyesi, bilgi toast'ı, aktif güneş yayı etiketi, izin tamam rozeti |
 | `--accent-pale` | `#bae6fd` | — | Kıble yönlendirme rozeti (dönüş) metni |
 | `--accent-bright` | `#e0f2fe` | — | Güneş yayı aktif vakit saati |
@@ -113,16 +115,33 @@ Tüm AMOLED renk override'ları `www/css/style.css` içindeki tek `:root[data-th
 
 ## 3. Yüzey, Metin ve Durum Eşleşme Rehberi
 
-- **Ana Ekran:** Zemin `.arctic-radial-glow` (`--bg-radial`) üzerinde `bg-slate-900/70–90` cam kartlar; aktif vakit `--accent` ve `.vakit-nefes`, geri sayım `--text-strong` + saniye `--accent-soft`, kerahat `.kerahat-stripes` + amber/turuncu uyarı tonları.
-- **Kıble:** Panel `.mihrab-frame.qibla-panel` (`--bg-surface-mihrab`, `--border-mihrab`, `--radius-panel`); kalibrasyon çubukları `--bg-surface-control` → `--accent` / `--warning`; hizalanınca `.guide-aligned` (`--accent-strong` + `--text-inverse-accent`); eğim uyarısı `.qibla-warn`.
+- **Ana Ekran:** Zemin `.arctic-radial-glow` (`--bg-radial`) üzerinde `bg-surface-card` yüzeyler + 1px kenarlık (`--border-card`); `backdrop-blur` ve glow gölgeleri yoktur. Aktif vakit `.vakit-nefes` (statik 1px camgöbeği çerçeve + hafif opacity nefesi), geri sayım `--text-strong` + saniye `--accent-soft`, kerahat `.kerahat-stripes` + amber/turuncu uyarı tonları. İlerleme çubukları `origin-left` + `scaleX` (`transition-transform`) ile yalnızca transform animasyonu yapar.
+- **Kıble:** Panel `.mihrab-frame.qibla-panel` (`--bg-surface`, 1px `--border-mihrab`, `--radius-panel`); kalibrasyon çubukları `--bg-surface-control` → `--accent` / `--warning`; hizalanınca `.guide-aligned` (`--accent-strong` + `--text-inverse-accent`); eğim uyarısı `.qibla-warn`.
 - **İmsakiye:** Tam ekran `--bg-deep`, yapışkan üst bar `--bg-surface-bar-deep`, tablo başlığı `--bg-surface-elevated` + `--accent`, normal satırlar `--text-secondary` (çift satır `--bg-surface-row-alt`), Cuma satırı `--warning-bg-subtle` + `--warning-soft`, bugünkü satır `--accent` çerçeve + `--text-strong` + `.monthly-today-badge` (`--text-inverse`).
-- **Ayarlar & Modallar / Alt Sayfalar:** Tam ekran modallar `bg-surface` (`--bg-base`), kartlar ve alt sayfalar `bg-surface-card` (`--bg-surface`), modal perdesi `--bg-overlay` (`backdrop-filter: blur(6px)`), alt toast / GPS kartı `bg-surface-toast/95`.
+- **Ayarlar & Modallar / Alt Sayfalar:** Tam ekran modallar `bg-surface` (`--bg-base`), kartlar ve alt sayfalar `bg-surface-card` (`--bg-surface`), modal perdesi `--bg-overlay` (bulanıklık yok, 200 ms opacity + panel senkron girişi), alt toast / GPS kartı `bg-surface-toast/95`.
+- **Onboarding:** Birincil butonlar düz `bg-accent-strong` / `active:bg-accent-pressed`; gradyan, glow ve `animate-pulse` süs objeleri yoktur.
 - **Anahtarlar (Switch):** Tüm 17 anahtar ortak `.arctic-switch` sınıfını ve `--switch-*` token'larını kullanır; ayrı ayrı renk sınıfı yazılmaz.
-- **Tek Elle Alt Gezinme Çubuğu (`#bottomThumbNav`):** Alt başparmak alanında 3 hedef (**Vakitler / Mod geçişi**, **Kıble**, **İmsakiye**) sunar; her biri `min-height: var(--thumb-min)` (≥ 48px), net Türkçe etiketli ve dinamik `aria-current` / `aria-pressed` durumludur.
+- **Tek Elle Alt Gezinme Çubuğu (`#bottomThumbNav`):** Alt başparmak alanında 3 hedef (**Vakitler / Mod geçişi**, **Kıble**, **İmsakiye**) sunar; her biri `min-height: var(--thumb-min)` (≥ 48px), net Türkçe etiketli ve dinamik `aria-current` / `aria-pressed` durumludur. Aktif sekme göstergesi 180 ms `transform` + `opacity` geçişiyle çalışır.
+
+### Mikro-Animasyon Bütçesi (100–300 ms)
+
+Tüm geçişler yalnızca `transform` ve `opacity` kullanır; süre 300 ms'i geçmez, `width`/`height`/`box-shadow`/`filter` animasyonu yoktur. `prefers-reduced-motion: reduce` veya `data-reduced-motion="true"` altında hareket ve ölçek kapanır, gerekirse çok hafif opacity geçişi kalır.
+
+| Etkileşim | Süre | Easing | Özellik |
+|---|---|---|---|
+| Buton / kart basma tepkisi (`scale(0.97)`) | 120 ms | `cubic-bezier(0.2, 0.8, 0.2, 1)` | `transform` |
+| Anahtar / switch thumb + iz rengi | 150 ms | `ease` / `cubic-bezier(0.2, 0.8, 0.2, 1)` | `transform`, `background-color` |
+| Alt çubuk aktif sekme göstergesi | 180 ms | `cubic-bezier(0.2, 0.8, 0.2, 1)` | `transform`, `opacity` |
+| Toast / GPS kartı girişi | 220 ms | `cubic-bezier(0.2, 0.8, 0.2, 1)` | `transform`, `opacity` |
+| Toast / GPS kartı çıkışı | 180 ms | `cubic-bezier(0.4, 0, 1, 1)` | `transform`, `opacity` |
+| Modal / alt sayfa scrim + panel | 200 ms | `cubic-bezier(0.2, 0.8, 0.2, 1)` | `transform`, `opacity` |
+| İlerleme çubukları (`scaleX`) | 200 ms | `cubic-bezier(0.2, 0.8, 0.2, 1)` | `transform` |
+| Sayfa / adım geçişi | 280 ms | `cubic-bezier(0.2, 0.8, 0.2, 1)` | `transform`, `opacity` |
+| Onboarding nokta göstergesi | 200 ms | `cubic-bezier(0.2, 0.8, 0.2, 1)` | `transform` |
 
 ## 4. Katkı Kuralları
 
-1. **Sabit hex yazma:** `www/css/style.css` kurallarında (`:root` ve `:root[data-theme="amoled"]` token blokları dışı), `www/index.html` ve `www/js/*.js` arayüz sınıflarında dağınık `#...` veya `bg-[#...]` / `from-[#...]` kullanma; `:root` token'larını (`var(--...)`) veya `tailwind.config.js` üzerindeki karşılıklarını (`bg-surface`, `bg-surface-card`, `bg-surface-deep`, `bg-surface-elevated`, `bg-surface-toast`, `from-accent-strong`, `to-accent`) kullan.
+1. **Sabit hex yazma:** `www/css/style.css` kurallarında (`:root` ve `:root[data-theme="amoled"]` token blokları dışı), `www/index.html` ve `www/js/*.js` arayüz sınıflarında dağınık `#...` veya `bg-[#...]` / `from-[#...]` kullanma; `:root` token'larını (`var(--...)`) veya `tailwind.config.js` üzerindeki karşılıklarını (`bg-surface`, `bg-surface-card`, `bg-surface-deep`, `bg-surface-elevated`, `bg-surface-toast`, `bg-accent-strong`, `active:bg-accent-pressed`) kullan.
 2. **Tailwind çıktısını elle düzenleme:** `www/css/tailwind.css` otomatik üretilir. Sınıf veya `tools/tailwind.config.js` değişince `npm --prefix tools run css` çalıştır (`tools/css.test.js` bunu doğrular).
 3. **Web kopyasını eşitle:** `www/` altındaki her değişiklikten sonra `cp -r www/. android/app/src/main/assets/www/` çalıştır ve `diff -rq www android/app/src/main/assets/www` ile 0 fark doğrula.
 
