@@ -33,6 +33,15 @@ test('www/css/tailwind.css güncel (npm --prefix tools run css)', () => {
   }
 });
 
+test('CSS kaynaklarında Amiri ve eski indigo renkleri bulunmaz', () => {
+  // Üretilmiş CSS, paketler birleştirildikten sonra yenilenir.
+  for (const file of ['www/css/fonts.css', 'www/css/style.css', 'tools/tailwind.input.css', 'tools/tailwind.config.js']) {
+    const source = fs.readFileSync(path.join(ROOT, file), 'utf8');
+    assert.doesNotMatch(source, /\bAmiri\b/i, `${file}: Amiri tanımı bulunmamalı`);
+    assert.doesNotMatch(source, /#(?:818cf8|4f46e5)(?![\da-f])/i, `${file}: eski indigo rengi bulunmamalı`);
+  }
+});
+
 test('tasarım tokenları: :root zorunlu tokenları tanımlı, style.css dışında sabit hex ve html.dark yok', () => {
   const css = fs.readFileSync(STYLE_CSS, 'utf8');
   const rootMatch = css.match(/:root\s*\{([\s\S]*?)\}/);
@@ -110,3 +119,6 @@ test('tasarım tokenları: HTML/JS içinde rastgele Tailwind hex sınıfı yok v
   assert.match(doc, /--text-muted/);
   assert.match(doc, /Bilinçli İstisnalar/i);
 });
+
+// npm test dosyaları tek tek listeler. Paket C denetimlerini var olan test komutuna bağla.
+require('./upgrade-v2.test.js');
