@@ -657,7 +657,7 @@ class TamVaktiApp {
       const alertOff = !!(this.prayerAlerts && typeof this.isAlertOn === "function" && !this.isAlertOn(k));
       const label = `${names[k]} ${str}${alertOff ? ", uyarı kapalı" : ""}`;
       html += `
-        <g onclick="app.showPrayerDetail('${k}')" onkeydown="app.onSolarMarkKeydown(event, '${k}')" role="button" tabindex="0" data-prayer-key="${k}" aria-label="${label}" class="cursor-pointer solar-mark">
+        <g onclick="app.showPrayerDetail('${k}')" onkeydown="app.onSolarMarkKeydown(event, '${k}')" role="button" tabindex="0" data-prayer-key="${k}" aria-label="${label}"${active ? ' aria-current="time"' : ''} class="cursor-pointer solar-mark">
           <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${active ? 5 : 3.8}" fill="${fill}" stroke="#090e1a" stroke-width="1.5"/>
           <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="16" fill="transparent"/>
           <text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="${pl.anchor}" fill="${nameCol}" font-size="13.5" font-weight="${active ? 800 : 700}">${names[k]}</text>
@@ -747,9 +747,9 @@ class TamVaktiApp {
         nameColor = "text-sky-200 font-bold";
         timeColor = "text-white font-bold";
       } else if (isPassed) {
-        // geçen vakit: soluk ama okunur
+        // geçen vakit: soluk ama WCAG AA okunur
         box += " bg-slate-900/30 border-transparent";
-        nameColor = "text-slate-500 font-semibold";
+        nameColor = "text-slate-400 font-semibold";
         timeColor = "text-slate-400 font-semibold";
       } else {
         box += " bg-slate-800/60 border-slate-500/60";
@@ -760,13 +760,14 @@ class TamVaktiApp {
       const displayName = (item.key === "ogle" && this.isFriday) ? "Cuma" : item.name;
       const alertOff = !this.isAlertOn(item.key);
       const ariaLabel = `${displayName} ${timeVal}${alertOff ? ", uyarı kapalı" : ""}`;
+      const state = isCurrent ? "current" : isPassed ? "past" : "upcoming";
       // Yalnızca uyarısı kapalı vakitlerde köşede soluk sessiz zil ikonu (uyarı açık olan kutular tertemiz kalır)
       const mutedIcon = alertOff
-        ? '<svg class="w-3 h-3 text-slate-500/75 absolute top-1.5 right-2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13.73 21a2 2 0 01-3.46 0M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M3 3l18 18"/></svg>'
+        ? '<svg class="w-3 h-3 text-slate-400 absolute top-1.5 right-2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13.73 21a2 2 0 01-3.46 0M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M3 3l18 18"/></svg>'
         : '';
 
       return `
-        <button type="button" onclick="app.showPrayerDetail('${item.key}')" class="${box} cursor-pointer active:scale-95" title="${displayName}: ${timeVal}" aria-label="${ariaLabel}">
+        <button type="button" onclick="app.showPrayerDetail('${item.key}')" data-state="${state}"${isCurrent ? ' aria-current="time"' : ''} class="${box} cursor-pointer active:scale-95" title="${displayName}: ${timeVal}" aria-label="${ariaLabel}">
           ${mutedIcon}
           <span class="text-[15px] ${nameColor}">${displayName}</span>
           <span class="text-[22px] leading-tight font-mono mt-0.5 ${timeColor}">${timeVal}</span>
@@ -1416,6 +1417,7 @@ class TamVaktiApp {
       if (headerQiblaBtn) {
         headerQiblaBtn.classList.remove("text-sky-400", "border-sky-400/80", "bg-sky-500/25");
         headerQiblaBtn.classList.add("text-slate-300");
+        headerQiblaBtn.setAttribute("aria-pressed", "false");
       }
       if (this.compass) {
         this.compass.stopCompass();
@@ -1428,6 +1430,7 @@ class TamVaktiApp {
       if (headerQiblaBtn) {
         headerQiblaBtn.classList.add("text-sky-400", "border-sky-400/80", "bg-sky-500/25");
         headerQiblaBtn.classList.remove("text-slate-300");
+        headerQiblaBtn.setAttribute("aria-pressed", "true");
       }
 
       if (this.compass) {
@@ -1571,19 +1574,19 @@ class TamVaktiApp {
         const shifted = this.applyOffset(d0);
         const d = { ...d0, ...shifted, isToday: d0.dateStr ? d0.dateStr === todayStr : d0.isToday };
         const rowClass = d.isToday ? 'monthly-row-today' : (d.isFriday ? 'monthly-row-friday' : '');
-        const rowId = d.isToday ? 'id="monthlyRow-today"' : '';
+        const todayAttr = d.isToday ? 'id="monthlyRow-today" aria-current="date"' : '';
         const todayBadge = d.isToday ? '<span class="monthly-today-badge">Bugün</span>' : '';
         const friDot = d.isFriday && !d.isToday ? ' •' : '';
-        const hSub = (this.showHijriDate && d.hijriDay) ? `<span class="block text-[9.5px] font-medium text-slate-400/80 leading-tight mt-0.5">${this.escapeHtml(shortHijri(d.hijriDay))}</span>` : '';
+        const hSub = (this.showHijriDate && d.hijriDay) ? `<span class="block text-[11px] font-medium text-slate-400 leading-tight mt-0.5">${this.escapeHtml(shortHijri(d.hijriDay))}</span>` : '';
         const tdCls = (k, extra = "") => (d.isToday && nextKey === k)
           ? `py-2 px-1 ${extra} text-sky-300 font-extrabold`
           : `py-2 px-1 ${extra}`;
 
         return `
-          <tr ${rowId} class="${rowClass} hover:bg-slate-800/60 transition-colors">
+          <tr ${todayAttr} class="${rowClass} hover:bg-slate-800/60 transition-colors">
             <td class="py-2 px-1.5 text-left pl-3 font-sans">
               <span class="font-extrabold">${d.day}</span>
-              <span class="text-[10px] opacity-75 font-semibold ml-0.5">${d.dayOfWeekShort}${friDot}</span>
+              <span class="text-[11px] opacity-90 font-semibold ml-0.5">${d.dayOfWeekShort}${friDot}</span>
               ${todayBadge}
               ${hSub}
             </td>
@@ -1608,7 +1611,7 @@ class TamVaktiApp {
       }
     } catch (e) {
       if (seq === this._monthlySeq && tableBody) {
-        tableBody.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-rose-500 font-sans text-xs">Hesaplama yapılamadı: ${this.escapeHtml(e && e.message ? e.message : String(e))}</td></tr>`;
+        tableBody.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-rose-300 font-sans text-xs">Hesaplama yapılamadı: ${this.escapeHtml(e && e.message ? e.message : String(e))}</td></tr>`;
       }
     }
   }
@@ -1640,9 +1643,9 @@ class TamVaktiApp {
       const label = esc(this.shortPlaceName(r.name));
       const isCur = this.currentLocation && this.currentLocation.name === r.name;
       return `
-        <button onclick="app.selectRecentLocation(${idx})"
-                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[12px] font-semibold border transition-all active:scale-95 cursor-pointer ${isCur ? "bg-sky-500/20 border-sky-400/50 text-sky-200" : "bg-[#0d1527] border-slate-700/70 text-slate-200 hover:border-sky-400/40"}">
-          <span class="w-1.5 h-1.5 rounded-full ${isCur ? "bg-sky-400" : "bg-slate-500"}"></span>
+        <button type="button" onclick="app.selectRecentLocation(${idx})" aria-pressed="${isCur ? "true" : "false"}"
+                class="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[40px] touch-target rounded-full text-[12px] font-semibold border transition-all active:scale-95 cursor-pointer ${isCur ? "bg-sky-500/20 border-sky-400/50 text-sky-200" : "bg-[#0d1527] border-slate-700/70 text-slate-200 hover:border-sky-400/40"}">
+          <span class="w-1.5 h-1.5 rounded-full ${isCur ? "bg-sky-400" : "bg-slate-400"}" aria-hidden="true"></span>
           <span>${label}</span>
         </button>`;
     }).join("");
@@ -1781,16 +1784,16 @@ class TamVaktiApp {
                 <span class="block text-[14px] font-bold text-slate-100 truncate">${r.label}</span>
                 <span class="block text-[11px] text-slate-400 truncate">${r.sub}</span>
               </span>
-              <svg class="w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+              <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
             </button>
             ${r.hasDistricts ? `
-              <button onclick="app.openCityDistricts(${r.cityId})" class="px-3 py-3 rounded-2xl bg-sky-500/10 border border-sky-400/25 text-sky-300 text-[11px] font-bold shrink-0 active:scale-95 cursor-pointer">İlçeler</button>
+              <button type="button" onclick="app.openCityDistricts(${r.cityId})" class="px-3 py-3 min-h-[44px] min-w-[44px] rounded-2xl bg-sky-500/10 border border-sky-400/25 text-sky-300 text-[11px] font-bold shrink-0 active:scale-95 cursor-pointer">İlçeler</button>
             ` : ""}
           </div>`;
       }).join("") + `</div>` : `
         <div class="text-center py-10">
-          <div class="text-sm font-bold text-slate-400">Sonuç bulunamadı</div>
-          <div class="text-[11px] text-slate-500 mt-1">Farklı bir il veya ilçe adı deneyin</div>
+          <div class="text-sm font-bold text-slate-300">Sonuç bulunamadı</div>
+          <div class="text-[11px] text-slate-400 mt-1">Farklı bir il veya ilçe adı deneyin</div>
         </div>`;
       const countEl = document.getElementById("cityResultCount");
       if (countEl) countEl.textContent = `${results.length} sonuç bulundu`;
@@ -1802,12 +1805,12 @@ class TamVaktiApp {
       const plate = String(c.id).padStart(2, "0");
       const distCount = (c.districts || []).length;
       return `
-        <button onclick="app.openCityDistricts(${c.id})"
+        <button type="button" onclick="app.openCityDistricts(${c.id})"
                 class="px-3 py-3 rounded-2xl bg-[#0d1527] border border-sky-400/15 hover:border-sky-400/45 flex items-center gap-2.5 text-left active:scale-95 transition-all cursor-pointer">
           <span class="w-7 h-7 rounded-xl bg-sky-500/12 border border-sky-400/20 text-sky-300 font-mono text-[11px] font-bold flex items-center justify-center shrink-0">${plate}</span>
           <span class="min-w-0">
             <span class="block text-[13.5px] font-bold text-slate-100 truncate">${c.name}</span>
-            <span class="block text-[10.5px] text-slate-400">${distCount} ilçe</span>
+            <span class="block text-[11px] text-slate-400">${distCount} ilçe</span>
           </span>
         </button>`;
     }).join("") + `</div>`;
@@ -2133,9 +2136,11 @@ class TamVaktiApp {
   togglePermPanel() {
     const panel = document.getElementById("permListPanel");
     const chev = document.getElementById("permSummaryChevron");
+    const btn = document.getElementById("permToggleBtn");
     if (!panel) return;
     const closed = panel.classList.toggle("hidden");
     if (chev) chev.classList.toggle("rotate-180", !closed);
+    if (btn) btn.setAttribute("aria-expanded", String(!closed));
   }
 
   // ==========================================
@@ -2148,6 +2153,8 @@ class TamVaktiApp {
     if (view) view.dataset.mode = mode;
     const txt = document.getElementById("homeModeToggleText");
     if (txt) txt.textContent = mode === "focus" ? "Tüm vakitler & detay" : "Sade görünüm";
+    const toggleBtn = document.getElementById("homeModeToggleBtn");
+    if (toggleBtn) toggleBtn.setAttribute("aria-pressed", mode === "focus" ? "true" : "false");
     const sVal = document.getElementById("settingsHomeModeValue");
     if (sVal) sVal.textContent = mode === "focus" ? "Sade" : "Detay";
     const hint = document.getElementById("homeModeHint");
@@ -2898,14 +2905,18 @@ class TamVaktiApp {
     set("choiceNote", note || "");
     const list = document.getElementById("choiceList");
     if (!list) return;
+    const isSelect = current !== null;
+    if (isSelect) list.setAttribute("role", "radiogroup");
+    else if (typeof list.removeAttribute === "function") list.removeAttribute("role");
     list.innerHTML = options.map((o, i) => {
-      const on = current !== null && String(o.value) === String(current);
+      const on = isSelect && String(o.value) === String(current);
       const safeLabel = this.escapeHtml(o.label);
       const safeDesc = o.desc ? this.escapeHtml(o.desc) : "";
+      const roleAttrs = isSelect ? ` role="radio" aria-checked="${on ? "true" : "false"}"` : "";
       return `
         <div class="flex items-center gap-2">
-          <button onclick="app.pickChoice(${i})" class="flex-1 min-w-0 flex items-center gap-3 px-3 py-3 rounded-2xl text-left border ${on ? "bg-sky-400/15 border-sky-400/40" : "bg-slate-800/40 border-transparent"}">
-            ${current === null ? "" : `<span class="w-4 h-4 rounded-full border-2 shrink-0 ${on ? "border-sky-400 bg-sky-400" : "border-slate-500"}"></span>`}
+          <button type="button" onclick="app.pickChoice(${i})"${roleAttrs} class="flex-1 min-w-0 min-h-[44px] flex items-center gap-3 px-3 py-3 rounded-2xl text-left border ${on ? "bg-sky-400/15 border-sky-400/40" : "bg-slate-800/40 border-transparent"}">
+            ${isSelect ? `<span class="w-4 h-4 rounded-full border-2 shrink-0 ${on ? "border-sky-400 bg-sky-400" : "border-slate-500"}" aria-hidden="true"></span>` : ""}
             <span class="min-w-0">
               <span class="block text-[14px] font-semibold text-slate-100">${safeLabel}</span>
               ${safeDesc ? `<span class="block text-[12px] text-slate-400">${safeDesc}</span>` : ""}
@@ -3589,10 +3600,14 @@ class TamVaktiApp {
     const dots = document.getElementById("onboardingDotsBar");
     if (dots) {
       dots.innerHTML = "";
+      const total = this._obSteps.length;
       this._obSteps.forEach((key, i) => {
         const b = document.createElement("button");
+        b.type = "button";
         b.className = "onboarding-dot";
-        b.title = `Adım ${i + 1}`;
+        const label = `Adım ${i + 1} / ${total}`;
+        b.title = label;
+        b.setAttribute("aria-label", label);
         b.onclick = () => this.goToOnboardingStep(i + 1);
         dots.appendChild(b);
       });
@@ -3714,8 +3729,16 @@ class TamVaktiApp {
       if (obTemkin) obTemkin.textContent = this.timeOffsetMin ? this.offsetLabel() : "Kapalı";
     }
 
+    const modal = document.getElementById("onboardingModal");
+    if (modal) modal.setAttribute("aria-labelledby", `obHeading-${key}`);
+
     const dots = document.querySelectorAll("#onboardingDotsBar .onboarding-dot");
-    dots.forEach((dot, i) => dot.classList.toggle("active", i + 1 === idx));
+    dots.forEach((dot, i) => {
+      const isCur = i + 1 === idx;
+      dot.classList.toggle("active", isCur);
+      if (isCur) dot.setAttribute("aria-current", "step");
+      else if (typeof dot.removeAttribute === "function") dot.removeAttribute("aria-current");
+    });
 
     this.updateOnboardingLocationDisplay();
     this.refreshOnboardingPermissions();

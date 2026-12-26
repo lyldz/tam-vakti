@@ -15,8 +15,8 @@ function load(now = '2027-06-21T12:00:00', extra = {}) {
   const el = () => {
     const classes = new Set();
     return {
-      style: { setProperty() {} }, textContent: '', innerHTML: '', checked: false,
-      setAttribute(k, v) { this[k] = v; },
+      style: { setProperty() {} }, dataset: {}, textContent: '', innerHTML: '', checked: false,
+      setAttribute(k, v) { this[k] = v; }, removeAttribute(k) { delete this[k]; },
       appendChild() {}, append() {}, querySelector: () => null,
       classList: {
         add: c => classes.add(c), remove: c => classes.delete(c), contains: c => classes.has(c),
@@ -101,7 +101,7 @@ test('imsaktan önce bugünün hiçbir vakti geçmiş ya da aktif görünmez', (
   const { app, els } = load('2027-06-21T01:00:00');
   Object.assign(app, { currentTimes: TIMES, activePrayerKey: 'yatsi', isAlertOn: () => true });
   app.renderDayRibbon();
-  assert.ok(!els.dayTimesRibbon.innerHTML.includes('text-slate-500'), 'geçmiş kutu var');
+  assert.ok(!els.dayTimesRibbon.innerHTML.includes('data-state="past"'), 'geçmiş kutu var');
   assert.ok(!els.dayTimesRibbon.innerHTML.includes('vakit-nefes'), 'ileriki yatsı aktif görünüyor');
 });
 
@@ -535,9 +535,86 @@ test('ayarlar penceresi diyalog rolünde; yakınlaştırma açık', () => {
   const settings = html.match(/<div id="settingsModal"[^>]*>/)[0];
   assert.match(settings, /role="dialog"/);
   assert.match(settings, /aria-modal="true"/);
-  assert.match(settings, /aria-label="[^"]+"/);
+  assert.match(settings, /aria-labelledby="settingsModalTitle"/);
   const kt = fs.readFileSync(path.join(ROOT, 'android/app/src/main/java/com/tamvakti/app/MainActivity.kt'), 'utf8');
   assert.match(kt, /settings\.setSupportZoom\(true\)/);
   assert.match(kt, /settings\.setBuiltInZoomControls\(true\)/);
   assert.match(kt, /settings\.setDisplayZoomControls\(false\)/);
+});
+
+// ---- tasarım ve erişilebilirlik hızlı kazanımları regresyon testleri ----
+
+test('tasarım/a11y: düşük kontrast, mikro yazı (<11px) ve açık tema switch artığı yok', () => {
+  const html = fs.readFileSync(path.join(ROOT, 'www/index.html'), 'utf8');
+  const css = fs.readFileSync(path.join(ROOT, 'www/css/style.css'), 'utf8');
+  const appJs = fs.readFileSync(path.join(ROOT, 'www/js/app.js'), 'utf8');
+
+  assert.doesNotMatch(html, /\btext-slate-[56]00\b/, 'HTML içinde düşük kontrastlı text-slate-500/600 kalmamalı');
+  assert.doesNotMatch(appJs, /\btext-slate-[56]00\b/, 'app.js içinde düşük kontrastlı text-slate-500/600 kalmamalı');
+  assert.doesNotMatch(html, /\btext-\[(?:[0-9]|10(?:\.\d+)?)px\]/, 'HTML içinde 11px altı yazı kalmamalı');
+  assert.doesNotMatch(appJs, /\btext-\[(?:[0-9]|10(?:\.\d+)?)px\]/, 'app.js içinde 11px altı yazı kalmamalı');
+  assert.doesNotMatch(css, /font-size:\s*(?:[0-9]|10(?:\.\d+)?)px\b/, 'style.css içinde 11px altı font-size kalmamalı');
+  assert.doesNotMatch(html, /\bbg-slate-200\b/, 'HTML içinde açık tema artığı bg-slate-200 switch kalmamalı');
+  assert.doesNotMatch(html, /\bbg-\[#252f38\]/, 'HTML içinde dağınık bg-[#252f38] switch kalmamalı');
+  assert.equal((html.match(/class="arctic-switch"/g) || []).length, 16, '16 switch ortak arctic-switch sınıfını kullanmalı');
+  assert.doesNotMatch(css, /html\.dark\b/, 'style.css içinde tekrarlı html.dark kuralları temizlenmiş olmalı');
+});
+
+test('tasarım/a11y: 8 modalda geçerli aria-labelledby, canlı bölgeler ve dinamik ARIA durumları', () => {
+  const html = fs.readFileSync(path.join(ROOT, 'www/index.html'), 'utf8');
+  const modalIds = [
+    'monthlyModal', 'settingsModal', 'choiceSheet', 'locationModal',
+    'aboutModal', 'detailModal', 'updateFoundModal', 'onboardingModal',
+  ];
+  for (const id of modalIds) {
+    const tag = html.match(new RegExp(`<div id="${id}"[^>]*>`));
+    assert.ok(tag, `${id} bulunamadı`);
+    const m = tag[0].match(/aria-labelledby="([^"]+)"/);
+    assert.ok(m, `${id} üzerinde aria-labelledby yok`);
+    assert.ok(html.includes(`id="${m[1]}"`), `${id} -> #${m[1]} başlık öğesi bulunamadı`);
+  }
+  for (const liveId of ['appToast', 'gpsLocationBanner', 'qiblaAccLabel', 'qiblaGuidePill']) {
+    const tag = html.match(new RegExp(`<div id="${liveId}"[^>]*>`));
+    assert.ok(tag && /aria-live="polite"/.test(tag[0]), `${liveId} üzerinde aria-live="polite" yok`);
+  }
+
+  // Dinamik durumlar: homeModeToggleBtn, headerQiblaBtn, aktif vakit aria-current, onboarding noktaları
+  const { app, els, ctx } = load('2027-06-21T14:00:00');
+  Object.assign(app, {
+    currentTimes: TIMES, activePrayerKey: 'ogle', isAlertOn: () => true,
+    homeMode: 'detail', showHomeModeHint: false, homeModeHintSeen: true,
+    isOnboardingOpen: () => false, closeMonthlyModal() {}, closeSettingsModal() {},
+    compass: { stopCompass() {}, startCompass() {}, setTargetQibla() {} },
+    currentLocation: { lat: 41, lon: 29 },
+    engine: { calculateQibla: () => ({ angle: 150, distanceKm: 2400 }) },
+  });
+  app.applyHomeMode(false);
+  assert.equal(els.homeModeToggleBtn['aria-pressed'], 'false');
+  app.homeMode = 'focus';
+  app.applyHomeMode(false);
+  assert.equal(els.homeModeToggleBtn['aria-pressed'], 'true');
+
+  app.switchTab('qibla');
+  assert.equal(els.headerQiblaBtn['aria-pressed'], 'true');
+  app.switchTab('prayer');
+  assert.equal(els.headerQiblaBtn['aria-pressed'], 'false');
+
+  app.renderDayRibbon();
+  assert.match(els.dayTimesRibbon.innerHTML, /onclick="app\.showPrayerDetail\('ogle'\)"[^>]*aria-current="time"/);
+
+  // Onboarding noktaları: Türkçe aria-label ve aktif adıma aria-current="step"
+  const dots = [];
+  ctx.document.getElementById('onboardingDotsBar').appendChild = (node) => dots.push(node);
+  ctx.document.querySelectorAll = (sel) => (sel === '#onboardingDotsBar .onboarding-dot' ? dots : []);
+  Object.assign(app, {
+    onboardingSteps: () => ['welcome', 'location', 'done'],
+    hasChosenLocation: () => true, shortPlaceName: () => 'Ankara',
+    refreshOnboardingPermissions() {},
+  });
+  app.openOnboarding(1);
+  assert.equal(dots.length, 3);
+  assert.equal(dots[0]['aria-label'], 'Adım 1 / 3');
+  assert.equal(dots[2]['aria-label'], 'Adım 3 / 3');
+  assert.equal(dots[0]['aria-current'], 'step');
+  assert.equal(els.onboardingModal['aria-labelledby'], 'obHeading-welcome');
 });
