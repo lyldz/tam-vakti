@@ -8,3 +8,16 @@
    tutulur ki hover kuralları davranışı değişmesin. */
 .bg-sky-500\/25 { background-color: rgb(14 165 233 / 0.25); }
 .border-sky-400\/80 { border-color: rgb(56 189 248 / 0.8); }
+
+/* Yazı boyutu ölçeği: keyfi px sınıflarını da --font-scale ile ölçekle (1 = birebir aynı) */
+.text-\[11px\] { font-size: calc(11px * var(--font-scale, 1)); }
+.text-\[11\.5px\] { font-size: calc(11.5px * var(--font-scale, 1)); }
+.text-\[12px\] { font-size: calc(12px * var(--font-scale, 1)); }
+.text-\[13px\] { font-size: calc(13px * var(--font-scale, 1)); }
+.text-\[13\.5px\] { font-size: calc(13.5px * var(--font-scale, 1)); }
+.text-\[14px\] { font-size: calc(14px * var(--font-scale, 1)); }
+.text-\[15px\] { font-size: calc(15px * var(--font-scale, 1)); }
+.text-\[16px\] { font-size: calc(16px * var(--font-scale, 1)); }
+.text-\[18px\] { font-size: calc(18px * var(--font-scale, 1)); }
+.text-\[22px\] { font-size: calc(22px * var(--font-scale, 1)); }
+.text-\[26px\] { font-size: calc(26px * var(--font-scale, 1)); }

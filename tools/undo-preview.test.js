@@ -139,6 +139,9 @@ test('undo (a): ayarları varsayılana sıfırlama tam geri alınır (ayarlar, h
 
   // Özel ayarlar kur
   app.homeMode = 'focus';
+  app.theme = 'amoled';
+  app.fontScale = 'xlarge';
+  app.reducedMotion = true;
   app.notifMode = 'sessiz';
   app.alertTone = 'kanun';
   app.kerahatAlert = false;
@@ -155,6 +158,9 @@ test('undo (a): ayarları varsayılana sıfırlama tam geri alınır (ayarlar, h
 
   // Sıfırlandığını doğrula
   assert.equal(app.homeMode, 'detail');
+  assert.equal(app.theme, 'arctic');
+  assert.equal(app.fontScale, 'normal');
+  assert.equal(app.reducedMotion, false);
   assert.equal(app.notifMode, 'bip');
   assert.equal(app.alertTone, 'telefon');
   assert.equal(app.kerahatAlert, true);
@@ -179,6 +185,9 @@ test('undo (a): ayarları varsayılana sıfırlama tam geri alınır (ayarlar, h
 
   // Önceki ayarlar + homeModeHintSeen + localStorage eksiksiz geri yüklendi
   assert.equal(app.homeMode, 'focus');
+  assert.equal(app.theme, 'amoled');
+  assert.equal(app.fontScale, 'xlarge');
+  assert.equal(app.reducedMotion, true);
   assert.equal(app.notifMode, 'sessiz');
   assert.equal(app.alertTone, 'kanun');
   assert.equal(app.kerahatAlert, false);

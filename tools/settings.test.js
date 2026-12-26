@@ -3,13 +3,13 @@ const assert = require('node:assert/strict');
 const { createDefaults, sanitizeSettings, exportBackupJson, parseBackupJson } = require('../www/js/settings-store.js');
 
 const BOOL_KEYS = [
-  'ongoingNotifEnabled', 'autoSilent', 'autoLocation', 'kerahatAlert', 'fullScreenAlert',
+  'ongoingNotifEnabled', 'autoSilent', 'autoLocation', 'reducedMotion', 'kerahatAlert', 'fullScreenAlert',
   'showSeconds', 'showHijriDate', 'showSolarArc', 'autoUpdateCheck', 'permReminderHint', 'showHomeModeHint',
 ];
 
-test('all 31 settings fields exist and pass sanitization cleanly', () => {
+test('all 34 settings fields exist and pass sanitization cleanly', () => {
   const def = createDefaults();
-  assert.equal(Object.keys(def).length, 31);
+  assert.equal(Object.keys(def).length, 34);
   assert.deepEqual(sanitizeSettings(def), def);
 });
 
@@ -31,6 +31,9 @@ test('custom numeric, enum, and per-prayer settings round-trip via JSON backup',
   const custom = {
     ...createDefaults(),
     homeMode: 'focus',
+    theme: 'amoled',
+    fontScale: 'large',
+    reducedMotion: true,
     notifMode: 'sessiz',
     alertTone: 'neynefesi',
     calcMethodPref: 'mwl',
@@ -59,6 +62,9 @@ test('extreme, zero, empty, NaN, and invalid values never crash and clamp/fallba
     ongoingNotifEnabled: 'yes',
     autoSilent: 0,
     homeMode: 'invalid',
+    theme: 'light',
+    fontScale: 'giant',
+    reducedMotion: 'yes',
     notifMode: 'ezan',
     alertTone: 'nonexistent',
     calcMethodPref: '   ',
@@ -73,6 +79,9 @@ test('extreme, zero, empty, NaN, and invalid values never crash and clamp/fallba
   const def = createDefaults();
   assert.equal(safe.ongoingNotifEnabled, def.ongoingNotifEnabled);
   assert.equal(safe.homeMode, def.homeMode);
+  assert.equal(safe.theme, 'arctic');
+  assert.equal(safe.fontScale, 'normal');
+  assert.equal(safe.reducedMotion, false);
   assert.equal(safe.notifMode, def.notifMode);
   assert.equal(safe.alertTone, def.alertTone);
   assert.equal(safe.calcMethodPref, def.calcMethodPref);

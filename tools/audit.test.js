@@ -562,7 +562,7 @@ test('tasarım/a11y: düşük kontrast, mikro yazı (<11px) ve açık tema switc
   assert.doesNotMatch(css, /font-size:\s*(?:[0-9]|10(?:\.\d+)?)px\b/, 'style.css içinde 11px altı font-size kalmamalı');
   assert.doesNotMatch(html, /\bbg-slate-200\b/, 'HTML içinde açık tema artığı bg-slate-200 switch kalmamalı');
   assert.doesNotMatch(html, /\bbg-\[#252f38\]/, 'HTML içinde dağınık bg-[#252f38] switch kalmamalı');
-  assert.equal((html.match(/class="arctic-switch"/g) || []).length, 16, '16 switch ortak arctic-switch sınıfını kullanmalı');
+  assert.equal((html.match(/class="arctic-switch"/g) || []).length, 17, '17 switch ortak arctic-switch sınıfını kullanmalı');
   assert.doesNotMatch(css, /html\.dark\b/, 'style.css içinde tekrarlı html.dark kuralları temizlenmiş olmalı');
 });
 
@@ -584,26 +584,35 @@ test('tasarım/a11y: 8 modalda geçerli aria-labelledby, canlı bölgeler ve din
     assert.ok(tag && /aria-live="polite"/.test(tag[0]), `${liveId} üzerinde aria-live="polite" yok`);
   }
 
-  // Dinamik durumlar: homeModeToggleBtn, headerQiblaBtn, aktif vakit aria-current, onboarding noktaları
+  // Dinamik durumlar: alt başparmak çubuğu (homeModeToggleBtn, thumbNavQibla, thumbNavMonthly), aktif vakit aria-current, onboarding noktaları
   const { app, els, ctx } = load('2027-06-21T14:00:00');
+  els.viewQibla = ctx.document.getElementById('viewQibla');
+  els.viewQibla.classList.add('hidden');
+  els.monthlyModal = ctx.document.getElementById('monthlyModal');
+  els.monthlyModal.classList.add('hidden');
   Object.assign(app, {
     currentTimes: TIMES, activePrayerKey: 'ogle', isAlertOn: () => true,
     homeMode: 'detail', showHomeModeHint: false, homeModeHintSeen: true,
-    isOnboardingOpen: () => false, closeMonthlyModal() {}, closeSettingsModal() {},
-    compass: { stopCompass() {}, startCompass() {}, setTargetQibla() {} },
+    isOnboardingOpen: () => false, isPreviewMode: () => false, closeMonthlyModal() {}, closeSettingsModal() {},
+    compass: { stopCompass() {}, startCompass() {}, setTargetQibla() {}, setReducedMotion() {} },
     currentLocation: { lat: 41, lon: 29 },
     engine: { calculateQibla: () => ({ angle: 150, distanceKm: 2400 }) },
   });
   app.applyHomeMode(false);
   assert.equal(els.homeModeToggleBtn['aria-pressed'], 'false');
+  assert.equal(els.homeModeToggleBtn['aria-current'], 'page');
   app.homeMode = 'focus';
   app.applyHomeMode(false);
   assert.equal(els.homeModeToggleBtn['aria-pressed'], 'true');
 
   app.switchTab('qibla');
-  assert.equal(els.headerQiblaBtn['aria-pressed'], 'true');
+  assert.equal(els.thumbNavQibla['aria-pressed'], 'true');
+  assert.equal(els.thumbNavQibla['aria-current'], 'page');
+  assert.equal(els.homeModeToggleBtn['aria-current'], undefined);
   app.switchTab('prayer');
-  assert.equal(els.headerQiblaBtn['aria-pressed'], 'false');
+  assert.equal(els.thumbNavQibla['aria-pressed'], 'false');
+  assert.equal(els.thumbNavQibla['aria-current'], undefined);
+  assert.equal(els.homeModeToggleBtn['aria-current'], 'page');
 
   app.renderDayRibbon();
   assert.match(els.dayTimesRibbon.innerHTML, /onclick="app\.showPrayerDetail\('ogle'\)"[^>]*aria-current="time"/);

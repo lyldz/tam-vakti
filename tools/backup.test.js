@@ -12,7 +12,8 @@ const JS = fs.readdirSync(path.join(ROOT, 'www/js')).map(f => read(`www/js/${f}`
 // Yedeğe giren kayıtlar (ayar ya da seçili konum).
 const BACKED_UP = [
   'active_location', 'alert_tone', 'auto_location', 'auto_silent', 'calc_method', 'ext_settings',
-  'fullscreen_alert', 'home_mode', 'kerahat_alert', 'notif_mode', 'ongoing_notif', 'prayer_alerts', 'time_offset',
+  'font_scale', 'fullscreen_alert', 'home_mode', 'kerahat_alert', 'notif_mode', 'ongoing_notif',
+  'prayer_alerts', 'reduced_motion', 'theme', 'time_offset',
 ];
 // Bilerek dışarıda: cihaza özgü durum, geçmiş, önbellek ve yalnızca okunan eski anahtarlar.
 const NOT_BACKED_UP = [
@@ -53,7 +54,8 @@ test('varsayılan dışındaki her ayar yedekle yeni kuruluma taşınır ve yeni
   const source = boot({});
   const def = source.ctx.TamVaktiSettings.createDefaults();
   const changed = {
-    ongoingNotifEnabled: false, autoSilent: false, autoLocation: true, homeMode: 'focus', notifMode: 'sessiz',
+    ongoingNotifEnabled: false, autoSilent: false, autoLocation: true, homeMode: 'focus',
+    theme: 'amoled', fontScale: 'xlarge', reducedMotion: true, notifMode: 'sessiz',
     kerahatAlert: false, fullScreenAlert: true, alertTone: 'kanun', calcMethodPref: 'mwl', timeOffsetMin: -4,
     prayerAlerts: Object.fromEntries(Object.keys(def.prayerAlerts).map(k => [k, { at: k === 'gunes', before: 7 }])),
     silentDurationMin: 45, fridaySilentDurationMin: 90, kerahatMinutes: 40, showSeconds: false,

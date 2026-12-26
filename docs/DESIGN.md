@@ -1,14 +1,14 @@
 # Tam Vakti — Tasarım Sistemi ve Token Rehberi
 
-Tam Vakti arayüzü yalnızca **Arctic koyu tema** (lacivert ve camgöbeği) ile çalışır; açık tema yoktur. Bu belge, web arayüzündeki (`www/`) renk, kenarlık, metin, boşluk ve köşe yarıçapı token'larının tek başvuru kaynağıdır.
+Tam Vakti arayüzü yalnızca koyu temalarla çalışır: **Arctic koyu tema** (varsayılan, lacivert ve camgöbeği) ve **AMOLED saf siyah** (`#000000` zemin); açık tema yoktur. Bu belge, web arayüzündeki (`www/`) renk, kenarlık, metin, yazı boyutu ölçeği, hareket azaltma, tek elle başparmak çubuğu ve köşe yarıçapı token'larının tek başvuru kaynağıdır.
 
-## 1. Arctic Koyu Tema İlkeleri
+## 1. Koyu Tema ve Erişilebilirlik İlkeleri
 
-- **Yalnızca koyu tema:** `color-scheme: dark` ve `<html class="dark">` sabit olarak kullanılır; açık tema desteği veya `html.dark` tekrarı eklenmez.
-- **Kontrast (WCAG AA):** Tüm metin/arka plan eşleşmelerinde en az **4.5:1** kontrast korunur (`--text-muted` `#94a3b8`, `--bg-base` `#090e1a` üzerinde ~7.9:1 ve `--bg-surface` `#0d1527` üzerinde ~7.3:1). Düşük kontrastlı `text-slate-500` / `text-slate-600` sınıfları kullanılmaz.
-- **Okunabilir yazı boyutu:** En küçük yazı boyutu **11px**'tir (`text-[11px]`). 11px altı mikro yazı eklenmez.
-- **Dokunma alanı:** Etkileşimli her düğme ve denetim en az **44×44px** (`--touch-min`, `min-h-[44px]` veya `.touch-target`) etkin dokunma alanına sahiptir.
-- **Hareket ve odak erişilebilirliği:** Klavye odağı yalnızca `:focus-visible` ile `--focus-ring` üzerinden gösterilir; `prefers-reduced-motion: reduce` etkinse animasyonlar durdurulur.
+- **Yalnızca koyu temalar:** `color-scheme: dark` ve `<html class="dark">` sabit olarak kullanılır; açık tema desteği veya `html.dark` tekrarı eklenmez. Yalnız iki geçerli tema vardır: `data-theme="arctic"` (varsayılan) ve `data-theme="amoled"`.
+- **Kontrast (WCAG AA):** Tüm metin/arka plan eşleşmelerinde (hem Arctic hem AMOLED temasında) en az **4.5:1** kontrast korunur (`--text-muted` Arctic'te `#94a3b8` ~7.9:1, AMOLED'de `#a1b0c4` `#000000` üzerinde ~9.8:1 ve `#0a0b0e` üzerinde ~9.5:1). Düşük kontrastlı `text-slate-500` / `text-slate-600` sınıfları kullanılmaz.
+- **Okunabilir yazı boyutu ve ölçekleme:** Taban en küçük yazı boyutu **11px**'tir (`text-[11px]`). Ayarlar › Görünüm bölümünde 4 ölçek (`--font-scale` / `data-font-scale`) sunulur: `small` (`0.9` — Küçük), `normal` (`1` — Normal, varsayılan), `large` (`1.1` — Büyük) ve `xlarge` (`1.2` — Çok Büyük).
+- **Dokunma alanı ve tek elle kullanım:** Etkileşimli her düğme en az **44×44px** (`--touch-min`), alttaki tek elle başparmak gezinme çubuğundaki 3 ana hedef (**Vakitler / Mod geçişi**, **Kıble**, **İmsakiye**) ise en az **48px** (`--thumb-min`) yüksekliğindedir.
+- **Hareket ve odak erişilebilirliği:** Klavye odağı yalnızca `:focus-visible` ile `--focus-ring` üzerinden gösterilir. `reducedMotion` (`tamvakti_reduced_motion`, varsayılan `false`) ayarı açıksa **veya** sistemde `prefers-reduced-motion: reduce` etkinse (`data-reduced-motion="true"`), tüm CSS animasyon/geçişleri en aza indirilir, JS yumuşak kaydırma/silinme efektleri kapatılır ve `compass.js` pusula rAF yumuşatması düşük gecikmeli doğrudan açı güncellemesine geçer.
 - **Sade dil ve içerik:** Uygulama yalnızca namaz vakitleri, kıble ve imsakiye sunar; reklam ve gereksiz süsleme eklenmez.
 
 ## 2. Merkezi Tasarım Token Tablosu
@@ -88,6 +88,8 @@ Tüm CSS değişkenleri [`www/css/style.css`](../www/css/style.css) dosyasındak
 |---|---|---|
 | `--space-1` .. `--space-6` | `0.25rem` (`4px`) .. `1.5rem` (`24px`) | Temel iç/dış boşluk ölçeği (`4, 8, 12, 16, 20, 24px`) |
 | `--touch-min` | `44px` | Minimum dokunma alanı (`.touch-target`, `.onboarding-dot`) |
+| `--thumb-min` | `48px` | Tek elle alt gezinme çubuğu düğme yüksekliği (`.thumb-nav-btn`) |
+| `--font-scale` | `0.9` / `1` / `1.1` / `1.2` | Yazı boyutu ölçeği (`small` / `normal` / `large` / `xlarge`) |
 | `--radius-xs` | `2px` | Kalibrasyon doğruluk çubukları |
 | `--radius-sm` | `0.75rem` (`12px`) | Küçük düğme ve rozet kutuları (`rounded-xl`) |
 | `--radius-md` | `1rem` (`16px`) | Kartlar, ayar satırları, toast ve konum öğeleri (`rounded-2xl`) |
@@ -96,17 +98,31 @@ Tüm CSS değişkenleri [`www/css/style.css`](../www/css/style.css) dosyasındak
 | `--radius-arch` | `120px` | Mihrap üst kemer yarıçapı |
 | `--radius-full` | `9999px` | Hap rozetler, switch, yuvarlak simge düğmeleri |
 
+### AMOLED Saf Siyah Tema Override'ları (`:root[data-theme="amoled"]`)
+
+Tüm AMOLED renk override'ları `www/css/style.css` içindeki tek `:root[data-theme="amoled"]` bloğunda tutulur; bileşen kuralları aynı CSS değişkenlerini tüketir:
+
+| Token | AMOLED Değeri | Amaç |
+|---|---|---|
+| `--bg-base` / `--bg-deep` / `--bg-canvas` / `--bg-radial` | `#000000` (`0 0 0`) | Saf siyah OLED zemin; arka plan gradyanları (`--bg-radial-glow`, `--bg-body-pattern`) `none` yapılır |
+| `--bg-surface` / `--bg-surface-elevated` | `#0a0b0e` / `#12141a` | Saf siyah üzerinde ayırt edilebilen kart, modal ve imsakiye başlık yüzeyleri |
+| `--bg-surface-mihrab` / `--bg-surface-input` | `#08090c` / `#0a0b0e` | Kıble paneli ve arama giriş alanı |
+| `--text-primary` / `--text-muted` | `#f8fafc` / `#a1b0c4` | Yüksek kontrastlı metin hiyerarşisi (WCAG AA ≥ 4.5:1) |
+| `--switch-track-off` | `#272b35` | Saf siyah yüzeyde kapalı switch izinin görünürlüğü |
+| `--thumb-nav-bg` / `--thumb-nav-active-bg` | `rgba(10,11,14,0.96)` / `rgba(56,189,248,0.18)` | Tek elle alt çubuk yüzeyi ve aktif hedef vurgusu |
+
 ## 3. Yüzey, Metin ve Durum Eşleşme Rehberi
 
 - **Ana Ekran:** Zemin `.arctic-radial-glow` (`--bg-radial`) üzerinde `bg-slate-900/70–90` cam kartlar; aktif vakit `--accent` ve `.vakit-nefes`, geri sayım `--text-strong` + saniye `--accent-soft`, kerahat `.kerahat-stripes` + amber/turuncu uyarı tonları.
 - **Kıble:** Panel `.mihrab-frame.qibla-panel` (`--bg-surface-mihrab`, `--border-mihrab`, `--radius-panel`); kalibrasyon çubukları `--bg-surface-control` → `--accent` / `--warning`; hizalanınca `.guide-aligned` (`--accent-strong` + `--text-inverse-accent`); eğim uyarısı `.qibla-warn`.
 - **İmsakiye:** Tam ekran `--bg-deep`, yapışkan üst bar `--bg-surface-bar-deep`, tablo başlığı `--bg-surface-elevated` + `--accent`, normal satırlar `--text-secondary` (çift satır `--bg-surface-row-alt`), Cuma satırı `--warning-bg-subtle` + `--warning-soft`, bugünkü satır `--accent` çerçeve + `--text-strong` + `.monthly-today-badge` (`--text-inverse`).
 - **Ayarlar & Modallar / Alt Sayfalar:** Tam ekran modallar `bg-surface` (`--bg-base`), kartlar ve alt sayfalar `bg-surface-card` (`--bg-surface`), modal perdesi `--bg-overlay` (`backdrop-filter: blur(6px)`), alt toast / GPS kartı `bg-surface-toast/95`.
-- **Anahtarlar (Switch):** Tüm 16 anahtar ortak `.arctic-switch` sınıfını ve `--switch-*` token'larını kullanır; ayrı ayrı renk sınıfı yazılmaz.
+- **Anahtarlar (Switch):** Tüm 17 anahtar ortak `.arctic-switch` sınıfını ve `--switch-*` token'larını kullanır; ayrı ayrı renk sınıfı yazılmaz.
+- **Tek Elle Alt Gezinme Çubuğu (`#bottomThumbNav`):** Alt başparmak alanında 3 hedef (**Vakitler / Mod geçişi**, **Kıble**, **İmsakiye**) sunar; her biri `min-height: var(--thumb-min)` (≥ 48px), net Türkçe etiketli ve dinamik `aria-current` / `aria-pressed` durumludur.
 
 ## 4. Katkı Kuralları
 
-1. **Sabit hex yazma:** `www/css/style.css` kurallarında (`:root` dışı), `www/index.html` ve `www/js/*.js` arayüz sınıflarında dağınık `#...` veya `bg-[#...]` / `from-[#...]` kullanma; `:root` token'larını (`var(--...)`) veya `tailwind.config.js` üzerindeki karşılıklarını (`bg-surface`, `bg-surface-card`, `bg-surface-deep`, `bg-surface-elevated`, `bg-surface-toast`, `from-accent-strong`, `to-accent`) kullan.
+1. **Sabit hex yazma:** `www/css/style.css` kurallarında (`:root` ve `:root[data-theme="amoled"]` token blokları dışı), `www/index.html` ve `www/js/*.js` arayüz sınıflarında dağınık `#...` veya `bg-[#...]` / `from-[#...]` kullanma; `:root` token'larını (`var(--...)`) veya `tailwind.config.js` üzerindeki karşılıklarını (`bg-surface`, `bg-surface-card`, `bg-surface-deep`, `bg-surface-elevated`, `bg-surface-toast`, `from-accent-strong`, `to-accent`) kullan.
 2. **Tailwind çıktısını elle düzenleme:** `www/css/tailwind.css` otomatik üretilir. Sınıf veya `tools/tailwind.config.js` değişince `npm --prefix tools run css` çalıştır (`tools/css.test.js` bunu doğrular).
 3. **Web kopyasını eşitle:** `www/` altındaki her değişiklikten sonra `cp -r www/. android/app/src/main/assets/www/` çalıştır ve `diff -rq www android/app/src/main/assets/www` ile 0 fark doğrula.
 

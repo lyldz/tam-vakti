@@ -62,6 +62,7 @@ class QiblaCompass {
     this._lastSunTs = 0;
     this._cache = {};
     this._ticksBuilt = false;
+    this._reducedMotion = false;
 
     this._tick = this._tick.bind(this);
     this._onVisibility = this._onVisibility.bind(this);
@@ -266,15 +267,46 @@ class QiblaCompass {
     }
   }
 
+  setReducedMotion(on) {
+    this._reducedMotion = !!on;
+    this._cache.badge = null;
+    this._syncCalibSvgMotion();
+    if (this._hasData) this._updateAccuracyBadge();
+  }
+
+  isReducedMotion() {
+    if (this._reducedMotion) return true;
+    const root = typeof document !== "undefined" ? document.documentElement : null;
+    if (root && root.dataset && root.dataset.reducedMotion === "true") return true;
+    if (typeof window !== "undefined" && typeof window.matchMedia === "function") {
+      try {
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return true;
+      } catch (e) {}
+    }
+    return false;
+  }
+
+  _syncCalibSvgMotion() {
+    const calib = this._el("qiblaCalib");
+    const svg = calib && typeof calib.querySelector === "function" ? calib.querySelector("svg") : null;
+    if (!svg) return;
+    if (this.isReducedMotion()) {
+      if (typeof svg.pauseAnimations === "function") svg.pauseAnimations();
+    } else if (typeof svg.unpauseAnimations === "function") {
+      svg.unpauseAnimations();
+    }
+  }
+
   _setBadge(label, tone = "ok") {
     const k = "badge";
-    const key = tone + ":" + label;
+    const pulseCls = this.isReducedMotion() ? "" : " animate-pulse";
+    const key = tone + ":" + label + ":" + pulseCls;
     if (this._cache[k] === key) return;
     const e = this._el("qiblaSensorBadge");
     if (!e) return;
     this._cache[k] = key;
     const dotCol = tone === "low" ? "bg-amber-400" : "bg-sky-400";
-    e.innerHTML = `<span class="inline-block w-2 h-2 rounded-full ${dotCol} animate-pulse"></span><span>${label}</span>`;
+    e.innerHTML = `<span class="inline-block w-2 h-2 rounded-full ${dotCol}${pulseCls}"></span><span>${label}</span>`;
   }
 
   _updateAccuracyBadge() {
@@ -355,6 +387,7 @@ class QiblaCompass {
     this._hidden("qiblaNoSensor", true);
     this._style("qiblaCalibProgress", "transform", "scaleX(0)");
     this._calibStart = performance.now();
+    this._syncCalibSvgMotion();
   }
 
   _enterCompass() {
@@ -458,10 +491,17 @@ class QiblaCompass {
     }
 
     // Düşük geçiren filtre (açısal sarma doğru): hedef = -heading
+    // Hareket azaltma açıksa çok kareli süzülme yerine anında/düşük gecikmeli açı güncellemesi yapılır
     if (this._hasData) {
       const diff = wrap180(-this._heading - this._dialRot);
-      const alpha = 1 - Math.exp(-dt / QIBLA_TAU_MS);
-      this._dialRot += diff * alpha;
+      if (this.isReducedMotion()) {
+        if (this._dialRotApplied === null || Math.abs(diff) >= 1) {
+          this._dialRot += diff;
+        }
+      } else {
+        const alpha = 1 - Math.exp(-dt / QIBLA_TAU_MS);
+        this._dialRot += diff * alpha;
+      }
       if (this._dialRot > 720 || this._dialRot < -720) this._dialRot = wrap180(this._dialRot);
     }
     const rot = Math.round(this._dialRot * 10) / 10;
