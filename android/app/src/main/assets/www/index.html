@@ -10,7 +10,7 @@
   <!-- Tailwind CSS önceden derlenir (tools: npm run css); eski çalışma zamanı derleyicisi kaldırıldı. -->
   <link rel="stylesheet" href="css/tailwind.css">
 </head>
-<body class="select-none bg-[#050811] text-slate-100 min-h-screen antialiased">
+<body class="select-none bg-surface-canvas text-slate-100 min-h-screen antialiased">
 
   <!-- Ana Minimalist Kapsayıcı (Nocturnal Arctic 2B) -->
   <div class="minimal-app w-full max-w-[420px] mx-auto relative overflow-hidden flex flex-col pb-4 arctic-radial-glow">
@@ -120,7 +120,7 @@
         <div id="heroPresentModule" class="flex flex-col items-center text-center">
           <!-- Tag Pill: Şu Anki Vakit -->
           <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-900/90 border border-sky-400/30 backdrop-blur-md shadow-[0_0_12px_-2px_rgba(56,189,248,0.25)] mb-2">
-            <span class="w-1.5 h-1.5 rounded-full bg-sky-400 shadow-[0_0_8px_#38bdf8]"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-sky-400 shadow-[0_0_8px_var(--accent)]"></span>
             <span id="currentPrayerBadge" class="text-[15px] text-sky-300 font-semibold">Şu an: İkindi</span>
           </div>
 
@@ -140,7 +140,7 @@
           <!-- SADE / ODAK MODU İNCE İLERLEME + KERAHAT HAPI -->
           <div id="focusCompactMeta" class="hidden flex-col items-center gap-3 w-full max-w-[290px] mt-4">
             <div class="relative w-full h-2 rounded-full bg-slate-800/80 overflow-hidden flex p-[1px] border border-slate-700/40">
-              <div id="focusProgressBar" class="h-full bg-sky-400 rounded-l-full relative shadow-[0_0_10px_#38bdf8] transition-all duration-300" style="width: 50%;"></div>
+              <div id="focusProgressBar" class="h-full bg-sky-400 rounded-l-full relative shadow-[0_0_10px_var(--accent)] transition-all duration-300" style="width: 50%;"></div>
               <div class="h-full flex-1 bg-transparent"></div>
               <div id="focusKerahatZone" class="hidden h-full kerahat-stripes border-l border-amber-400/60 rounded-r-full" style="width: 20%;"></div>
             </div>
@@ -175,9 +175,9 @@
           <div class="relative w-full h-3.5 rounded-full bg-slate-800/80 overflow-hidden flex p-[1px] border border-slate-700/50">
             <div id="horizonMorningKerahatZone" class="hidden absolute left-0 top-0 bottom-0 kerahat-stripes border-r border-amber-400/60 rounded-l-full pointer-events-none z-10"><div class="absolute inset-0 bg-amber-500/20"></div></div>
             <!-- Passed Time Segment -->
-            <div id="horizonPassedSegment" class="h-full bg-sky-400 rounded-l-full relative shadow-[0_0_12px_#38bdf8] transition-all duration-300" style="width: 63%;">
+            <div id="horizonPassedSegment" class="h-full bg-sky-400 rounded-l-full relative shadow-[0_0_12px_var(--accent)] transition-all duration-300" style="width: 63%;">
               <!-- Glowing Indicator Head / Pulse Tip -->
-              <div class="absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/2 w-2.5 h-2.5 rounded-full bg-white border border-sky-400 shadow-[0_0_8px_#ffffff] z-20"></div>
+              <div class="absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/2 w-2.5 h-2.5 rounded-full bg-white border border-sky-400 shadow-[0_0_8px_var(--text-strong)] z-20"></div>
             </div>
             <!-- Safe Window Unelapsed (Muted track) -->
             <div class="h-full flex-1 bg-transparent"></div>
@@ -369,9 +369,9 @@
 
   
   <!-- MODAL: AYLIK NAMAZ VAKİTLERİ (İMSAKİYE) EKRANI (NOCTURNAL ARCTIC) -->
-  <div id="monthlyModal" role="dialog" aria-modal="true" aria-labelledby="monthlyTitleText" class="hidden fixed inset-0 z-50 bg-[#060a14] text-slate-100 overflow-y-auto">
+  <div id="monthlyModal" role="dialog" aria-modal="true" aria-labelledby="monthlyTitleText" class="hidden fixed inset-0 z-50 bg-surface-deep text-slate-100 overflow-y-auto">
     <!-- Üst Yapışkan Bar: Geri Dön & Şehir Rozeti -->
-    <div class="sticky top-0 z-30 bg-[#060a14]/95 backdrop-blur-md px-4 py-1 border-b border-sky-400/20 flex items-center justify-between">
+    <div class="sticky top-0 z-30 bg-surface-deep/95 backdrop-blur-md px-4 py-1 border-b border-sky-400/20 flex items-center justify-between">
       <button onclick="app.closeMonthlyModal()" class="flex items-center gap-2 min-h-[44px] pr-2 text-sky-400 font-extrabold text-sm hover:text-sky-300 active:scale-95 transition-all cursor-pointer">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
@@ -429,7 +429,7 @@
       <div class="bg-slate-900/90 rounded-3xl border border-sky-400/15 shadow-[0_4px_24px_-4px_rgba(0,0,0,0.6)] monthly-table-card">
         <table class="w-full text-center border-collapse text-xs">
           <thead class="sticky top-[52px] z-20">
-            <tr class="bg-[#111e38] text-sky-400 font-extrabold text-[11px] tracking-wider border-b border-sky-400/20 uppercase">
+            <tr class="bg-surface-elevated text-sky-400 font-extrabold text-[11px] tracking-wider border-b border-sky-400/20 uppercase">
               <th class="py-2.5 px-1.5 text-left pl-3 rounded-tl-3xl" style="width: 22%;">Gün</th>
               <th class="py-2.5 px-1" style="width: 13%;">İmsak</th>
               <th class="py-2.5 px-1" style="width: 13%;">Güneş</th>
@@ -454,8 +454,8 @@
   </div>
 
   <!-- MODAL: Ayarlar (3 grup: Konum, Bildirim, Uygulama) -->
-  <div id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle" class="hidden fixed inset-0 z-50 bg-[#090e1a] overflow-y-auto">
-    <div class="sticky top-0 z-10 bg-[#090e1a]/95 backdrop-blur-md px-4 py-1 border-b border-sky-400/15 flex items-center justify-between">
+  <div id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle" class="hidden fixed inset-0 z-50 bg-surface overflow-y-auto">
+    <div class="sticky top-0 z-10 bg-surface/95 backdrop-blur-md px-4 py-1 border-b border-sky-400/15 flex items-center justify-between">
       <button onclick="app.closeSettingsModal()" class="flex items-center gap-2 min-h-[44px] pr-2 text-slate-100 font-extrabold text-base cursor-pointer">
         <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
         <span id="settingsModalTitle">Ayarlar</span>
@@ -465,7 +465,7 @@
     <div class="max-w-md mx-auto px-4 py-4 space-y-6 pb-24">
 
       <!-- Marka kartı: sürüm metnini app.js (currentVersion) doldurur -->
-      <div id="settingsBrandCard" class="flex items-center gap-3.5 rounded-2xl bg-[#0d1527] border border-sky-400/15 px-4 py-4">
+      <div id="settingsBrandCard" class="flex items-center gap-3.5 rounded-2xl bg-surface-card border border-sky-400/15 px-4 py-4">
         <img src="assets/icons/logo.svg" alt="" class="w-14 h-14 object-contain rounded-2xl shrink-0">
         <div class="flex flex-wrap items-baseline gap-x-2.5 min-w-0">
           <span class="text-[26px] font-extrabold text-slate-50 leading-tight tracking-tight whitespace-nowrap">Tam Vakti</span>
@@ -475,7 +475,7 @@
 
       <section>
         <div class="text-[12px] font-bold text-sky-300/90 uppercase tracking-wider px-1 mb-2">Konum ve Vakit</div>
-        <div class="rounded-2xl bg-[#0d1527] border border-sky-400/15 divide-y divide-white/5 overflow-hidden">
+        <div class="rounded-2xl bg-surface-card border border-sky-400/15 divide-y divide-white/5 overflow-hidden">
           <button onclick="app.openLocationModal()" class="w-full flex items-center justify-between gap-3 px-4 py-3.5 text-left active:bg-white/5 transition-colors">
             <span class="flex items-center gap-3 min-w-0">
               <svg class="w-5 h-5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 11c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/></svg>
@@ -518,7 +518,7 @@
 
       <section>
         <div class="text-[12px] font-bold text-sky-300/90 uppercase tracking-wider px-1 mb-2">Bildirimler</div>
-        <div class="rounded-2xl bg-[#0d1527] border border-sky-400/15 divide-y divide-white/5 overflow-hidden">
+        <div class="rounded-2xl bg-surface-card border border-sky-400/15 divide-y divide-white/5 overflow-hidden">
           <button onclick="app.openPrayerAlertList()" class="w-full flex items-center justify-between gap-3 px-4 py-3.5 text-left active:bg-white/5 transition-colors">
             <span class="flex items-center gap-3 min-w-0">
               <svg class="w-5 h-5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.065-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
@@ -600,7 +600,7 @@
 
       <section>
         <div class="text-[12px] font-bold text-sky-300/90 uppercase tracking-wider px-1 mb-2">Görünüm ve Sistem</div>
-        <div class="rounded-2xl bg-[#0d1527] border border-sky-400/15 divide-y divide-white/5 overflow-hidden">
+        <div class="rounded-2xl bg-surface-card border border-sky-400/15 divide-y divide-white/5 overflow-hidden">
           <button onclick="app.openHomeModeModal()" class="w-full flex items-center justify-between gap-3 px-4 py-3.5 text-left active:bg-white/5 transition-colors">
             <span class="flex items-center gap-3 min-w-0">
               <svg class="w-5 h-5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1V5zm0 10a1 1 0 011-1h14a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1v-4z"/></svg>
@@ -683,7 +683,7 @@
 
       <section>
         <div class="text-[12px] font-bold text-sky-300/90 uppercase tracking-wider px-1 mb-2">Gelişmiş Ayarlar & Yedekleme</div>
-        <div class="rounded-2xl bg-[#0d1527] border border-sky-400/15 divide-y divide-white/5 overflow-hidden">
+        <div class="rounded-2xl bg-surface-card border border-sky-400/15 divide-y divide-white/5 overflow-hidden">
           <label class="flex items-center justify-between gap-3 px-4 py-3.5 cursor-pointer active:bg-white/5">
             <span class="min-w-0">
               <span class="block text-[14px] font-semibold text-slate-100">Geri sayımda saniye göster</span>
@@ -888,7 +888,7 @@
 
       <section>
         <div class="text-[12px] font-bold text-sky-300/90 uppercase tracking-wider px-1 mb-2">Uygulama</div>
-        <div class="rounded-2xl bg-[#0d1527] border border-sky-400/15 divide-y divide-white/5 overflow-hidden">
+        <div class="rounded-2xl bg-surface-card border border-sky-400/15 divide-y divide-white/5 overflow-hidden">
           <button onclick="app.openAboutModal()" class="w-full flex items-center justify-between gap-3 px-4 py-3.5 text-left active:bg-white/5 transition-colors">
             <span class="flex items-center gap-3 min-w-0">
               <svg class="w-5 h-5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
@@ -910,7 +910,7 @@
 
   <!-- Alttan açılan seçim penceresi (ayarlar için ortak) -->
   <div id="choiceSheet" role="dialog" aria-modal="true" aria-labelledby="choiceTitle" class="hidden fixed inset-0 z-[100002] flex items-end bg-black/60 backdrop-blur-sm" onclick="app.closeChoice()">
-    <div class="sheet-panel w-full max-w-md mx-auto bg-[#0d1527] border-t border-sky-400/20 rounded-t-3xl px-4 pt-3 pb-6 max-h-[92vh] overflow-y-auto" onclick="event.stopPropagation()">
+    <div class="sheet-panel w-full max-w-md mx-auto bg-surface-card border-t border-sky-400/20 rounded-t-3xl px-4 pt-3 pb-6 max-h-[92vh] overflow-y-auto" onclick="event.stopPropagation()">
       <div class="w-10 h-1 bg-slate-600 rounded-full mx-auto mb-3"></div>
       <h3 id="choiceTitle" class="text-[15px] font-extrabold text-slate-100 mb-1"></h3>
       <div id="choiceNote" class="text-[12px] text-slate-400 mb-3 whitespace-pre-line"></div>
@@ -919,11 +919,11 @@
   </div>
 
   <!-- MODAL: Modern 2 Adımlı Şehir ve İlçe Seçimi (Arctic) -->
-  <div id="locationModal" role="dialog" aria-modal="true" aria-labelledby="locationModalTitle" class="hidden fixed inset-0 z-[100001] flex flex-col bg-[#090e1a] text-slate-100 select-none">
+  <div id="locationModal" role="dialog" aria-modal="true" aria-labelledby="locationModalTitle" class="hidden fixed inset-0 z-[100001] flex flex-col bg-surface text-slate-100 select-none">
     <!-- Üst Başlık -->
-    <div class="px-4 pt-3 pb-2.5 flex items-center justify-between gap-2 shrink-0 border-b border-sky-400/15 bg-[#090e1a]/95">
+    <div class="px-4 pt-3 pb-2.5 flex items-center justify-between gap-2 shrink-0 border-b border-sky-400/15 bg-surface/95">
       <div class="flex items-center gap-2 min-w-0">
-        <button id="locationBackBtn" onclick="app.backToCityList()" class="hidden w-11 h-11 rounded-full bg-[#0d1527] border border-sky-400/25 flex items-center justify-center text-sky-300 active:scale-95 transition-all cursor-pointer shrink-0" aria-label="İllere dön">
+        <button id="locationBackBtn" onclick="app.backToCityList()" class="hidden w-11 h-11 rounded-full bg-surface-card border border-sky-400/25 flex items-center justify-center text-sky-300 active:scale-95 transition-all cursor-pointer shrink-0" aria-label="İllere dön">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
         </button>
         <div class="min-w-0">
@@ -931,7 +931,7 @@
           <p id="locationModalSub" class="text-[11px] text-slate-400 truncate">Önce il, sonra ilçe seçin veya arayın</p>
         </div>
       </div>
-      <button onclick="app.closeLocationModal()" aria-label="Kapat" class="w-11 h-11 rounded-full bg-[#0d1527] border border-slate-700/80 flex items-center justify-center text-slate-300 hover:text-white active:scale-95 transition-all cursor-pointer shrink-0">
+      <button onclick="app.closeLocationModal()" aria-label="Kapat" class="w-11 h-11 rounded-full bg-surface-card border border-slate-700/80 flex items-center justify-center text-slate-300 hover:text-white active:scale-95 transition-all cursor-pointer shrink-0">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
       </button>
     </div>
@@ -944,7 +944,7 @@
         </svg>
         <input id="citySearchInput" type="text" placeholder="İl veya ilçe ara..."
           oninput="app.filterCities(this.value)"
-          class="w-full pl-10 pr-11 py-2.5 bg-[#0d1527] border border-sky-400/20 rounded-2xl text-[14px] font-medium text-slate-100 placeholder-slate-400 focus:outline-none focus:border-sky-400/60 transition-all">
+          class="w-full pl-10 pr-11 py-2.5 bg-surface-card border border-sky-400/20 rounded-2xl text-[14px] font-medium text-slate-100 placeholder-slate-400 focus:outline-none focus:border-sky-400/60 transition-all">
         <button id="citySearchClear" onclick="app.clearCitySearch()" aria-label="Temizle" class="hidden absolute right-0 top-1/2 -translate-y-1/2 w-11 h-11 flex items-center justify-center cursor-pointer">
           <span class="w-6 h-6 rounded-full bg-slate-800 text-slate-200 flex items-center justify-center text-sm font-bold" aria-hidden="true">&times;</span>
         </button>
@@ -973,7 +973,7 @@
     <div class="flex-1 overflow-y-auto overscroll-contain px-4 py-2" id="cityListContainer"></div>
 
     <!-- Alt Bilgi -->
-    <div class="px-4 py-2 border-t border-white/5 bg-[#060a14] shrink-0 flex items-center justify-between">
+    <div class="px-4 py-2 border-t border-white/5 bg-surface-deep shrink-0 flex items-center justify-between">
       <span id="cityResultCount" aria-live="polite" class="text-[11px] font-semibold text-slate-400"></span>
       <span class="text-[11px] text-slate-400">Çevrimdışı Türkiye verisi</span>
     </div>
@@ -981,7 +981,7 @@
 
   <!-- MODAL: Hakkında & Sürüm Bilgisi -->
   <div id="aboutModal" role="dialog" aria-modal="true" aria-labelledby="aboutModalTitle" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 modal-overlay">
-    <div class="modal-panel bg-[#0d1527] border border-sky-400/20 text-slate-100 rounded-3xl w-full max-w-xs p-5 shadow-2xl space-y-4 text-center">
+    <div class="modal-panel bg-surface-card border border-sky-400/20 text-slate-100 rounded-3xl w-full max-w-xs p-5 shadow-2xl space-y-4 text-center">
       
       <!-- Başlık ve Kapat -->
       <div class="flex items-center justify-between border-b border-white/10 pb-3">
@@ -1006,7 +1006,7 @@
       </div>
 
       <!-- Yeni Güncelleme Kartı (GitHub'da Yeni Sürüm Varsa Görünür) -->
-      <div id="updateNoticeCard" class="hidden text-left bg-[#0d1527] border border-sky-400/30 rounded-2xl p-3 space-y-2">
+      <div id="updateNoticeCard" class="hidden text-left bg-surface-card border border-sky-400/30 rounded-2xl p-3 space-y-2">
         <div class="flex items-center justify-between">
           <span class="text-xs font-extrabold text-slate-50 flex items-center gap-1.5">
             <span class="inline-block w-2 h-2 rounded-full bg-red-500 animate-ping"></span>
@@ -1058,7 +1058,7 @@
 
   <!-- MODAL: Vakit uyarıları (bir vakte dokununca) -->
   <div id="detailModal" role="dialog" aria-modal="true" aria-labelledby="detailModalTitle" class="hidden fixed inset-0 z-50 flex items-end justify-center bg-black/60 backdrop-blur-sm" onclick="app.closePrayerDetail()">
-    <div class="sheet-panel w-full max-w-md bg-[#0d1527] border-t border-sky-400/20 rounded-t-3xl px-4 pt-3 pb-6 space-y-3" onclick="event.stopPropagation()">
+    <div class="sheet-panel w-full max-w-md bg-surface-card border-t border-sky-400/20 rounded-t-3xl px-4 pt-3 pb-6 space-y-3" onclick="event.stopPropagation()">
       <div class="w-10 h-1 bg-slate-600 rounded-full mx-auto"></div>
       <div class="flex items-baseline justify-between px-1">
         <div class="min-w-0">
@@ -1093,7 +1093,7 @@
 
   <!-- MODAL: Yeni Güncelleme Bulundu Ekranı (Changelog & Tek Dokunuşla Yükle) -->
   <div id="updateFoundModal" role="dialog" aria-modal="true" aria-labelledby="updateFoundModalTitle" class="hidden fixed inset-0 z-60 flex items-center justify-center p-4 modal-overlay transition-all duration-300">
-    <div class="modal-panel bg-[#0d1527] rounded-3xl w-full max-w-sm p-5 shadow-2xl space-y-4 border border-sky-400/25">
+    <div class="modal-panel bg-surface-card rounded-3xl w-full max-w-sm p-5 shadow-2xl space-y-4 border border-sky-400/25">
       
       <!-- Tepe: Başlık ve Kapat -->
       <div class="flex items-start justify-between gap-3">
@@ -1146,7 +1146,7 @@
 
     <!-- Üst Bar: Geri / Sürüm / Atla -->
     <div class="px-5 pt-4 pb-2 flex items-center justify-between shrink-0">
-      <button id="onboardingBackBtn" onclick="app.prevOnboardingStep()" aria-label="Geri" class="invisible w-11 h-11 rounded-full bg-[#0d1527] border border-sky-400/20 flex items-center justify-center text-sky-300 active:scale-90 transition-all cursor-pointer" title="Geri">
+      <button id="onboardingBackBtn" onclick="app.prevOnboardingStep()" aria-label="Geri" class="invisible w-11 h-11 rounded-full bg-surface-card border border-sky-400/20 flex items-center justify-center text-sky-300 active:scale-90 transition-all cursor-pointer" title="Geri">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
         </svg>
@@ -1191,7 +1191,7 @@
             </svg>
           </div>
         </div>
-        <div id="onboardingLocationBadge" class="flex items-center gap-1.5 bg-[#0d1527] border border-sky-400/20 text-sky-200 px-3.5 py-1.5 rounded-full text-xs font-bold opacity-50">
+        <div id="onboardingLocationBadge" class="flex items-center gap-1.5 bg-surface-card border border-sky-400/20 text-sky-200 px-3.5 py-1.5 rounded-full text-xs font-bold opacity-50">
           <svg class="w-3.5 h-3.5 text-sky-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-6-5.686-6-10a6 6 0 1 1 12 0c0 4.314-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>
           <span>Seçili:</span>
           <span id="onboardingCurrentCity" class="text-sky-400 font-extrabold">Henüz seçilmedi</span>
@@ -1211,7 +1211,7 @@
         </div>
         <h2 id="obHeading-notif" class="text-2xl font-extrabold text-sky-50 leading-tight">Hiçbir vakti kaçırmayın</h2>
         <p class="text-[13px] font-medium text-slate-300 mt-2 max-w-xs leading-relaxed">Her vakit girdiğinde ve vakitten önce telefonun kendi bildirim sesiyle haber verelim.</p>
-        <ul class="w-full bg-[#0d1527] border border-sky-400/15 rounded-2xl p-3.5 my-5 space-y-1.5 text-left text-[12px] text-slate-300 leading-relaxed">
+        <ul class="w-full bg-surface-card border border-sky-400/15 rounded-2xl p-3.5 my-5 space-y-1.5 text-left text-[12px] text-slate-300 leading-relaxed">
             <li class="flex gap-2"><span class="text-sky-400 shrink-0">•</span><span>Vakit girişi ve vakitten önce hatırlatma bildirimle gelir.</span></li>
             <li class="flex gap-2"><span class="text-sky-400 shrink-0">•</span><span>Kilit ekranındaki canlı geri sayım da bildirim iznine bağlıdır.</span></li>
             <li class="flex gap-2"><span class="text-sky-400 shrink-0">•</span><span>İzin vermezseniz uygulama çalışır ama uyarı gelmez.</span></li>
@@ -1230,7 +1230,7 @@
         </div>
         <h2 id="obHeading-exact" class="text-2xl font-extrabold text-sky-50 leading-tight">Tam vaktinde uyarı</h2>
         <p class="text-[13px] font-medium text-slate-300 mt-2 max-w-xs leading-relaxed">Uyarıların dakikası dakikasına gelmesi için “Alarmlar ve hatırlatıcılar” izni gerekir.</p>
-        <ul class="w-full bg-[#0d1527] border border-sky-400/15 rounded-2xl p-3.5 my-5 space-y-1.5 text-left text-[12px] text-slate-300 leading-relaxed">
+        <ul class="w-full bg-surface-card border border-sky-400/15 rounded-2xl p-3.5 my-5 space-y-1.5 text-left text-[12px] text-slate-300 leading-relaxed">
             <li class="flex gap-2"><span class="text-sky-400 shrink-0">•</span><span>Açılan ekranda Tam Vakti için izni açıp geri dönün.</span></li>
             <li class="flex gap-2"><span class="text-sky-400 shrink-0">•</span><span>İzin yoksa Android uyarıyı birkaç dakika geciktirebilir.</span></li>
             <li class="flex gap-2"><span class="text-sky-400 shrink-0">•</span><span>Bu izin için Android pencere göstermez; ayar ekranı açılır.</span></li>
@@ -1249,7 +1249,7 @@
         </div>
         <h2 id="obHeading-battery" class="text-2xl font-extrabold text-sky-50 leading-tight">Pil kısıtlaması</h2>
         <p class="text-[13px] font-medium text-slate-300 mt-2 max-w-xs leading-relaxed">Bazı telefonlar arka plandaki uygulamaları kapatıp uyarıları geciktirir.</p>
-        <ul class="w-full bg-[#0d1527] border border-sky-400/15 rounded-2xl p-3.5 my-5 space-y-1.5 text-left text-[12px] text-slate-300 leading-relaxed">
+        <ul class="w-full bg-surface-card border border-sky-400/15 rounded-2xl p-3.5 my-5 space-y-1.5 text-left text-[12px] text-slate-300 leading-relaxed">
             <li class="flex gap-2"><span class="text-sky-400 shrink-0">•</span><span>Açılan pencerede “İzin ver” deyin ya da listede Tam Vakti için “Kısıtlama yok” seçin.</span></li>
             <li class="flex gap-2"><span class="text-sky-400 shrink-0">•</span><span>Tam Vakti arka planda yalnızca alarm kurar; pil tüketimi yok denecek kadar azdır.</span></li>
             <li class="flex gap-2"><span class="text-sky-400 shrink-0">•</span><span>Vermezseniz bazı cihazlarda uyarılar gecikebilir.</span></li>
@@ -1268,7 +1268,7 @@
         </div>
         <h2 id="obHeading-dnd" class="text-2xl font-extrabold text-sky-50 leading-tight">Namazda sessize alma</h2>
         <p class="text-[13px] font-medium text-slate-300 mt-2 max-w-xs leading-relaxed">Vakit girince telefonu titreşime alır, namazdan sonra eski haline döndürür. Bunun için “Rahatsız Etmeyin erişimi” gerekir.</p>
-        <div class="w-full bg-[#0d1527] border border-sky-400/15 rounded-2xl p-3.5 my-5 flex items-center justify-between text-left">
+        <div class="w-full bg-surface-card border border-sky-400/15 rounded-2xl p-3.5 my-5 flex items-center justify-between text-left">
           <div>
             <div class="text-[13px] font-bold text-sky-50">Otomatik sessize alma</div>
             <div class="text-[11px] text-slate-400">Namaz vaktinde titreşime al</div>
@@ -1289,14 +1289,14 @@
       <div id="onboardingStep-prefs" class="onboarding-step-pane hidden flex flex-col items-center text-center my-auto">
         <h2 id="obHeading-prefs" class="text-2xl font-extrabold text-sky-50 leading-tight">Tercihler</h2>
         <p class="text-[13px] font-medium text-slate-300 mt-2 max-w-xs leading-relaxed">Hepsini dilediğiniz zaman Ayarlar'dan değiştirebilirsiniz.</p>
-        <div class="w-full bg-[#0d1527] border border-sky-400/15 rounded-2xl p-3 text-left mt-4 space-y-1">
+        <div class="w-full bg-surface-card border border-sky-400/15 rounded-2xl p-3 text-left mt-4 space-y-1">
           <div class="flex items-center justify-between">
             <span id="obCalcMethodName" class="text-xs font-extrabold text-sky-50">Diyanet (Türkiye)</span>
             <span id="obCalcMethodBadge" class="text-[11px] font-bold text-sky-300 bg-sky-900/60 px-2 py-0.5 rounded-full">Önerilen</span>
           </div>
           <p id="obCalcMethodDesc" class="text-[11px] text-slate-400 leading-snug">Vakitler konumunuza göre önerilen yöntemle hesaplanır.</p>
         </div>
-        <div class="w-full bg-[#0d1527] border border-sky-400/15 rounded-2xl mt-2 divide-y divide-white/5 text-left">
+        <div class="w-full bg-surface-card border border-sky-400/15 rounded-2xl mt-2 divide-y divide-white/5 text-left">
           <button type="button" onclick="app.openIhtiyatModal()" class="w-full flex items-center justify-between gap-3 px-3.5 py-3 min-h-[44px] text-left active:bg-slate-800/50 transition-colors cursor-pointer">
             <div class="text-xs font-bold text-sky-50 flex items-center gap-2">
               <svg class="w-4 h-4 text-sky-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M12 7v5l3 2"/></svg>
@@ -1338,7 +1338,7 @@
       <div id="onboardingStep-done" class="onboarding-step-pane hidden flex flex-col items-center text-center my-auto">
         <h2 id="obHeading-done" class="text-2xl font-black text-sky-50 leading-tight">Hazırsınız</h2>
         <p class="text-[13px] font-medium text-slate-300 mt-2 max-w-xs leading-relaxed">Kurulum özeti:</p>
-        <div id="obSummary" class="w-full bg-[#0d1527] border border-sky-400/15 rounded-2xl mt-4 divide-y divide-white/5 text-left"></div>
+        <div id="obSummary" class="w-full bg-surface-card border border-sky-400/15 rounded-2xl mt-4 divide-y divide-white/5 text-left"></div>
         <p id="obSummaryNote" class="hidden text-[11px] text-slate-400 mt-3">Eksik izinleri sonradan Ayarlar › İzinler bölümünden açabilirsiniz.</p>
       </div>
 
@@ -1349,17 +1349,17 @@
       <div id="onboardingActionArea">
 
         <div id="onboardingBtnGroup-welcome" class="hidden space-y-2">
-          <button onclick="app.nextOnboardingStep()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-[#0ea5e9] to-[#38bdf8] active:from-[#0284c7] active:to-[#0ea5e9] text-slate-950 font-extrabold text-sm shadow-md shadow-sky-900/30 active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer">Başla</button>
+          <button onclick="app.nextOnboardingStep()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-accent-strong to-accent active:from-accent-pressed active:to-accent-strong text-slate-950 font-extrabold text-sm shadow-md shadow-sky-900/30 active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer">Başla</button>
           <div class="text-[11px] text-slate-400 text-center">
             Devam ederek <button onclick="app.openPrivacy()" class="touch-target inline-block text-sky-400 underline font-semibold cursor-pointer">Gizlilik Politikası</button>'nı kabul etmiş olursunuz.
           </div>
         </div>
 
         <div id="onboardingBtnGroup-location" class="hidden space-y-2">
-          <button id="onboardingGpsBtn" onclick="app.onboardingLocateWithGPS()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-[#0ea5e9] to-[#38bdf8] active:from-[#0284c7] active:to-[#0ea5e9] text-slate-950 font-extrabold text-sm shadow-md shadow-sky-900/30 active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer">
+          <button id="onboardingGpsBtn" onclick="app.onboardingLocateWithGPS()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-accent-strong to-accent active:from-accent-pressed active:to-accent-strong text-slate-950 font-extrabold text-sm shadow-md shadow-sky-900/30 active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer">
             <span aria-hidden="true">📍</span><span>Konumumu otomatik bul</span>
           </button>
-          <button onclick="app.openLocationModal()" class="w-full py-3 min-h-[44px] rounded-2xl bg-[#0d1527] border border-sky-400/20 text-sky-100 font-bold text-xs active:bg-white/5 active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer">
+          <button onclick="app.openLocationModal()" class="w-full py-3 min-h-[44px] rounded-2xl bg-surface-card border border-sky-400/20 text-sky-100 font-bold text-xs active:bg-white/5 active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer">
             <span aria-hidden="true">🔍</span><span>İl ve ilçeyi elle seç</span>
           </button>
           <button id="onboardingStep2ContinueBtn" onclick="app.nextOnboardingStep()" class="hidden w-full py-2.5 min-h-[44px] text-xs font-bold text-sky-300 cursor-pointer">
@@ -1368,39 +1368,39 @@
         </div>
 
         <div id="onboardingBtnGroup-notif" class="hidden space-y-2">
-          <button id="obBtn-notif" onclick="app.obRequest('notif')" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-[#0ea5e9] to-[#38bdf8] active:from-[#0284c7] active:to-[#0ea5e9] text-slate-950 font-extrabold text-sm shadow-md shadow-sky-900/30 active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer">
+          <button id="obBtn-notif" onclick="app.obRequest('notif')" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-accent-strong to-accent active:from-accent-pressed active:to-accent-strong text-slate-950 font-extrabold text-sm shadow-md shadow-sky-900/30 active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer">
             <span aria-hidden="true">🔔</span><span id="obBtnLabel-notif">Bildirimlere izin ver</span>
           </button>
           <button onclick="app.nextOnboardingStep()" class="w-full py-2.5 min-h-[44px] text-xs font-bold text-slate-400 active:text-sky-200 transition-colors cursor-pointer">Daha sonra</button>
         </div>
 
         <div id="onboardingBtnGroup-exact" class="hidden space-y-2">
-          <button id="obBtn-exact" onclick="app.obRequest('exact')" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-[#0ea5e9] to-[#38bdf8] active:from-[#0284c7] active:to-[#0ea5e9] text-slate-950 font-extrabold text-sm shadow-md shadow-sky-900/30 active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer">
+          <button id="obBtn-exact" onclick="app.obRequest('exact')" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-accent-strong to-accent active:from-accent-pressed active:to-accent-strong text-slate-950 font-extrabold text-sm shadow-md shadow-sky-900/30 active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer">
             <span aria-hidden="true">⏰</span><span id="obBtnLabel-exact">Ayarlara git</span>
           </button>
           <button onclick="app.nextOnboardingStep()" class="w-full py-2.5 min-h-[44px] text-xs font-bold text-slate-400 active:text-sky-200 transition-colors cursor-pointer">Daha sonra</button>
         </div>
 
         <div id="onboardingBtnGroup-battery" class="hidden space-y-2">
-          <button id="obBtn-battery" onclick="app.obRequest('battery')" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-[#0ea5e9] to-[#38bdf8] active:from-[#0284c7] active:to-[#0ea5e9] text-slate-950 font-extrabold text-sm shadow-md shadow-sky-900/30 active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer">
+          <button id="obBtn-battery" onclick="app.obRequest('battery')" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-accent-strong to-accent active:from-accent-pressed active:to-accent-strong text-slate-950 font-extrabold text-sm shadow-md shadow-sky-900/30 active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer">
             <span aria-hidden="true">🔋</span><span id="obBtnLabel-battery">İzin ver</span>
           </button>
           <button onclick="app.nextOnboardingStep()" class="w-full py-2.5 min-h-[44px] text-xs font-bold text-slate-400 active:text-sky-200 transition-colors cursor-pointer">Daha sonra</button>
         </div>
 
         <div id="onboardingBtnGroup-dnd" class="hidden space-y-2">
-          <button id="obBtn-dnd" onclick="app.obRequest('dnd')" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-[#0ea5e9] to-[#38bdf8] active:from-[#0284c7] active:to-[#0ea5e9] text-slate-950 font-extrabold text-sm shadow-md shadow-sky-900/30 active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer">
+          <button id="obBtn-dnd" onclick="app.obRequest('dnd')" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-accent-strong to-accent active:from-accent-pressed active:to-accent-strong text-slate-950 font-extrabold text-sm shadow-md shadow-sky-900/30 active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer">
             <span aria-hidden="true">📵</span><span id="obBtnLabel-dnd">Ayarlara git</span>
           </button>
           <button onclick="app.nextOnboardingStep()" class="w-full py-2.5 min-h-[44px] text-xs font-bold text-slate-400 active:text-sky-200 transition-colors cursor-pointer">Daha sonra</button>
         </div>
 
         <div id="onboardingBtnGroup-prefs" class="hidden space-y-2">
-          <button onclick="app.nextOnboardingStep()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-[#0ea5e9] to-[#38bdf8] active:from-[#0284c7] active:to-[#0ea5e9] text-slate-950 font-extrabold text-sm shadow-md shadow-sky-900/30 active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer">Devam</button>
+          <button onclick="app.nextOnboardingStep()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-accent-strong to-accent active:from-accent-pressed active:to-accent-strong text-slate-950 font-extrabold text-sm shadow-md shadow-sky-900/30 active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer">Devam</button>
         </div>
 
         <div id="onboardingBtnGroup-done" class="hidden space-y-2">
-          <button onclick="app.completeOnboarding()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-[#0ea5e9] to-[#38bdf8] active:from-[#0284c7] active:to-[#0ea5e9] text-slate-950 font-extrabold text-sm shadow-md shadow-sky-900/30 active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer">
+          <button onclick="app.completeOnboarding()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-accent-strong to-accent active:from-accent-pressed active:to-accent-strong text-slate-950 font-extrabold text-sm shadow-md shadow-sky-900/30 active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer">
             <span>Uygulamaya başla</span>
           </button>
         </div>
@@ -1414,7 +1414,7 @@
   </div>
 
   <!-- IN-APP TOAST BİLDİRİMİ (Alt yüzer cam kart, SVG simgeli, silinerek kaybolur) -->
-  <div id="appToast" role="status" aria-live="polite" aria-atomic="true" onclick="app.hideToast()" class="fixed bottom-7 left-1/2 w-[calc(100%-2.25rem)] max-w-[360px] bg-[#0c2340]/95 border border-sky-400/30 backdrop-blur-xl text-white px-3.5 py-2.5 rounded-2xl flex items-center gap-3 cursor-pointer select-none">
+  <div id="appToast" role="status" aria-live="polite" aria-atomic="true" onclick="app.hideToast()" class="fixed bottom-7 left-1/2 w-[calc(100%-2.25rem)] max-w-[360px] bg-surface-toast/95 border border-sky-400/30 backdrop-blur-xl text-white px-3.5 py-2.5 rounded-2xl flex items-center gap-3 cursor-pointer select-none">
     <div id="toastBadge" data-tone="ok" class="w-8 h-8 rounded-full flex items-center justify-center shrink-0" aria-hidden="true">
       <span id="toastIcon" class="flex items-center justify-center"></span>
     </div>
@@ -1422,7 +1422,7 @@
   </div>
 
   <!-- GPS KONUM BULUNDU BİLDİRİM KARTI -->
-  <div id="gpsLocationBanner" role="status" aria-live="polite" aria-atomic="true" onclick="app.hideGpsBanner()" class="fixed top-6 left-1/2 max-w-[92%] min-w-[248px] bg-[#0c2340]/95 border border-sky-400/35 backdrop-blur-xl text-white px-4 py-3 rounded-2xl flex items-center gap-3.5 cursor-pointer select-none">
+  <div id="gpsLocationBanner" role="status" aria-live="polite" aria-atomic="true" onclick="app.hideGpsBanner()" class="fixed top-6 left-1/2 max-w-[92%] min-w-[248px] bg-surface-toast/95 border border-sky-400/35 backdrop-blur-xl text-white px-4 py-3 rounded-2xl flex items-center gap-3.5 cursor-pointer select-none">
     <div class="relative w-10 h-10 rounded-full bg-sky-400/15 border border-sky-300/35 flex items-center justify-center shrink-0">
       <span class="gps-banner-pulse"></span>
       <svg class="w-5 h-5 text-sky-300 relative z-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

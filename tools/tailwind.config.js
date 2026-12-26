@@ -1,5 +1,5 @@
 /** Tam Vakti — www/ CSS'i önceden derlemek için Tailwind yapılandırması.
- *  Değerler index.html'deki eski çalışma zamanı config'inden birebir taşındı. */
+ *  Renkler www/css/style.css :root tasarım token'larına bağlıdır (docs/DESIGN.md). */
 module.exports = {
   content: {
     relative: true,
@@ -9,18 +9,28 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        surface: "#090e1a",
-        "surface-container-lowest": "#060a14",
-        "surface-container-low": "#0d1527",
+        // Merkezi Arctic koyu tema token'ları (www/css/style.css :root)
+        surface: "rgb(var(--bg-base-rgb) / <alpha-value>)",
+        "surface-canvas": "rgb(var(--bg-canvas-rgb) / <alpha-value>)",
+        "surface-deep": "rgb(var(--bg-deep-rgb) / <alpha-value>)",
+        "surface-card": "rgb(var(--bg-surface-rgb) / <alpha-value>)",
+        "surface-elevated": "rgb(var(--bg-surface-elevated-rgb) / <alpha-value>)",
+        "surface-toast": "rgb(var(--bg-surface-toast-rgb) / <alpha-value>)",
+        accent: "rgb(var(--accent-rgb) / <alpha-value>)",
+        "accent-strong": "rgb(var(--accent-strong-rgb) / <alpha-value>)",
+        "accent-pressed": "rgb(var(--accent-pressed-rgb) / <alpha-value>)",
+        // Geriye dönük uyumlu yüzey / vurgu eşlemeleri
+        "surface-container-lowest": "rgb(var(--bg-deep-rgb) / <alpha-value>)",
+        "surface-container-low": "rgb(var(--bg-surface-rgb) / <alpha-value>)",
         "surface-container": "#131e36",
         "surface-container-high": "#1a2745",
         "surface-container-highest": "#233256",
         "surface-bright": "#2b3d67",
-        "surface-dim": "#090e1a",
+        "surface-dim": "rgb(var(--bg-base-rgb) / <alpha-value>)",
         "on-surface": "#f8fafc",
         "on-surface-variant": "#cbd5e1",
-        primary: "#38bdf8",
-        "primary-container": "#0284c7",
+        primary: "rgb(var(--accent-rgb) / <alpha-value>)",
+        "primary-container": "rgb(var(--accent-pressed-rgb) / <alpha-value>)",
         "on-primary": "#031a29",
         "on-primary-container": "#082f49",
         secondary: "#fb923c",
