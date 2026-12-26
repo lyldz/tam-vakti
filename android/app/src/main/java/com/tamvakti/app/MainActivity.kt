@@ -49,6 +49,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
 
     private companion object {
         const val MAX_BACKUP_BYTES = 512 * 1024
+        const val STATE_PENDING_EXPORT = "pending_export_json"
         const val MAX_UPDATE_BYTES = 64L * 1024 * 1024
         const val APP_PAGE = "file:///android_asset/www/index.html"
         val RELEASE_TAG = Regex("""v\d+\.\d+\.\d+""")
@@ -62,6 +63,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
     private var pendingGeoOrigin: String? = null
     private var pendingInstallApk: File? = null
     private var pendingExportJson: String? = null
+    private val page = PageQueue { webView.evaluateJavascript(it, null) }
     @Volatile private var isApkDownloading = false
     @Volatile private var downloadedApkUrl: String? = null
     private val syncExecutor = java.util.concurrent.Executors.newSingleThreadExecutor()
@@ -73,17 +75,13 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         pendingExportJson = null
         if (uri != null && json != null) {
             try {
-                val stream = contentResolver.openOutputStream(uri) ?: throw IOException("Yedek dosyası açılamadı")
+                val stream = contentResolver.openOutputStream(uri, "wt") ?: throw IOException("Yedek dosyası açılamadı")
                 stream.use { out ->
                     out.write(json.toByteArray(Charsets.UTF_8))
                 }
-                if (::webView.isInitialized) {
-                    webView.evaluateJavascript("window.app && window.app.showToast('Ayarlar JSON olarak dışa aktarıldı', '✓');", null)
-                }
+                page.run("window.app && window.app.showToast('Ayarlar JSON olarak dışa aktarıldı', '✓');")
             } catch (e: Exception) {
-                if (::webView.isInitialized) {
-                    webView.evaluateJavascript("window.app && window.app.showToast('Ayarlar dışa aktarılamadı', '⚠️');", null)
-                }
+                page.run("window.app && window.app.showToast('Ayarlar dışa aktarılamadı', '⚠️');")
             }
         }
     }
@@ -91,7 +89,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
     private val openBackupLauncher = registerForActivityResult(
         ActivityResultContracts.OpenDocument()
     ) { uri ->
-        if (uri == null || !::webView.isInitialized) return@registerForActivityResult
+        if (uri == null) return@registerForActivityResult
         try {
             val stream = contentResolver.openInputStream(uri) ?: throw IOException("Yedek dosyası açılamadı")
             val text = stream.use { input ->
@@ -107,12 +105,12 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
             }
             if (text != null) {
                 val quoted = JSONObject.quote(text)
-                webView.evaluateJavascript("window.app && window.app.importSettingsBackupText($quoted);", null)
+                page.run("window.app && window.app.importSettingsBackupText($quoted);")
             } else {
-                webView.evaluateJavascript("window.app && window.app.showToast('Geçersiz veya çok büyük yedek dosyası', '⚠️');", null)
+                page.run("window.app && window.app.showToast('Geçersiz veya çok büyük yedek dosyası', '⚠️');")
             }
         } catch (e: Exception) {
-            webView.evaluateJavascript("window.app && window.app.showToast('Yedek dosyası okunamadı', '⚠️');", null)
+            page.run("window.app && window.app.showToast('Yedek dosyası okunamadı', '⚠️');")
         }
     }
 
@@ -162,6 +160,8 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Dosya seçici açıkken Activity/süreç yeniden kurulduysa yazılacak yedek buradan döner
+        pendingExportJson = savedInstanceState?.getString(STATE_PENDING_EXPORT)
 
         Notifs.createChannels(this)
 
@@ -208,6 +208,10 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
 
         // Güvenlik: köprü (AndroidBridge) yalnızca uygulamanın kendi sayfasına açıktır; dış bağlantılar tarayıcıda açılır
         webView.webViewClient = object : WebViewClient() {
+            override fun onPageFinished(view: WebView, url: String?) {
+                page.ready()
+            }
+
             override fun shouldOverrideUrlLoading(view: WebView, request: android.webkit.WebResourceRequest): Boolean {
                 val u = request.url
                 if (!request.isForMainFrame) return true
@@ -289,6 +293,12 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
                 }
             }
         })
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        // Yedek birkaç KB'dir; Bundle sınırının çok altında
+        outState.putString(STATE_PENDING_EXPORT, pendingExportJson)
     }
 
     fun hasLocationPermission(): Boolean {

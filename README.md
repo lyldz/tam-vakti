@@ -93,7 +93,7 @@ Sıradaki Vakit · Geri Sayım · Günün Vakitleri · Vakit Listesi · Büyük 
 ### Kurulum ve yönetim
 
 - İzinleri adım adım isteyen, durum gösteren kurulum sihirbazı
-- Ayarları JSON olarak dışa/içe aktarma ve varsayılanlara sıfırlama
+- Ayarları ve seçili konumu JSON olarak dışa/içe aktarma; ayarları varsayılanlara sıfırlama
 - GitHub sürümünde uygulama içi güncelleme
 
 ---
@@ -113,9 +113,11 @@ Sıradaki Vakit · Geri Sayım · Günün Vakitleri · Vakit Listesi · Büyük 
 flowchart LR
     subgraph WEB["WebView arayüzü (www/)"]
         APP["app.js"]
+        PLAN["alarm-plan.js"]
         ENGINE["prayer-engine.js"]
         QIBLA["compass.js"]
         SETTINGS["settings-store.js"]
+        APP --> PLAN
         APP --> ENGINE
         APP --> QIBLA
         APP --> SETTINGS
@@ -159,7 +161,7 @@ tam-vakti/
 │       ├── main/assets/www/              # www/ klasörünün gömülü kopyası
 │       ├── main/res/                     # Widget düzenleri, tonlar, simgeler
 │       └── github/                       # Yalnızca GitHub sürümü (güncelleyici izni)
-├── www/                              # Arayüz kaynağı (index.html, css/, js/, lib/, assets/)
+├── www/                              # Arayüz kaynağı (index.html, css/, js/, assets/)
 ├── tools/                            # Testler, ekran görüntüsü ve simge/ses üreticileri
 ├── docs/                             # Gizlilik politikası, kurulum şeması, raporlar
 ├── notes/                            # Sürüm notları
@@ -266,12 +268,14 @@ Testler:
 
 ```bash
 cd tools
-npm test          # ayar ve vakit motoru birim testleri
-npm install       # aşağıdaki tarayıcı tabanlı araçlar için
+npm ci            # test ve araç bağımlılıkları (CSS testi için de gerekli)
+npm test          # ayar, yedek, vakit, alarm planı ve tutarlılık testleri
 npm run smoke     # duman testi
 npm run fit       # ekrana sığma denetimi
 npm run store     # mağaza görsellerini yeniden üretir
 ```
+
+Kotlin kurallarının JUnit testleri (`android/app/src/test/`) GitHub Actions'ta çalışır. Cihazda elle denenecekler: [docs/CIHAZ-TESTI.md](docs/CIHAZ-TESTI.md).
 
 `smoke`, `fit` ve `store` için bir Chromium gerekir: Playwright önbelleğindeki kurulum bulunur ya da `CHROME_PATH` ile gösterilir.
 
@@ -281,7 +285,7 @@ Proje kuralları için [AGENTS.md](AGENTS.md), mimari özet için [PROJE_REHBERI
 
 - `versionName` `MAJOR.MINOR.PATCH` biçimindedir; her minor sürümün [CODENAMES](CODENAMES) dosyasında bir kod adı vardır.
 - `versionCode` her sürümde 100 artar.
-- `main` dalına push deneme derlemesi üretir; `vX.Y.Z` etiketi GitHub Release oluşturur. Sürüm notu `notes/<etiket>.md` dosyasından alınır.
+- `main` dalına açılan PR ve push deneme derlemesi üretir; `vX.Y.Z` etiketi GitHub Release oluşturur. Sürüm notu `notes/<etiket>.md` dosyasından alınır.
 
 ```bash
 ./release.sh feature --dry   # ne yapılacağını gösterir, hiçbir şeyi değiştirmez
@@ -292,7 +296,7 @@ Proje kuralları için [AGENTS.md](AGENTS.md), mimari özet için [PROJE_REHBERI
 ```
 
 > [!WARNING]
-> `--dry` olmadan çalıştırılan betik tüm değişiklikleri commit'ler (`git add .`), `main` dalına push eder ve etiketi gönderir.
+> `--dry` olmadan çalıştırılan betik sürüm alanlarını commit'ler, `main` dalına push eder ve etiketi gönderir. Yalnızca temiz ve `origin/main` ile aynı ağaçtan çalışır.
 
 ---
 
