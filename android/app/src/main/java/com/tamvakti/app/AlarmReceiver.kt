@@ -18,6 +18,7 @@ class AlarmReceiver : BroadcastReceiver() {
             var hasVakit = false
             for (i in 0 until events.length()) {
                 val event = events.optJSONObject(i) ?: continue
+                if (PlanTime.isStale(event.optString("type"), event.optLong("t"), System.currentTimeMillis())) continue
                 if (event.optString("type") == "silent_start") {
                     silentUntil = event.optLong("until")
                     continue

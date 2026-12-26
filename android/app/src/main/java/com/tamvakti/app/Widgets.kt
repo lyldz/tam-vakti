@@ -49,7 +49,7 @@ object Widgets {
     private val NAME = intArrayOf(R.id.wc_name0, R.id.wc_name1, R.id.wc_name2, R.id.wc_name3, R.id.wc_name4, R.id.wc_name5)
     private val TIME = intArrayOf(R.id.wc_time0, R.id.wc_time1, R.id.wc_time2, R.id.wc_time3, R.id.wc_time4, R.id.wc_time5)
 
-    data class Row(val key: String, val name: String, val time: String, val millis: Long)
+    data class Row(val key: String, val name: String, val time: String, val millis: Long, val day: String)
 
     /** Sıradaki vakit ve onun ait olduğu günün 6 vakti (Yatsı'dan sonra ertesi gün). */
     class Day(val rows: List<Row?>, val next: Row?, val nextIndex: Int, val tomorrow: Boolean)
@@ -61,15 +61,19 @@ object Widgets {
         for (i in 0 until arr.length()) {
             val o = arr.optJSONObject(i) ?: continue
             val t = o.optLong("t", 0L)
-            if (t > 0) all.add(Row(o.optString("key"), o.optString("name"), o.optString("time"), t))
+            if (t > 0) all.add(Row(o.optString("key"), o.optString("name"), o.optString("time"), t, o.optString("day")))
         }
         val next = all.filter { it.millis > now }.minByOrNull { it.millis }
             ?: return Day(List(6) { null }, null, -1, false)
-        val day = prayerDay(next)
-        val sameDay = all.filter { prayerDay(it) == day }
+        val day = groupOf(next)
+        val sameDay = all.filter { groupOf(it) == day }
         val rows = KEYS.map { k -> sameDay.firstOrNull { it.key == k } }
-        return Day(rows, next, KEYS.indexOf(next.key), day > dayKey(now))
+        // Yalnızca ertesi güne düşen imsak "Yarın" sayılır.
+        return Day(rows, next, KEYS.indexOf(next.key), next.key == "imsak" && dayKey(next.millis) > dayKey(now))
     }
+
+    /** Planın yazdığı şehir günü; eski planlarda telefon saatinden çıkarılır. */
+    private fun groupOf(r: Row): String = r.day.ifEmpty { prayerDay(r).toString() }
 
     /** Gece yarısından sonra giren yatsı bir önceki günün vaktidir. */
     private fun prayerDay(r: Row): Int {

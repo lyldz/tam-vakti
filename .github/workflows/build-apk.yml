@@ -66,6 +66,10 @@ jobs:
           printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
           echo "TAMVAKTI_KEYSTORE_FILE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
 
+      - name: Run native unit tests
+        working-directory: android
+        run: gradle testGithubDebugUnitTest --stacktrace
+
       # GitHub sürümü: APK (uygulama içi güncelleme var). Play sürümü: AAB (kendini güncelleme yok).
       - name: Build GitHub APK and Play AAB
         working-directory: android

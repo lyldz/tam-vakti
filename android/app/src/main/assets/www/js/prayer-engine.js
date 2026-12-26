@@ -315,10 +315,9 @@ class PrayerEngine {
     return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
   }
 
-  // Tam Diyanet Modeliyle Çevrimdışı Vakit Hesaplama
-  calculateTimesOffline(date, lat, lon, tz) {
+  // Güneş hesabı: verilen dilimde (saat farkı tz) ondalık saatler; 0'dan küçük ya da 24'ten büyük olabilir.
+  _solarHours(date, lat, lon, tz) {
     const M = this.methodInfo();
-    if (tz === undefined || tz === null) tz = -date.getTimezoneOffset() / 60;
     const tk = M.temkin || { imsak: 0, gunes: 0, ogle: 0, ikindi: 0, aksam: 0, yatsi: 0 };
     const year = date.getFullYear();
     const month = date.getMonth() + 1;
@@ -351,14 +350,54 @@ class PrayerEngine {
     // Ümmü'l-Kurâ: yatsı = akşam + 90 dk; diğerleri açıya göre
     const yatsi = M.ishaMin ? aksam + (M.ishaMin / 60) : solarNoon + ishaOffset + (tk.yatsi / 60);
 
+    return { imsak, gunes, ogle, ikindi, aksam, yatsi };
+  }
+
+  // "date" gününe ait vakitlerin gerçek anları (ms). İhtiyat payı içermez.
+  referenceInstants(date, lat, lon) {
+    const h = this._solarHours(date, lat, lon, 0);
+    const day = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate());
+    const out = {};
+    for (const key of Object.keys(h)) out[key] = day + Math.round(h[key] * 60) * 60000;
+    return out;
+  }
+
+  // Telefon saatindeki "HH:MM" değerinin, "date" (şehrin günü) için hangi ana denk geldiğini bulur.
+  // Şehir ile telefon çok farklı dilimdeyse vakit telefonda önceki ya da sonraki güne düşebilir;
+  // güneş hesabına en yakın gün seçilir.
+  instantOf(date, key, hhmm, lat, lon) {
+    if (!/^\d{1,2}:\d{2}$/.test(hhmm || '')) return null;
+    const [h, m] = hhmm.split(':').map(Number);
+    const ref = this.referenceInstants(date, lat, lon)[key];
+    let best = null;
+    for (let off = -2; off <= 2; off++) {
+      const d = new Date(date.getFullYear(), date.getMonth(), date.getDate() + off, h, m, 0, 0);
+      if (!best || Math.abs(d.getTime() - ref) < Math.abs(best.getTime() - ref)) best = d;
+    }
+    return best;
+  }
+
+  // Tam Diyanet Modeliyle Çevrimdışı Vakit Hesaplama
+  calculateTimesOffline(date, lat, lon, tz) {
+    const year = date.getFullYear();
+    const month = date.getMonth() + 1;
+    const day = date.getDate();
+    const times = {};
+    if (tz === undefined || tz === null) {
+      // Telefon dilimi: her vakit kendi anındaki saat farkıyla yazılır (yaz saati geçiş günü dahil).
+      const at = this.referenceInstants(date, lat, lon);
+      for (const key of Object.keys(at)) {
+        const d = new Date(at[key]);
+        times[key] = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+      }
+    } else {
+      const h = this._solarHours(date, lat, lon, tz);
+      for (const key of Object.keys(h)) times[key] = this.formatTime(h[key]);
+    }
+
     return {
       date: `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`,
-      imsak: this.formatTime(imsak),
-      gunes: this.formatTime(gunes),
-      ogle: this.formatTime(ogle),
-      ikindi: this.formatTime(ikindi),
-      aksam: this.formatTime(aksam),
-      yatsi: this.formatTime(yatsi),
+      ...times,
       source: 'offline-astronomical'
     };
   }
