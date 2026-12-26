@@ -8,6 +8,12 @@ Bu dosya, Tam Vakti uygulamasının **canlı hafıza ve takip dosyasıdır**: ya
 
 ---
 
+## 26 Aralık 2026 — Yapı ve bakım
+
+[PR #16](https://github.com/lyldz/tam-vakti/pull/16) alarm planı üretimini `alarm-plan.js` dosyasına aldı. Eksik ve bozuk aylık veri köprüye ulaşmaz. Kıble ve imsakiye hataları günlük vakitleri ve geri sayımı durdurmaz. Native gruplama, kayan pencere ve otomatik titreşim süresi CI birim testleriyle kapsanır.
+
+GitHub APK, R8 ile %35,9 ve R8 ile kaynak küçültme birlikte kullanıldığında %42,9 küçüldü. İki dağıtımın paket içeriği denetlendi. Küçültmeyi etkinleştirmek için API 24/36 çalışma zamanı doğrulaması gerekiyor. Telefonda denenmedi. [Ölçümler ve doğrulama sınırları](docs/raporlar/alarm-plani-ve-apk-boyutu.md)
+
 ## 24 Aralık 2026 — Depo incelemesi
 
 **Sürüm:** [v2.14.6 Kuşluk](https://github.com/lyldz/tam-vakti/releases/tag/v2.14.6) (`versionCode` 25100) yayımlandı. APK imzası v2.14.4 ile eşleşti. [Play AAB derleme çıktısı](https://github.com/lyldz/tam-vakti/actions/runs/51462818403) hazır.

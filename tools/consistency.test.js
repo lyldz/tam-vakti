@@ -317,3 +317,21 @@ test('imsakiye çizim hatasını kendi tablosunda gösterir, günlük DOM ve pla
   assert.equal(s.els.mainCountdown.innerHTML, dailyBefore);
   assert.equal(s.sent.length, 1);
 });
+
+test('bekleyen alarm planı yeni eşitlemeden sonra Android köprüsüne ulaşmaz', async () => {
+  const s = setup({ tz: 'Europe/Istanbul', now: '2027-10-05T10:00:00+03:00' });
+  const monthly = s.app.engine.getMonthlyPrayerTimes.bind(s.app.engine);
+  let resumeOldMonth;
+  s.app.engine.getMonthlyPrayerTimes = (...args) => new Promise(resolve => {
+    resumeOldMonth = async () => resolve(await monthly(...args));
+  });
+  const stale = s.app.syncNativeSchedule();
+
+  s.app.engine.getMonthlyPrayerTimes = monthly;
+  s.app.notifMode = 'sessiz';
+  assert.equal(await s.app.syncNativeSchedule(), true);
+  await resumeOldMonth();
+  assert.equal(await stale, false);
+  assert.equal(s.sent.length, 1);
+  assert.equal(s.sent[0].notifMode, 'sessiz');
+});
