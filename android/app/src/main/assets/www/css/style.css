@@ -724,6 +724,9 @@ main:has(#viewQibla:not(.hidden)) {
   .minimal-app.pb-4 { padding-top: 12px; padding-bottom: 0.5rem; }
   .top-header.mb-2 { margin-bottom: 0.25rem; }
   .top-header > button { min-height: 36px; padding-top: 0.3rem; padding-bottom: 0.3rem; }
+  #previewModeBanner { margin-bottom: 0.25rem; padding-top: 0.25rem; padding-bottom: 0.25rem; }
+  .minimal-app:has(#previewModeBanner:not(.hidden)) #solarTransitContainer { min-height: 62px; }
+  .minimal-app:has(#previewModeBanner:not(.hidden)) #mainCountdown { font-size: clamp(2.2rem, 7.2dvh, 3.6rem) !important; }
   #viewPrayer { gap: 0.35rem; padding-top: 0; padding-bottom: 0; }
   #solarTransitContainer { min-height: 86px; }
   #heroPresentModule > div:first-child { margin-bottom: 0.25rem; }
@@ -734,6 +737,7 @@ main:has(#viewQibla:not(.hidden)) {
 }
 @media (max-height: 600px) {
   #solarTransitContainer { min-height: 82px; }
+  .minimal-app:has(#previewModeBanner:not(.hidden)) #solarTransitContainer { min-height: 54px; }
   #horizonCard { padding-block: 0.5rem; gap: 0.35rem; }
 }
 #horizonKerahatBadge { white-space: nowrap; }

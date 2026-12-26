@@ -194,15 +194,17 @@ class TamVaktiApp {
   setOngoingNotifSetting(enabled) {
     this.ongoingNotifEnabled = enabled;
     localStorage.setItem("tamvakti_ongoing_notif", enabled ? "true" : "false");
-    if (!enabled) {
-      if (window.AndroidBridge && window.AndroidBridge.cancelPrayerNotification) {
-        window.AndroidBridge.cancelPrayerNotification();
+    if (!this.isPlaceholderOrPreviewLocation()) {
+      if (!enabled) {
+        if (window.AndroidBridge && window.AndroidBridge.cancelPrayerNotification) {
+          window.AndroidBridge.cancelPrayerNotification();
+        }
+      } else {
+        if (window.AndroidBridge && window.AndroidBridge.requestNotificationPermission) {
+          window.AndroidBridge.requestNotificationPermission();
+        }
+        this.evaluateCurrentPrayer();
       }
-    } else {
-      if (window.AndroidBridge && window.AndroidBridge.requestNotificationPermission) {
-        window.AndroidBridge.requestNotificationPermission();
-      }
-      this.evaluateCurrentPrayer();
     }
     this.scheduleSync();
   }
@@ -217,6 +219,47 @@ class TamVaktiApp {
     if (n.includes("/")) return n.split("/").pop().trim();
     if (n.includes(",")) return (n.split(",")[1] || n.split(",")[0]).trim();
     return n;
+  }
+
+  isPlaceholderOrPreviewLocation(loc = this.currentLocation) {
+    return !loc || !!loc.isPlaceholder || !!loc.isPreview || loc.name === "Konum Seçiniz";
+  }
+
+  isPreviewMode() {
+    return !!this.currentLocation && !!this.currentLocation.isPreview && !this.hasChosenLocation();
+  }
+
+  // Önizleme için cities.js içindeki doğrulanmış gerçek bir ilçe kaydını okur
+  getPreviewLocation() {
+    if (typeof TURKEY_CITIES !== "undefined" && Array.isArray(TURKEY_CITIES)) {
+      const findDistrict = (cityName, distName) => {
+        const city = TURKEY_CITIES.find(c => c && c.name === cityName);
+        if (!city) return null;
+        const dist = Array.isArray(city.districts) && city.districts.find(d => d && d.name === distName);
+        if (dist) return { name: `${city.name}/${dist.name}`, lat: dist.lat, lon: dist.lon, isPlaceholder: true, isPreview: true };
+        return { name: city.name, lat: city.lat, lon: city.lon, isPlaceholder: true, isPreview: true };
+      };
+      const found = findDistrict("İstanbul", "Kadıköy") || findDistrict("Ankara", "Çankaya");
+      if (found) return found;
+      const first = TURKEY_CITIES[0];
+      if (first) return { name: first.name, lat: first.lat, lon: first.lon, isPlaceholder: true, isPreview: true };
+    }
+    return { name: "Konum Seçiniz", lat: 39.9179, lon: 32.8627, isPlaceholder: true, isPreview: true };
+  }
+
+  updatePreviewBanner() {
+    const show = this.isPreviewMode() && !this.isOnboardingOpen();
+    const banner = document.getElementById("previewModeBanner");
+    if (banner) banner.classList.toggle("hidden", !show);
+    const mBanner = document.getElementById("monthlyPreviewBanner");
+    if (mBanner) mBanner.classList.toggle("hidden", !show);
+    const txt = document.getElementById("previewBannerText");
+    if (txt) txt.textContent = "Örnek konum — alarm kurulmadı";
+    const btn = document.getElementById("previewSelectLocationBtn");
+    if (btn && this.currentLocation && this.currentLocation.isPreview) {
+      const locLabel = this.formatGpsPlace(this.currentLocation.name);
+      btn.setAttribute("aria-label", locLabel ? `Örnek konum (${locLabel}) yerine konumumu seç` : "Konumumu seç");
+    }
   }
 
   loadSavedLocation() {
@@ -376,9 +419,13 @@ class TamVaktiApp {
     const today = this.prayerDay(now); // seçili yerin günü (dilim uyuşuyorsa telefon günü)
 
     // Şehir Rozeti
-    const isPlaceholder = !this.currentLocation || this.currentLocation.isPlaceholder || this.currentLocation.name === "Konum Seçiniz";
-    const displayName = isPlaceholder ? "Konum Seçiniz" : this.shortPlaceName();
-    document.getElementById("headerCityName").textContent = displayName;
+    const isPlaceholder = this.isPlaceholderOrPreviewLocation();
+    const displayName = (this.currentLocation && this.currentLocation.isPreview)
+      ? this.shortPlaceName()
+      : (isPlaceholder ? "Konum Seçiniz" : this.shortPlaceName());
+    const headerCityEl = document.getElementById("headerCityName");
+    if (headerCityEl) headerCityEl.textContent = displayName;
+    if (typeof this.updatePreviewBanner === "function") this.updatePreviewBanner();
 
     // Yarının gerçek imsak ve dünün yatsı saatini hazırla (gece yarısı geri sayım ve başlangıç saati için)
     const tomorrow = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1);
@@ -460,7 +507,7 @@ class TamVaktiApp {
     const offline = t => !t || t.source === "offline-astronomical";
     const todayOffline = !!this.currentTimes && offline(this.currentTimes);
     if ((!todayOffline && !this._planOffline) || this._netRefreshing) return;
-    if (!this.currentLocation || this.currentLocation.isPlaceholder) return;
+    if (this.isPlaceholderOrPreviewLocation()) return;
     this._netRefreshing = true;
     this._netRetryAt = Date.now();
     try {
@@ -874,20 +921,54 @@ class TamVaktiApp {
 
   setPrayerAlertAt(checked) {
     const key = this._detailKey;
-    if (!key) return;
-    this.prayerAlerts[key].at = !!checked;
+    if (!key || !this.prayerAlerts[key]) return;
+    const prev = { ...this.prayerAlerts[key] };
+    const nextAt = !!checked;
+    if (prev.at === nextAt) return;
+    this.prayerAlerts[key].at = nextAt;
     this.savePrayerAlerts();
     this.afterAlertChange();
+    const label = this.prayerDisplayName(key);
+    const msg = nextAt ? `${label} vaktinde uyarı açıldı` : `${label} vaktinde uyarı kapatıldı`;
+    this.showUndoToast(
+      msg,
+      () => {
+        if (!this.prayerAlerts[key]) return;
+        this.prayerAlerts[key] = { ...prev };
+        this.savePrayerAlerts();
+        this.afterAlertChange();
+        this.showToast(`${label} uyarısı geri alındı`, "✓");
+      },
+      { icon: nextAt ? "🔔" : "🔕", actionAriaLabel: `${label} uyarı değişikliğini geri al` }
+    );
   }
 
   openBeforeSheet() {
     const key = this._detailKey;
-    if (!key) return;
+    if (!key || !this.prayerAlerts[key]) return;
     const opts = [0, 5, 10, 15, 20, 30, 45].map(m => ({ value: m, label: m === 0 ? "Kapalı" : `${m} dakika önce` }));
     this.openChoice(`${this.prayerDisplayName(key)} • vakitten önce uyar`, "Vakit girmeden ne kadar önce haber verilsin?", opts, this.prayerAlerts[key].before, (v) => {
-      this.prayerAlerts[key].before = Number(v);
+      const prev = { ...this.prayerAlerts[key] };
+      const nextBefore = Number(v);
+      if (prev.before === nextBefore) return;
+      this.prayerAlerts[key].before = nextBefore;
       this.savePrayerAlerts();
       this.afterAlertChange();
+      const label = this.prayerDisplayName(key);
+      const msg = nextBefore > 0
+        ? `${label}: ${nextBefore} dk önce uyarı açıldı`
+        : `${label}: vakitten önce uyarı kapatıldı`;
+      this.showUndoToast(
+        msg,
+        () => {
+          if (!this.prayerAlerts[key]) return;
+          this.prayerAlerts[key] = { ...prev };
+          this.savePrayerAlerts();
+          this.afterAlertChange();
+          this.showToast(`${label} uyarısı geri alındı`, "✓");
+        },
+        { icon: nextBefore > 0 ? "🔔" : "🔕", actionAriaLabel: `${label} ön uyarı değişikliğini geri al` }
+      );
     });
   }
 
@@ -1396,8 +1477,8 @@ class TamVaktiApp {
       }
     }
 
-    // 3. Android Durum Çubuğu Sabit Bildirimini Güncelle
-    if (this.ongoingNotifEnabled && window.AndroidBridge && window.AndroidBridge.updatePrayerNotification) {
+    // 3. Android Durum Çubuğu Sabit Bildirimini Güncelle (örnek konumda gönderilmez)
+    if (this.ongoingNotifEnabled && !this.isPlaceholderOrPreviewLocation() && window.AndroidBridge && window.AndroidBridge.updatePrayerNotification) {
       const targetTimeMillis = current.nextTime.getTime();
       // Her saniye gereksiz IPC çağrısı yapmamak için hedef vakit değiştiğinde güncelle
       if (this._lastNotifTargetMillis !== targetTimeMillis || this._lastNotifCity !== this.currentLocation.name) {
@@ -1536,7 +1617,16 @@ class TamVaktiApp {
 
     try {
       this.applyCalcMethod();
-      if (cityEl) cityEl.textContent = (this.currentLocation && !this.currentLocation.isPlaceholder) ? this.currentLocation.name : "Konum Seçiniz";
+      if (typeof this.updatePreviewBanner === "function") this.updatePreviewBanner();
+      if (cityEl) {
+        if (this.currentLocation && !this.currentLocation.isPlaceholder) {
+          cityEl.textContent = this.currentLocation.name;
+        } else if (this.currentLocation && this.currentLocation.isPreview) {
+          cityEl.textContent = `${this.shortPlaceName()} (Örnek)`;
+        } else {
+          cityEl.textContent = "Konum Seçiniz";
+        }
+      }
 
       const trMonths = [
         '', 'Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran',
@@ -1872,14 +1962,37 @@ class TamVaktiApp {
   }
 
   selectLocation(name, lat, lon, auto = false) {
+    const cur = this.currentLocation;
+    const wasReal = !!cur && !this.isPlaceholderOrPreviewLocation(cur);
+    const wasPreview = this.isPreviewMode();
+    const isSame = wasReal && cur.name === name && Number(cur.lat) === Number(lat) && Number(cur.lon) === Number(lon);
+    const prevLoc = wasReal ? { name: cur.name, lat: cur.lat, lon: cur.lon } : null;
+    const prevAutoLocation = this.autoLocation;
+    let prevRecentRaw = null;
+    if (wasReal) {
+      try { prevRecentRaw = localStorage.getItem("tamvakti_recent_locations"); } catch (e) {}
+    }
+
     if (!auto) this.setAutoLocation(false); // listeden elle seçim otomatik takibi kapatır
     this.saveLocation({ name, lat, lon });
     this.closeLocationModal();
+
+    const onboardingModal = document.getElementById("onboardingModal");
+    const onboardingOpen = !!onboardingModal && !onboardingModal.classList.contains("hidden");
+    if (wasPreview && !onboardingOpen) {
+      try {
+        localStorage.setItem("tamvakti_onboarding_completed", "true");
+        localStorage.setItem("tamvakti_onboarding_version", String(TamVaktiApp.ONBOARDING_VERSION));
+      } catch (e) {}
+    }
+
+    this.updatePreviewBanner();
+    this.applyHomeMode(false);
+    this.updateSettingsLabels();
     this.updatePrayers();
 
     // Kurulum sihirbazı açıksa konum adımından bir sonrakine geç
-    const onboardingModal = document.getElementById("onboardingModal");
-    if (onboardingModal && !onboardingModal.classList.contains("hidden")) {
+    if (onboardingOpen) {
       this.updateOnboardingLocationDisplay();
       this.advanceOnboardingFrom("location", 500);
     }
@@ -1887,6 +2000,35 @@ class TamVaktiApp {
     const monthlyModal = document.getElementById("monthlyModal");
     if (monthlyModal && !monthlyModal.classList.contains("hidden")) {
       this.loadMonthlyData();
+    }
+
+    // Gerçek bir konumdan başka bir gerçek konuma geçildiyse geri alma sun
+    if (wasReal && !isSame && !onboardingOpen) {
+      const nextShort = this.shortPlaceName(name);
+      const prevShort = this.shortPlaceName(prevLoc.name);
+      this.showUndoToast(
+        `Konum değişti: ${nextShort}`,
+        () => {
+          this.setAutoLocation(prevAutoLocation, true);
+          this.currentLocation = { ...prevLoc };
+          try {
+            localStorage.setItem("tamvakti_active_location", JSON.stringify(prevLoc));
+            if (prevRecentRaw === null) localStorage.removeItem("tamvakti_recent_locations");
+            else localStorage.setItem("tamvakti_recent_locations", prevRecentRaw);
+          } catch (e) {}
+          this.updatePreviewBanner();
+          this.updateSettingsLabels();
+          this.updatePrayers();
+          const mModal = document.getElementById("monthlyModal");
+          if (mModal && !mModal.classList.contains("hidden")) {
+            this.loadMonthlyData();
+          }
+          this.showToast(`Konum geri alındı: ${prevShort}`, "📍");
+        },
+        { icon: "📍", actionAriaLabel: `Konumu ${prevShort} olarak geri al` }
+      );
+    } else if (wasPreview && !onboardingOpen && !auto) {
+      this.showToast(`Konum seçildi: ${this.shortPlaceName(name)}`, "📍");
     }
   }
 
@@ -2079,9 +2221,13 @@ class TamVaktiApp {
     if (modal) modal.classList.remove("hidden");
     const locDesc = document.getElementById("settingsLocationDesc");
     if (locDesc) {
-      locDesc.textContent = (this.currentLocation && !this.currentLocation.isPlaceholder)
-        ? this.currentLocation.name.replace("/", " / ")
-        : "Konum Seçiniz";
+      if (this.currentLocation && !this.currentLocation.isPlaceholder) {
+        locDesc.textContent = this.currentLocation.name.replace("/", " / ");
+      } else if (this.currentLocation && this.currentLocation.isPreview) {
+        locDesc.textContent = `${this.currentLocation.name.replace("/", " / ")} (Örnek · alarm kapalı)`;
+      } else {
+        locDesc.textContent = "Konum Seçiniz";
+      }
     }
     const locToggle = document.getElementById("autoLocationToggle");
     if (locToggle) locToggle.checked = this.autoLocation;
@@ -2097,6 +2243,16 @@ class TamVaktiApp {
   updateSettingsLabels() {
     const set = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
     set("settingsBrandVersion", this.currentVersion);
+    const locDesc = document.getElementById("settingsLocationDesc");
+    if (locDesc) {
+      if (this.currentLocation && !this.currentLocation.isPlaceholder) {
+        locDesc.textContent = this.currentLocation.name.replace("/", " / ");
+      } else if (this.currentLocation && this.currentLocation.isPreview) {
+        locDesc.textContent = `${this.currentLocation.name.replace("/", " / ")} (Örnek · alarm kapalı)`;
+      } else {
+        locDesc.textContent = "Konum Seçiniz";
+      }
+    }
     const nOn = ["imsak", "gunes", "ogle", "ikindi", "aksam", "yatsi"].filter(k => this.isAlertOn(k)).length;
     set("settingsAlertsSummary", nOn === 0 ? "Kapalı" : `${nOn} vakit açık`);
     const tone = TamVaktiApp.TONES.find(t => t.id === this.alertTone) || TamVaktiApp.TONES[0];
@@ -2188,7 +2344,7 @@ class TamVaktiApp {
     if (sVal) sVal.textContent = mode === "focus" ? "Sade" : "Detay";
     const hint = document.getElementById("homeModeHint");
     if (hint) {
-      const showHint = this.showHomeModeHint && !this.homeModeHintSeen && !this.isOnboardingOpen();
+      const showHint = this.showHomeModeHint && !this.homeModeHintSeen && !this.isOnboardingOpen() && !this.isPreviewMode();
       hint.classList.toggle("hidden", !showHint);
     }
     if (save) {
@@ -2435,6 +2591,9 @@ class TamVaktiApp {
     } catch (e) {}
     this.saveExtSettings();
     if (loc) this.saveLocation(loc);
+    if (!this.ongoingNotifEnabled && !this.isPlaceholderOrPreviewLocation() && window.AndroidBridge && window.AndroidBridge.cancelPrayerNotification) {
+      window.AndroidBridge.cancelPrayerNotification();
+    }
 
     const locToggle = document.getElementById("autoLocationToggle");
     if (locToggle) locToggle.checked = this.autoLocation;
@@ -2443,6 +2602,7 @@ class TamVaktiApp {
     const ongoingToggle = document.getElementById("ongoingNotifToggle");
     if (ongoingToggle) ongoingToggle.checked = this.ongoingNotifEnabled;
 
+    this.updatePreviewBanner();
     this.applyExtDisplaySettings();
     this.updateSettingsLabels();
     this.updatePrayers();
@@ -2510,11 +2670,27 @@ class TamVaktiApp {
       null,
       (val) => {
         if (val !== "confirm") return;
+        const prevSettings = window.TamVaktiSettings.sanitizeSettings(JSON.parse(JSON.stringify(this.getAllSettingsSnapshot())));
+        const prevHomeModeHintSeen = this.homeModeHintSeen;
+        let prevHomeModeHintRaw = null;
+        try { prevHomeModeHintRaw = localStorage.getItem("tamvakti_home_mode_hint_seen"); } catch (e) {}
         const def = window.TamVaktiSettings.createDefaults();
         this.homeModeHintSeen = false;
         try { localStorage.setItem("tamvakti_home_mode_hint_seen", "false"); } catch (e) {}
         this.applyFullSettingsObject(def, null);
-        this.showToast("Tüm ayarlar varsayılanlara sıfırlandı", "✓");
+        this.showUndoToast(
+          "Tüm ayarlar varsayılanlara sıfırlandı",
+          () => {
+            this.homeModeHintSeen = prevHomeModeHintSeen;
+            try {
+              if (prevHomeModeHintRaw === null) localStorage.removeItem("tamvakti_home_mode_hint_seen");
+              else localStorage.setItem("tamvakti_home_mode_hint_seen", prevHomeModeHintRaw);
+            } catch (e) {}
+            this.applyFullSettingsObject(prevSettings, null);
+            this.showToast("Sıfırlama geri alındı", "✓");
+          },
+          { icon: "✓", actionAriaLabel: "Ayarları sıfırlamayı geri al" }
+        );
       }
     );
   }
@@ -2590,6 +2766,10 @@ class TamVaktiApp {
   refreshAlarmInfo() {
     const el = document.getElementById("settingsAlertsDesc");
     if (!el) return;
+    if (this.isPlaceholderOrPreviewLocation()) {
+      el.textContent = "Örnek konumda alarm kurulmaz — önce konumunuzu seçin";
+      return;
+    }
     el.textContent = "Vaktinde ve vakitten önce, her vakit ayrı";
     if (!window.AndroidBridge || !window.AndroidBridge.getScheduleInfo) return;
     try {
@@ -2713,6 +2893,9 @@ class TamVaktiApp {
     if (!window.AndroidBridge || !window.AndroidBridge.syncSchedule) {
       return this.showToast("Alarmlar yalnızca Android uygulamasında kurulur.", "ℹ️");
     }
+    if (this.isPlaceholderOrPreviewLocation()) {
+      return this.showToast("Örnek konumda alarm kurulmaz. Önce konumunuzu seçin.", "📍", 3500);
+    }
     this.showToast("Alarmlar yeniden kuruluyor…", "⏰", 1500);
     clearTimeout(this._syncTimer);
     if (!await this.syncNativeSchedule()) {
@@ -2768,12 +2951,13 @@ class TamVaktiApp {
     if (!window.AndroidBridge || !window.AndroidBridge.syncSchedule) return;
     ++this._syncSeq;
     clearTimeout(this._syncTimer);
+    if (this.isPlaceholderOrPreviewLocation()) return;
     this._syncTimer = setTimeout(() => this.syncNativeSchedule(), this.scheduleSyncDelayMs);
   }
 
   async syncNativeSchedule() {
     const bridge = window.AndroidBridge;
-    if (!bridge?.syncSchedule || !this.currentLocation || this.currentLocation.isPlaceholder) return false;
+    if (!bridge?.syncSchedule || this.isPlaceholderOrPreviewLocation()) return false;
     const seq = ++this._syncSeq;
     const { lat, lon } = this.currentLocation;
     const now = new Date();
@@ -3096,16 +3280,46 @@ class TamVaktiApp {
     }
   }
 
-  showToast(msg, icon = "✓", duration) {
-    const dur = (typeof duration === "number" && duration > 0) ? duration : (this.toastDurationMs || 3000);
+  showUndoToast(msg, onUndo, opts = {}) {
+    const baseDur = this.toastDurationMs || 3000;
+    const dur = Math.max(baseDur, (typeof opts.duration === "number" && opts.duration > 0) ? opts.duration : 5000);
+    this.showToast(msg, opts.icon || "✓", dur, {
+      actionLabel: opts.actionLabel || "Geri al",
+      actionAriaLabel: opts.actionAriaLabel || "Son işlemi geri al",
+      onAction: onUndo
+    });
+  }
+
+  showToast(msg, icon = "✓", duration, options = null) {
+    const opts = (duration && typeof duration === "object") ? duration : options;
+    const rawDur = (typeof duration === "number" && duration > 0) ? duration : null;
+    const dur = rawDur || (this.toastDurationMs || 3000);
     const toast = document.getElementById("appToast");
     const msgEl = document.getElementById("toastMsg");
     const iconEl = document.getElementById("toastIcon");
     const badgeEl = document.getElementById("toastBadge");
+    const actionBtn = document.getElementById("toastActionBtn");
     if (!toast || !msgEl) return;
 
-    if (this._toastTimeout) clearTimeout(this._toastTimeout);
-    if (this._toastCleanupTimeout) clearTimeout(this._toastCleanupTimeout);
+    const token = (this._toastToken = (this._toastToken || 0) + 1);
+    if (this._toastTimeout) {
+      clearTimeout(this._toastTimeout);
+      this._toastTimeout = null;
+    }
+    if (this._toastCleanupTimeout) {
+      clearTimeout(this._toastCleanupTimeout);
+      this._toastCleanupTimeout = null;
+    }
+
+    const hasAction = !!(opts && typeof opts.onAction === "function");
+    this._toastAction = hasAction ? { token, fn: opts.onAction } : null;
+    if (actionBtn) {
+      actionBtn.classList.toggle("hidden", !hasAction);
+      if (hasAction) {
+        actionBtn.textContent = opts.actionLabel || "Geri al";
+        actionBtn.setAttribute("aria-label", opts.actionAriaLabel || "Son işlemi geri al");
+      }
+    }
 
     const meta = this.toastIconMeta(icon);
     msgEl.textContent = msg;
@@ -3117,12 +3331,35 @@ class TamVaktiApp {
     toast.classList.add("toast-visible");
 
     this._toastTimeout = setTimeout(() => {
-      this.hideToast();
+      if (this._toastToken === token) this.hideToast();
     }, dur);
+  }
+
+  triggerToastAction(event) {
+    if (event && typeof event.stopPropagation === "function") event.stopPropagation();
+    if (event && typeof event.preventDefault === "function") event.preventDefault();
+    const act = this._toastAction;
+    if (!act || act.token !== this._toastToken || typeof act.fn !== "function") return;
+    this._toastAction = null;
+    if (this._toastTimeout) {
+      clearTimeout(this._toastTimeout);
+      this._toastTimeout = null;
+    }
+    const actionBtn = document.getElementById("toastActionBtn");
+    if (actionBtn) actionBtn.classList.add("hidden");
+    const tokenBefore = this._toastToken;
+    act.fn();
+    if (this._toastToken === tokenBefore) {
+      this.hideToast();
+    }
   }
 
   hideToast() {
     const toast = document.getElementById("appToast");
+    this._toastToken = (this._toastToken || 0) + 1;
+    this._toastAction = null;
+    const actionBtn = document.getElementById("toastActionBtn");
+    if (actionBtn) actionBtn.classList.add("hidden");
     if (!toast) return;
     if (this._toastTimeout) {
       clearTimeout(this._toastTimeout);
@@ -3581,6 +3818,7 @@ class TamVaktiApp {
     modal.classList.remove("hidden");
     document.body.classList.add("overflow-hidden");
     document.body.classList.add("onboarding-active");
+    if (typeof this.updatePreviewBanner === "function") this.updatePreviewBanner();
 
     // Kurulum esnasında alt sekmeler / dock tamamen gizlenir
     const dock = document.getElementById("mainBottomDock") || document.querySelector(".minimal-dock");
@@ -3610,15 +3848,31 @@ class TamVaktiApp {
     this._obAwaiting = null;
 
     this.refreshPermissionStatus();
+    this.updatePreviewBanner();
     this.applyHomeMode(false);
     if (this.compass && this.isQiblaVisible()) this.runCompass(compass => compass.resumeCompass());
   }
 
-  // "Atla": konum yoksa konum adımına götürür, varsa kurulumu kapatır
+  // Konum ve izin vermeden doğrulanmış örnek ilçe ile önizleme (yalnız gerçek konum yoksa)
+  enterPreviewMode() {
+    if (this.hasChosenLocation()) {
+      this.scheduleSync();
+      this.closeOnboarding(true);
+      return false;
+    }
+    this.currentLocation = this.getPreviewLocation();
+    this.closeOnboarding(false);
+    this.updatePreviewBanner();
+    this.updateSettingsLabels();
+    this.updatePrayers();
+    this.showToast("Örnek konum açıldı — gerçek konum seçilene kadar alarm kurulmaz.", "📍", 4000);
+    return true;
+  }
+
+  // "Atla" / "Şimdilik önizle": gerçek konum yoksa önizlemeye geçer, varsa kurulumu kapatır
   skipOnboarding() {
     if (!this.hasChosenLocation()) {
-      this.showToast("Önce konumunuzu seçin; vakitler buna göre hesaplanır.", "📍", 3000);
-      this.goToOnboardingStep("location");
+      this.enterPreviewMode();
       return;
     }
     this.scheduleSync();
@@ -3635,6 +3889,15 @@ class TamVaktiApp {
     if (cEl) cEl.textContent = chosen ? this.shortPlaceName() : "Henüz seçilmedi";
     const denied = document.getElementById("obLocDenied");
     if (denied) denied.classList.toggle("hidden", !(this._obDenied && this._obDenied.loc) || chosen);
+    const skipBtn = document.getElementById("onboardingSkipBtn");
+    if (skipBtn) {
+      skipBtn.textContent = chosen ? "Atla" : "Şimdilik önizle";
+      skipBtn.setAttribute("aria-label", chosen ? "Kurulumu atla" : "Konum vermeden şimdilik önizle");
+    }
+    const welcomePreviewBtn = document.getElementById("onboardingWelcomePreviewBtn");
+    if (welcomePreviewBtn) welcomePreviewBtn.classList.toggle("hidden", chosen);
+    const locPreviewBtn = document.getElementById("onboardingLocPreviewBtn");
+    if (locPreviewBtn) locPreviewBtn.classList.toggle("hidden", chosen);
   }
 
   currentOnboardingKey() {
