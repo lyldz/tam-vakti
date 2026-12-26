@@ -8,6 +8,10 @@ on:
   pull_request:
     branches: [ main, master ]
   workflow_dispatch:
+    inputs:
+      shrink_resources:
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -74,11 +78,12 @@ jobs:
       - name: Build GitHub APK and Play AAB
         working-directory: android
         env:
+          SHRINK_RESOURCES: ${{ inputs.shrink_resources }}
           TAMVAKTI_KEYSTORE_PASSWORD: ${{ startsWith(github.ref, 'refs/tags/') && secrets.KEYSTORE_PASSWORD || '' }}
           TAMVAKTI_KEY_ALIAS: ${{ startsWith(github.ref, 'refs/tags/') && secrets.KEY_ALIAS || '' }}
           TAMVAKTI_KEY_PASSWORD: ${{ startsWith(github.ref, 'refs/tags/') && secrets.KEY_PASSWORD || '' }}
         run: |
-          gradle assembleGithubRelease bundlePlayRelease --stacktrace
+          gradle assembleGithubRelease bundlePlayRelease --stacktrace -PtamvaktiShrinkResources="$SHRINK_RESOURCES"
 
       - name: Prepare APK Artifact
         env:
