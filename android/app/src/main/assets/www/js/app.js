@@ -1,6 +1,6 @@
 /**
  * Tam Vakti - Minimalist Adaçayı Yeşili & Sade Vakit / Kıble Kontrolcüsü
- * Sürüm: v2.17.0
+ * Sürüm: v2.18.0
  */
 
 const PRAYER_LIST = [
@@ -128,9 +128,9 @@ class TamVaktiApp {
     // Dağıtım: "play" (kendini güncelleme yok), "github" (APK güncelleyici var) veya "web"
     this.distribution = (window.AndroidBridge && window.AndroidBridge.getDistribution) ? window.AndroidBridge.getDistribution() : "web";
     this.canSelfUpdate = this.distribution !== "play";
-    this.currentVersion = "v2.17.0";
-    this.versionCodename = "İşrak";
-    this.versionDisplay = "v2.17.0 • İşrak";
+    this.currentVersion = "v2.18.0";
+    this.versionCodename = "Dahve";
+    this.versionDisplay = "v2.18.0 • Dahve";
     this.onboardingStep = 1;
     this.monthlyYear = null;
     this.monthlyMonth = null;
