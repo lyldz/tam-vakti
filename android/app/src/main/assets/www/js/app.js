@@ -92,6 +92,17 @@ class TamVaktiApp {
     { id: "akor", label: "Yumuşak Akor", desc: "Sakin, uzun sönümlü akor" }
   ];
 
+  static THEMES = [
+    { id: "arctic", label: "Arctic koyu", desc: "Varsayılan lacivert ve camgöbeği koyu tema" },
+    { id: "amoled", label: "AMOLED saf siyah", desc: "OLED ekranlar için saf siyah zemin" }
+  ];
+  static FONT_SCALES = [
+    { id: "small", label: "Küçük", desc: "Daha kompakt metin (%90)" },
+    { id: "normal", label: "Normal", desc: "Varsayılan okunaklı boyut (%100)" },
+    { id: "large", label: "Büyük", desc: "Daha rahat okuma (%110)" },
+    { id: "xlarge", label: "Çok Büyük", desc: "En yüksek okunaklılık (%120)" }
+  ];
+
   constructor() {
     window.app = this;
     window.onNativeCompassUpdate = (heading, accuracy, pitch, roll) => {
@@ -129,6 +140,11 @@ class TamVaktiApp {
     // Ana ekran görünümü: "detail" (varsayılan, ilk açılışta) veya "focus" (sade odak) — son bırakılan hal kalıcı saklanır
     this.homeMode = localStorage.getItem("tamvakti_home_mode") === "focus" ? "focus" : "detail";
     this.homeModeHintSeen = localStorage.getItem("tamvakti_home_mode_hint_seen") === "true";
+    // Kişiselleştirme: tema (yalnızca arctic / amoled), yazı boyutu ölçeği ve hareket azaltma
+    this.theme = localStorage.getItem("tamvakti_theme") === "amoled" ? "amoled" : "arctic";
+    const savedFontScale = localStorage.getItem("tamvakti_font_scale");
+    this.fontScale = TamVaktiApp.FONT_SCALES.some(f => f.id === savedFontScale) ? savedFontScale : "normal";
+    this.reducedMotion = localStorage.getItem("tamvakti_reduced_motion") === "true";
 
     // Bildirim tercihleri
     // bip = telefonun kendi bildirim sesi, sessiz = yalnızca yazı (eski "ezan" ayarı bip'e taşınır)
@@ -349,8 +365,11 @@ class TamVaktiApp {
     }
 
     // Canlı Saat & Tarih Sayacı
+    this.applyAppearanceSettings(false);
+    this.bindReducedMotionListener();
     this.applyHomeMode(false);
     this.applyExtDisplaySettings();
+    this.updateThumbNavState();
     setInterval(() => this.tick(), 1000);
     this.tick();
     window.addEventListener("online", () => this.refreshIfOffline());
@@ -1496,6 +1515,68 @@ class TamVaktiApp {
   }
 
   // Sekme Değiştirici: Vakitler / Kıble / Aylık Vakitler / Ayarlar
+  onThumbPrayerClick() {
+    const viewQibla = document.getElementById("viewQibla");
+    const monthly = document.getElementById("monthlyModal");
+    const isQiblaOpen = viewQibla && !viewQibla.classList.contains("hidden");
+    const isMonthlyOpen = monthly && !monthly.classList.contains("hidden");
+    if (isQiblaOpen || isMonthlyOpen) {
+      this.switchTab("prayer");
+    } else {
+      this.toggleHomeMode();
+    }
+  }
+
+  updateThumbNavState() {
+    const viewQibla = document.getElementById("viewQibla");
+    const monthly = document.getElementById("monthlyModal");
+    const isVisible = (el) => !!(el && el.classList && typeof el.classList.contains === "function" && !el.classList.contains("hidden"));
+    const isMonthly = isVisible(monthly);
+    const isQibla = !isMonthly && isVisible(viewQibla);
+    const isPrayer = !isMonthly && !isQibla;
+
+    const prayerBtn = document.getElementById("homeModeToggleBtn");
+    const qiblaBtn = document.getElementById("thumbNavQibla");
+    const monthlyBtn = document.getElementById("thumbNavMonthly");
+    const mode = this.homeMode === "focus" ? "focus" : "detail";
+
+    const setAttr = (el, k, v) => { if (el && typeof el.setAttribute === "function") el.setAttribute(k, v); };
+    const rmAttr = (el, k) => { if (el && typeof el.removeAttribute === "function") el.removeAttribute(k); };
+
+    if (prayerBtn) {
+      prayerBtn.classList.toggle("is-active", isPrayer);
+      if (isPrayer) setAttr(prayerBtn, "aria-current", "page");
+      else rmAttr(prayerBtn, "aria-current");
+      setAttr(prayerBtn, "aria-pressed", mode === "focus" ? "true" : "false");
+      setAttr(
+        prayerBtn,
+        "aria-label",
+        isPrayer
+          ? (mode === "focus"
+              ? "Vakitler, Sade görünüm. Detay görünümüne geçmek için dokunun"
+              : "Vakitler, Detay görünümü. Sade görünüme geçmek için dokunun")
+          : "Vakitler ekranına geç"
+      );
+    }
+    if (qiblaBtn) {
+      qiblaBtn.classList.toggle("is-active", isQibla);
+      if (isQibla) setAttr(qiblaBtn, "aria-current", "page");
+      else rmAttr(qiblaBtn, "aria-current");
+      setAttr(qiblaBtn, "aria-pressed", isQibla ? "true" : "false");
+    }
+    if (monthlyBtn) {
+      monthlyBtn.classList.toggle("is-active", isMonthly);
+      if (isMonthly) setAttr(monthlyBtn, "aria-current", "page");
+      else rmAttr(monthlyBtn, "aria-current");
+      setAttr(monthlyBtn, "aria-pressed", isMonthly ? "true" : "false");
+    }
+    const hint = document.getElementById("homeModeHint");
+    if (hint) {
+      const showHint = isPrayer && this.showHomeModeHint && !this.homeModeHintSeen && !this.isOnboardingOpen() && !this.isPreviewMode();
+      hint.classList.toggle("hidden", !showHint);
+    }
+  }
+
   toggleQiblaTab() {
     const viewQibla = document.getElementById("viewQibla");
     const isQiblaVisible = viewQibla && !viewQibla.classList.contains("hidden");
@@ -1509,34 +1590,28 @@ class TamVaktiApp {
   switchTab(tab) {
     const viewPrayer = document.getElementById("viewPrayer");
     const viewQibla = document.getElementById("viewQibla");
-    const headerQiblaBtn = document.getElementById("headerQiblaBtn");
 
     if (tab === "prayer") {
       this.closeMonthlyModal();
       this.closeSettingsModal();
       if (viewPrayer) viewPrayer.classList.remove("hidden");
       if (viewQibla) viewQibla.classList.add("hidden");
-      if (headerQiblaBtn) {
-        headerQiblaBtn.classList.remove("text-sky-400", "border-sky-400/80", "bg-sky-500/25");
-        headerQiblaBtn.classList.add("text-slate-300");
-        headerQiblaBtn.setAttribute("aria-pressed", "false");
-      }
       if (this.compass) {
         this.runCompass(compass => compass.stopCompass());
       }
+      this.updateThumbNavState();
     } else if (tab === "qibla") {
       this.closeMonthlyModal();
       this.closeSettingsModal();
       if (viewPrayer) viewPrayer.classList.add("hidden");
       if (viewQibla) viewQibla.classList.remove("hidden");
-      if (headerQiblaBtn) {
-        headerQiblaBtn.classList.add("text-sky-400", "border-sky-400/80", "bg-sky-500/25");
-        headerQiblaBtn.classList.remove("text-slate-300");
-        headerQiblaBtn.setAttribute("aria-pressed", "true");
-      }
+      this.updateThumbNavState();
 
       this.runCompass(() => {
         if (!this.compass) this.compass = new QiblaCompass(this.engine);
+        if (typeof this.compass.setReducedMotion === "function") {
+          this.compass.setReducedMotion(this.isReducedMotionActive());
+        }
         const { lat, lon } = this.currentLocation;
         this.updateQiblaTarget(lat, lon, this.shortPlaceName());
         this.compass.startCompass();
@@ -1566,6 +1641,7 @@ class TamVaktiApp {
 
     modal.classList.remove("hidden");
     document.body.classList.add("overflow-hidden");
+    this.updateThumbNavState();
 
     this.loadMonthlyData();
   }
@@ -1574,6 +1650,7 @@ class TamVaktiApp {
     const modal = document.getElementById("monthlyModal");
     if (modal) modal.classList.add("hidden");
     document.body.classList.remove("overflow-hidden");
+    this.updateThumbNavState();
 
     const viewQibla = document.getElementById("viewQibla");
     const isQiblaActive = viewQibla && !viewQibla.classList.contains("hidden");
@@ -1597,7 +1674,7 @@ class TamVaktiApp {
   scrollMonthlyToToday() {
     const todayRow = document.getElementById("monthlyRow-today");
     if (todayRow) {
-      todayRow.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      todayRow.scrollIntoView({ behavior: this.isReducedMotionActive() ? "auto" : "smooth", block: "center" });
       this.showToast("Bugünkü vakitler gösteriliyor");
     } else {
       const now = this.prayerDay(new Date());
@@ -1722,7 +1799,7 @@ class TamVaktiApp {
           if (seq !== this._monthlySeq) return;
           const todayRow = document.getElementById("monthlyRow-today");
           if (todayRow) {
-            todayRow.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            todayRow.scrollIntoView({ behavior: this.isReducedMotionActive() ? "auto" : "smooth", block: "center" });
           }
         }, 120);
       }
@@ -2268,8 +2345,13 @@ class TamVaktiApp {
     const fs = document.getElementById("fullScreenToggle");
     if (fs) fs.checked = this.fullScreenAlert;
     set("settingsHomeModeValue", this.homeMode === "focus" ? "Sade" : "Detay");
+    const themeObj = TamVaktiApp.THEMES.find(t => t.id === this.theme) || TamVaktiApp.THEMES[0];
+    set("settingsThemeValue", themeObj.label);
+    const fontObj = TamVaktiApp.FONT_SCALES.find(f => f.id === this.fontScale) || TamVaktiApp.FONT_SCALES[1];
+    set("settingsFontScaleValue", fontObj.label);
     set("autoSilentDesc", `Vakitte ${this.silentDurationMin} dk (Cuma ${this.fridaySilentDurationMin} dk) titreşime alır`);
     const setChk = (id, v) => { const el = document.getElementById(id); if (el) el.checked = !!v; };
+    setChk("reducedMotionToggle", this.reducedMotion);
     setChk("showSecondsToggle", this.showSeconds);
     setChk("showHijriToggle", this.showHijriDate);
     setChk("showSolarArcToggle", this.showSolarArc);
@@ -2329,6 +2411,116 @@ class TamVaktiApp {
   }
 
   // ==========================================
+  // KİŞİSELLEŞTİRME: TEMA, YAZI BOYUTU VE HAREKET AZALTMA
+  // ==========================================
+  isSystemReducedMotion() {
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return false;
+    try {
+      return !!window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  isReducedMotionActive() {
+    return !!this.reducedMotion || this.isSystemReducedMotion();
+  }
+
+  bindReducedMotionListener() {
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return;
+    try {
+      const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+      if (!mq || this._reducedMotionMq) return;
+      this._reducedMotionMq = mq;
+      const onChange = () => this.applyReducedMotion(false);
+      if (typeof mq.addEventListener === "function") mq.addEventListener("change", onChange);
+      else if (typeof mq.addListener === "function") mq.addListener(onChange);
+    } catch (e) {}
+  }
+
+  applyTheme(save = true) {
+    const theme = this.theme === "amoled" ? "amoled" : "arctic";
+    this.theme = theme;
+    const root = typeof document !== "undefined" ? document.documentElement : null;
+    if (root && root.dataset) root.dataset.theme = theme;
+    const themeObj = TamVaktiApp.THEMES.find(t => t.id === theme) || TamVaktiApp.THEMES[0];
+    const lbl = document.getElementById("settingsThemeValue");
+    if (lbl) lbl.textContent = themeObj.label;
+    if (save) {
+      try { localStorage.setItem("tamvakti_theme", theme); } catch (e) {}
+    }
+    if (window.AndroidBridge && typeof window.AndroidBridge.setAppTheme === "function") {
+      try { window.AndroidBridge.setAppTheme(theme); } catch (e) {}
+    }
+  }
+
+  applyFontScale(save = true) {
+    const scale = TamVaktiApp.FONT_SCALES.some(f => f.id === this.fontScale) ? this.fontScale : "normal";
+    this.fontScale = scale;
+    const root = typeof document !== "undefined" ? document.documentElement : null;
+    if (root && root.dataset) root.dataset.fontScale = scale;
+    const fontObj = TamVaktiApp.FONT_SCALES.find(f => f.id === scale) || TamVaktiApp.FONT_SCALES[1];
+    const lbl = document.getElementById("settingsFontScaleValue");
+    if (lbl) lbl.textContent = fontObj.label;
+    if (save) {
+      try { localStorage.setItem("tamvakti_font_scale", scale); } catch (e) {}
+    }
+  }
+
+  applyReducedMotion(save = true) {
+    this.reducedMotion = !!this.reducedMotion;
+    const active = this.isReducedMotionActive();
+    const root = typeof document !== "undefined" ? document.documentElement : null;
+    if (root && root.dataset) root.dataset.reducedMotion = active ? "true" : "false";
+    const chk = document.getElementById("reducedMotionToggle");
+    if (chk) chk.checked = this.reducedMotion;
+    if (this.compass && typeof this.compass.setReducedMotion === "function") {
+      this.compass.setReducedMotion(active);
+    }
+    if (save) {
+      try { localStorage.setItem("tamvakti_reduced_motion", this.reducedMotion ? "true" : "false"); } catch (e) {}
+    }
+  }
+
+  applyAppearanceSettings(save = false) {
+    this.applyTheme(save);
+    this.applyFontScale(save);
+    this.applyReducedMotion(save);
+  }
+
+  openThemeModal() {
+    const opts = TamVaktiApp.THEMES.map(t => ({ value: t.id, label: t.label, desc: t.desc }));
+    this.openChoice("Tema", "Tam Vakti yalnızca koyu temalarla çalışır.", opts, this.theme, (v) => {
+      this.theme = v === "amoled" ? "amoled" : "arctic";
+      this.applyTheme(true);
+      this.updateSettingsLabels();
+      const t = TamVaktiApp.THEMES.find(x => x.id === this.theme);
+      this.showToast(`Tema: ${t ? t.label : this.theme}`, "✓");
+    });
+  }
+
+  openFontScaleModal() {
+    const opts = TamVaktiApp.FONT_SCALES.map(f => ({ value: f.id, label: f.label, desc: f.desc }));
+    this.openChoice("Yazı boyutu", "Tüm ekranlarda metin ölçeğini ayarlar.", opts, this.fontScale, (v) => {
+      this.fontScale = TamVaktiApp.FONT_SCALES.some(f => f.id === v) ? v : "normal";
+      this.applyFontScale(true);
+      this.updateSettingsLabels();
+      const f = TamVaktiApp.FONT_SCALES.find(x => x.id === this.fontScale);
+      this.showToast(`Yazı boyutu: ${f ? f.label : this.fontScale}`, "✓");
+    });
+  }
+
+  toggleReducedMotion(checked) {
+    this.reducedMotion = !!checked;
+    this.applyReducedMotion(true);
+    this.updateSettingsLabels();
+    this.showToast(
+      this.reducedMotion ? "Hareketler azaltıldı" : "Hareket azaltma ayarı kapatıldı",
+      "✓"
+    );
+  }
+
+  // ==========================================
   // ANA EKRAN SADE (ODAK) / DETAY GEÇİŞİ
   // ==========================================
   applyHomeMode(save = true) {
@@ -2337,16 +2529,10 @@ class TamVaktiApp {
     const view = document.getElementById("viewPrayer");
     if (view) view.dataset.mode = mode;
     const txt = document.getElementById("homeModeToggleText");
-    if (txt) txt.textContent = mode === "focus" ? "Tüm vakitler & detay" : "Sade görünüm";
-    const toggleBtn = document.getElementById("homeModeToggleBtn");
-    if (toggleBtn) toggleBtn.setAttribute("aria-pressed", mode === "focus" ? "true" : "false");
+    if (txt) txt.textContent = mode === "focus" ? "Sade" : "Detay";
     const sVal = document.getElementById("settingsHomeModeValue");
     if (sVal) sVal.textContent = mode === "focus" ? "Sade" : "Detay";
-    const hint = document.getElementById("homeModeHint");
-    if (hint) {
-      const showHint = this.showHomeModeHint && !this.homeModeHintSeen && !this.isOnboardingOpen() && !this.isPreviewMode();
-      hint.classList.toggle("hidden", !showHint);
-    }
+    this.updateThumbNavState();
     if (save) {
       try { localStorage.setItem("tamvakti_home_mode", mode); } catch (e) {}
     }
@@ -2370,7 +2556,7 @@ class TamVaktiApp {
   }
 
   openHomeModeModal() {
-    this.openChoice("Ana ekran görünümü", "Son seçtiğiniz görünüm kalıcı olarak saklanır. Ana ekranda alt ortadan tek dokunuşla da değiştirebilirsiniz.", [
+    this.openChoice("Ana ekran görünümü", "Son seçtiğiniz görünüm kalıcı olarak saklanır. Alttaki Vakitler düğmesine tekrar dokunarak da değiştirebilirsiniz.", [
       { value: "detail", label: "Detay (tüm vakitler)", desc: "İlerleme kartı ve 6 vakit kutusu açık" },
       { value: "focus", label: "Sade (tek vakit odağı)", desc: "Yalnızca sıradaki vakit ve geri sayım" }
     ], this.homeMode, (v) => {
@@ -2433,6 +2619,9 @@ class TamVaktiApp {
       autoSilent: this.autoSilent,
       autoLocation: this.autoLocation,
       homeMode: this.homeMode,
+      theme: this.theme,
+      fontScale: this.fontScale,
+      reducedMotion: this.reducedMotion,
       notifMode: this.notifMode,
       kerahatAlert: this.kerahatAlert,
       fullScreenAlert: this.fullScreenAlert,
@@ -2460,6 +2649,7 @@ class TamVaktiApp {
     if (solar) solar.classList.toggle("hidden", !this.showSolarArc);
     const hicri = document.getElementById("hicriDateSub");
     if (hicri) hicri.classList.toggle("hidden", !this.showHijriDate);
+    this.applyAppearanceSettings(false);
     this.applyHomeMode(false);
     if (this.currentTimes) this.evaluateCurrentPrayer();
   }
@@ -2557,6 +2747,9 @@ class TamVaktiApp {
     this.autoSilent = s.autoSilent;
     this.autoLocation = s.autoLocation;
     this.homeMode = s.homeMode;
+    this.theme = s.theme;
+    this.fontScale = s.fontScale;
+    this.reducedMotion = s.reducedMotion;
     this.notifMode = s.notifMode;
     this.kerahatAlert = s.kerahatAlert;
     this.fullScreenAlert = s.fullScreenAlert;
@@ -2581,6 +2774,9 @@ class TamVaktiApp {
       localStorage.setItem("tamvakti_auto_silent", this.autoSilent ? "true" : "false");
       localStorage.setItem("tamvakti_auto_location", this.autoLocation ? "true" : "false");
       localStorage.setItem("tamvakti_home_mode", this.homeMode);
+      localStorage.setItem("tamvakti_theme", this.theme);
+      localStorage.setItem("tamvakti_font_scale", this.fontScale);
+      localStorage.setItem("tamvakti_reduced_motion", this.reducedMotion ? "true" : "false");
       localStorage.setItem("tamvakti_notif_mode", this.notifMode);
       localStorage.setItem("tamvakti_kerahat_alert", this.kerahatAlert ? "true" : "false");
       localStorage.setItem("tamvakti_fullscreen_alert", this.fullScreenAlert ? "true" : "false");
@@ -3367,8 +3563,12 @@ class TamVaktiApp {
     }
     if (!toast.classList.contains("toast-visible")) return;
     toast.classList.remove("toast-visible");
-    toast.classList.add("toast-dissolve");
     if (this._toastCleanupTimeout) clearTimeout(this._toastCleanupTimeout);
+    if (this.isReducedMotionActive()) {
+      toast.classList.remove("toast-dissolve");
+      return;
+    }
+    toast.classList.add("toast-dissolve");
     this._toastCleanupTimeout = setTimeout(() => {
       toast.classList.remove("toast-dissolve");
     }, 800);
@@ -3415,8 +3615,12 @@ class TamVaktiApp {
     }
     if (!banner.classList.contains("gps-visible")) return;
     banner.classList.remove("gps-visible");
-    banner.classList.add("gps-dissolve");
     if (this._gpsBannerCleanupTimer) clearTimeout(this._gpsBannerCleanupTimer);
+    if (this.isReducedMotionActive()) {
+      banner.classList.remove("gps-dissolve");
+      return;
+    }
+    banner.classList.add("gps-dissolve");
     this._gpsBannerCleanupTimer = setTimeout(() => {
       banner.classList.remove("gps-dissolve");
     }, 900);

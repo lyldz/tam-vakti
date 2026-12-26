@@ -54,7 +54,8 @@ test('tasarım tokenları: :root zorunlu tokenları tanımlı, style.css dışı
     // Switch (PR #15 uyumu)
     '--switch-track-off', '--switch-track-on', '--switch-thumb',
     // Boşluk & yarıçap
-    '--space-1', '--space-2', '--space-4', '--touch-min',
+    '--space-1', '--space-2', '--space-4', '--touch-min', '--thumb-min', '--font-scale',
+    '--thumb-nav-bg', '--thumb-nav-border', '--thumb-nav-active-bg', '--thumb-nav-active-border',
     '--radius-sm', '--radius-md', '--radius-lg', '--radius-panel', '--radius-full',
     // Geriye dönük takma adlar
     '--bg-sage', '--text-dark',
@@ -67,13 +68,27 @@ test('tasarım tokenları: :root zorunlu tokenları tanımlı, style.css dışı
     );
   }
 
-  // :root bloğu ve yorumlar çıkarıldığında style.css'te sabit hex kalmamalı
+  // AMOLED saf siyah tema bloğu zorunlu tokenları tanımlı, açık tema yok
+  const amoledMatch = css.match(/:root\[data-theme="amoled"\]\s*\{([\s\S]*?)\}/);
+  assert.ok(amoledMatch, 'style.css içinde :root[data-theme="amoled"] bloğu bulunamadı');
+  const amoledBody = amoledMatch[1];
+  for (const token of ['--bg-base', '--bg-deep', '--bg-canvas', '--bg-radial']) {
+    assert.match(amoledBody, new RegExp(`${token}\\s*:\\s*#000000\\b`), `AMOLED ${token} #000000 olmalı`);
+  }
+  for (const token of ['--bg-surface', '--bg-surface-elevated', '--text-primary', '--text-muted', '--switch-track-off', '--thumb-nav-bg']) {
+    assert.match(amoledBody, new RegExp(`${token}\\s*:`), `AMOLED bloğunda ${token} eksik`);
+  }
+
+  // :root ve :root[data-theme="amoled"] blokları + yorumlar çıkarıldığında style.css'te sabit hex kalmamalı
   const withoutComments = css.replace(/\/\*[\s\S]*?\*\//g, '');
-  const outsideRoot = withoutComments.replace(/:root\s*\{[\s\S]*?\}/, '');
+  const outsideRoot = withoutComments
+    .replace(/:root\s*\{[\s\S]*?\}/, '')
+    .replace(/:root\[data-theme="amoled"\]\s*\{[\s\S]*?\}/, '');
   const strayHex = outsideRoot.match(/#[0-9a-fA-F]{3,8}\b/g) || [];
-  assert.deepEqual(strayHex, [], `style.css (:root dışı) sabit hex içeriyor: ${strayHex.join(', ')}`);
+  assert.deepEqual(strayHex, [], `style.css (:root / AMOLED dışı) sabit hex içeriyor: ${strayHex.join(', ')}`);
 
   assert.doesNotMatch(withoutComments, /\bhtml\.dark\b/, 'style.css içinde tekrarlı html.dark kuralı olmamalı');
+  assert.doesNotMatch(withoutComments, /data-theme\s*=\s*["']light["']/i, 'açık tema kuralı eklenmemeli');
 });
 
 test('tasarım tokenları: HTML/JS içinde rastgele Tailwind hex sınıfı yok ve docs/DESIGN.md mevcut', () => {

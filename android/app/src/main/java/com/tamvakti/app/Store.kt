@@ -72,4 +72,13 @@ object Store {
         val min = schedule(ctx)?.optInt("autoCloseMin", 5) ?: 5
         return min.coerceIn(1, 30) * 60 * 1000L
     }
+
+    /** Seçili uygulama teması: yalnızca "arctic" (varsayılan) veya "amoled" (açık tema yok). */
+    fun appTheme(ctx: Context): String =
+        if (prefs(ctx).getString("app_theme", "arctic") == "amoled") "amoled" else "arctic"
+
+    fun setAppTheme(ctx: Context, theme: String) {
+        val safe = if (theme == "amoled") "amoled" else "arctic"
+        prefs(ctx).edit().putString("app_theme", safe).apply()
+    }
 }

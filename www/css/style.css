@@ -13,6 +13,12 @@
   --bg-canvas: #050e15;            /* Sayfa gövdesi (body) zemini */
   --bg-canvas-rgb: 5 14 21;
   --bg-radial: #060a12;            /* Ana kapsayıcı radyal parıltı tabanı */
+  --bg-radial-glow: radial-gradient(circle at 50% 18%, rgba(20, 38, 70, 0.5) 0%, rgba(6, 10, 18, 0.98) 72%);
+  --bg-body-pattern:
+    radial-gradient(circle at 50% 0%, rgba(113, 166, 210, 0.12) 0%, transparent 60%),
+    radial-gradient(circle at 100% 100%, rgba(217, 119, 7, 0.08) 0%, transparent 50%),
+    linear-gradient(to right, rgba(135, 148, 139, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(135, 148, 139, 0.03) 1px, transparent 1px);
   --bg-surface: #0d1527;           /* Yükseltilmiş kart, modal/sheet yüzeyi */
   --bg-surface-rgb: 13 21 39;
   --bg-surface-elevated: #111e38;  /* İmsakiye tablo başlığı / yükseltilmiş yüzey */
@@ -100,6 +106,14 @@
   --space-5: 1.25rem;              /* 20px */
   --space-6: 1.5rem;               /* 24px */
   --touch-min: 44px;               /* En küçük dokunma alanı */
+  --thumb-min: 48px;               /* Tek elle alt çubuk düğme yüksekliği */
+  --font-scale: 1;                 /* Yazı boyutu ölçeği (small:0.9, normal:1, large:1.1, xlarge:1.2) */
+
+  /* 6b. Tek elle alt gezinme çubuğu token'ları */
+  --thumb-nav-bg: rgba(13, 21, 39, 0.92);
+  --thumb-nav-border: rgba(56, 189, 248, 0.22);
+  --thumb-nav-active-bg: rgba(56, 189, 248, 0.16);
+  --thumb-nav-active-border: rgba(56, 189, 248, 0.42);
 
   --radius-xs: 2px;                /* Kalibrasyon çubuğu */
   --radius-sm: 0.75rem;            /* 12px (rounded-xl) */
@@ -112,6 +126,71 @@
   /* Geriye dönük uyumluluk takma adları */
   --bg-sage: var(--bg-base);
   --text-dark: var(--text-primary);
+}
+
+/* AMOLED saf siyah tema token katmanı (açık tema yok; yalnızca Arctic koyu + AMOLED saf siyah) */
+:root[data-theme="amoled"] {
+  color-scheme: dark;
+  --bg-base: #000000;
+  --bg-base-rgb: 0 0 0;
+  --bg-deep: #000000;
+  --bg-deep-rgb: 0 0 0;
+  --bg-canvas: #000000;
+  --bg-canvas-rgb: 0 0 0;
+  --bg-radial: #000000;
+  --bg-radial-glow: none;
+  --bg-body-pattern: none;
+  --bg-surface: #0a0b0e;
+  --bg-surface-rgb: 10 11 14;
+  --bg-surface-elevated: #12141a;
+  --bg-surface-elevated-rgb: 18 20 26;
+  --bg-surface-bar: rgba(0, 0, 0, 0.96);
+  --bg-surface-bar-deep: rgba(0, 0, 0, 0.96);
+  --bg-surface-input: #0a0b0e;
+  --bg-surface-control: #1a1d24;
+  --bg-surface-action: #0b1f33;
+  --bg-surface-toast: #0b131f;
+  --bg-surface-toast-rgb: 11 19 31;
+  --bg-surface-mihrab: #08090c;
+  --bg-surface-row-alt: rgba(255, 255, 255, 0.035);
+  --bg-surface-bubble: rgba(0, 0, 0, 0.85);
+  --bg-overlay: rgba(0, 0, 0, 0.84);
+  --bg-onboarding-start: #000000;
+  --bg-onboarding-end: #080a0f;
+  --border-subtle: rgba(148, 163, 184, 0.14);
+  --border-card: rgba(56, 189, 248, 0.24);
+  --border-mihrab: rgba(56, 189, 248, 0.26);
+  --text-primary: #f8fafc;
+  --text-muted: #a1b0c4;
+  --switch-track-off: #272b35;
+  --thumb-nav-bg: rgba(10, 11, 14, 0.96);
+  --thumb-nav-border: rgba(56, 189, 248, 0.26);
+  --thumb-nav-active-bg: rgba(56, 189, 248, 0.18);
+  --thumb-nav-active-border: rgba(56, 189, 248, 0.5);
+}
+
+/* Yazı boyutu ölçekleri (Ayarlar › Görünüm) */
+:root[data-font-scale="small"] { --font-scale: 0.9; }
+:root[data-font-scale="normal"] { --font-scale: 1; }
+:root[data-font-scale="large"] { --font-scale: 1.1; }
+:root[data-font-scale="xlarge"] { --font-scale: 1.2; }
+
+/* AMOLED tema: yardımcı slate kart arka planlarını AMOLED yüzey token'larına eşle */
+:root[data-theme="amoled"] .bg-slate-900\/90,
+:root[data-theme="amoled"] .bg-slate-900\/80,
+:root[data-theme="amoled"] .bg-slate-900\/70,
+:root[data-theme="amoled"] .bg-slate-900\/60,
+:root[data-theme="amoled"] .bg-slate-900 {
+  background-color: var(--bg-surface);
+}
+:root[data-theme="amoled"] .bg-slate-800\/80,
+:root[data-theme="amoled"] .bg-slate-800\/60,
+:root[data-theme="amoled"] .bg-slate-800\/50,
+:root[data-theme="amoled"] .bg-slate-800 {
+  background-color: var(--bg-surface-elevated);
+}
+:root[data-theme="amoled"] .bg-slate-950\/40 {
+  background-color: var(--bg-base);
 }
 
 /* Ortak Arctic koyu tema anahtar (switch) bileşeni */
@@ -174,7 +253,7 @@
 
 .arctic-radial-glow {
   background-color: var(--bg-radial);
-  background-image: radial-gradient(circle at 50% 18%, rgba(20, 38, 70, 0.5) 0%, rgba(6, 10, 18, 0.98) 72%);
+  background-image: var(--bg-radial-glow);
 }
 
 @keyframes pulse-subtle {
@@ -295,7 +374,7 @@ html, body {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  font-size: 13px;
+  font-size: calc(13px * var(--font-scale, 1));
   font-weight: 800;
   padding: var(--space-2) 18px;
   border-radius: var(--radius-full);
@@ -443,11 +522,7 @@ html {
 body {
   background-color: var(--bg-canvas) !important;
   color: var(--text-body) !important;
-  background-image: 
-    radial-gradient(circle at 50% 0%, rgba(113, 166, 210, 0.12) 0%, transparent 60%),
-    radial-gradient(circle at 100% 100%, rgba(217, 119, 7, 0.08) 0%, transparent 50%),
-    linear-gradient(to right, rgba(135, 148, 139, 0.03) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(135, 148, 139, 0.03) 1px, transparent 1px);
+  background-image: var(--bg-body-pattern);
   background-size: 100% 100%, 100% 100%, 24px 24px, 24px 24px;
 }
 
@@ -530,7 +605,7 @@ body {
 }
 
 .monthly-today-badge {
-  font-size: 11px;
+  font-size: calc(11px * var(--font-scale, 1));
   line-height: 1.25;
   background: linear-gradient(90deg, var(--accent-pressed), var(--accent)) !important;
   color: var(--text-inverse) !important;
@@ -610,7 +685,7 @@ body {
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
-  font-size: 11px;
+  font-size: calc(11px * var(--font-scale, 1));
   font-weight: 800;
   padding: 3px 10px;
   border-radius: var(--radius-full);
@@ -698,8 +773,58 @@ main:has(#viewQibla:not(.hidden)) {
   overflow-y: auto;
   overscroll-behavior: contain;
 }
-/* Geri sayım ekran yüksekliğine göre ölçeklenir */
-#mainCountdown { font-size: clamp(2.5rem, 8.4dvh, 4.2rem) !important; }
+/* Geri sayım ekran yüksekliğine ve yazı boyutu ölçeğine göre ölçeklenir (320px'te taşma yapmaz) */
+#mainCountdown { font-size: clamp(2.1rem, min(calc(8.4dvh * var(--font-scale, 1)), 17.5vw), calc(4.2rem * var(--font-scale, 1))) !important; }
+/* Büyük yazı boyutlarında kısa ekranlarda güvenli dikey kaydırma (alt çubuk sabit kalır) */
+:root[data-font-scale="large"] main,
+:root[data-font-scale="xlarge"] main {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  justify-content: flex-start;
+}
+:root[data-font-scale="large"] #viewPrayer:not(.hidden),
+:root[data-font-scale="xlarge"] #viewPrayer:not(.hidden) {
+  flex: 1 0 auto;
+  justify-content: flex-start;
+  margin-top: 0;
+  margin-bottom: 0;
+  padding-bottom: 0.25rem;
+}
+:root[data-font-scale="large"] #viewPrayer > *,
+:root[data-font-scale="xlarge"] #viewPrayer > * {
+  flex-shrink: 0;
+}
+:root[data-font-scale="large"] #solarTransitContainer,
+:root[data-font-scale="xlarge"] #solarTransitContainer {
+  flex: 0 0 auto;
+  min-height: 76px;
+}
+/* Tek elle alt gezinme çubuğu (başparmak erişim alanı, >= 48px yükseklik) */
+.thumb-nav {
+  background-color: var(--thumb-nav-bg);
+  border: 1px solid var(--thumb-nav-border);
+  box-shadow: 0 6px 24px -6px rgba(0, 0, 0, 0.65);
+}
+.thumb-nav-btn {
+  min-height: var(--thumb-min);
+  color: var(--text-muted);
+  background-color: transparent;
+  border: 1px solid transparent;
+}
+.thumb-nav-btn:hover {
+  color: var(--text-primary);
+}
+.thumb-nav-btn.is-active {
+  color: var(--accent-bright);
+  background-color: var(--thumb-nav-active-bg);
+  border-color: var(--thumb-nav-active-border);
+}
+.thumb-nav-btn.is-active .thumb-nav-icon {
+  color: var(--accent);
+}
+.thumb-nav-sub {
+  color: var(--accent-soft);
+}
 /* Alçak ekranlarda kutular biraz sıkılaşır (yazılar okunur kalır) */
 #dayTimesRibbon > button {
   font: inherit;
@@ -710,39 +835,69 @@ main:has(#viewQibla:not(.hidden)) {
 }
 @media (max-height: 800px) {
   #dayTimesRibbon > button { padding-top: 0.45rem; padding-bottom: 0.45rem; }
-  #dayTimesRibbon > button > span:last-child { font-size: 20px; }
+  #dayTimesRibbon > button > span:last-child { font-size: calc(20px * var(--font-scale, 1)); }
   #viewPrayer { gap: 0.55rem; }
 }
 @media (max-height: 700px) {
-  #dayTimesRibbon > button > span:last-child { font-size: 18px; }
-  #dayTimesRibbon > button > span:first-child { font-size: 14px; }
+  #dayTimesRibbon > button > span:last-child { font-size: calc(18px * var(--font-scale, 1)); }
+  #dayTimesRibbon > button > span:first-child { font-size: calc(14px * var(--font-scale, 1)); }
 }
 @media (max-width: 340px) {
   .minimal-app { padding-left: 14px; padding-right: 14px; }
 }
 @media (max-height: 660px) {
-  .minimal-app.pb-4 { padding-top: 12px; padding-bottom: 0.5rem; }
-  .top-header.mb-2 { margin-bottom: 0.25rem; }
-  .top-header > button { min-height: 36px; padding-top: 0.3rem; padding-bottom: 0.3rem; }
-  #previewModeBanner { margin-bottom: 0.25rem; padding-top: 0.25rem; padding-bottom: 0.25rem; }
-  .minimal-app:has(#previewModeBanner:not(.hidden)) #solarTransitContainer { min-height: 62px; }
-  .minimal-app:has(#previewModeBanner:not(.hidden)) #mainCountdown { font-size: clamp(2.2rem, 7.2dvh, 3.6rem) !important; }
-  #viewPrayer { gap: 0.35rem; padding-top: 0; padding-bottom: 0; }
-  #solarTransitContainer { min-height: 86px; }
-  #heroPresentModule > div:first-child { margin-bottom: 0.25rem; }
-  #horizonCard { padding: 0.65rem 0.85rem; gap: 0.45rem; }
-  #dayTimesRibbon { padding: 0.35rem; gap: 0.35rem; }
-  #dayTimesRibbon > button { padding-top: 0.2rem; padding-bottom: 0.2rem; }
-  #homeModeToggleBtn { min-height: 0; padding-top: 0.25rem; padding-bottom: 0.25rem; }
+  .minimal-app.pb-3,
+  .minimal-app.pb-4 { padding-top: 10px; padding-bottom: 0.45rem; }
+  .top-header.mb-2 { margin-bottom: 0.2rem; }
+  .top-header > button { min-height: 36px; padding-top: 0.25rem; padding-bottom: 0.25rem; }
+  #previewModeBanner { margin-bottom: 0.2rem; padding-top: 0.2rem; padding-bottom: 0.2rem; }
+  .minimal-app:has(#previewModeBanner:not(.hidden)) #solarTransitContainer { min-height: 56px; }
+  .minimal-app:has(#previewModeBanner:not(.hidden)) #mainCountdown { font-size: clamp(2.1rem, min(calc(7.2dvh * var(--font-scale, 1)), 16vw), calc(3.6rem * var(--font-scale, 1))) !important; }
+  #viewPrayer { gap: 0.3rem; padding-top: 0; padding-bottom: 0; }
+  #solarTransitContainer { min-height: 76px; }
+  #heroPresentModule > div:first-child { margin-bottom: 0.2rem; }
+  #horizonCard { padding: 0.55rem 0.8rem; gap: 0.35rem; }
+  #dayTimesRibbon { padding: 0.3rem; gap: 0.3rem; }
+  #dayTimesRibbon > button { padding-top: 0.18rem; padding-bottom: 0.18rem; }
 }
 @media (max-height: 600px) {
-  #solarTransitContainer { min-height: 82px; }
-  .minimal-app:has(#previewModeBanner:not(.hidden)) #solarTransitContainer { min-height: 54px; }
-  #horizonCard { padding-block: 0.5rem; gap: 0.35rem; }
+  #solarTransitContainer { min-height: 64px; }
+  .minimal-app:has(#previewModeBanner:not(.hidden)) #solarTransitContainer { min-height: 46px; }
+  #horizonCard { padding-block: 0.45rem; gap: 0.3rem; }
+  #dayTimesRibbon > button > span:last-child { font-size: calc(16px * var(--font-scale, 1)); }
+  #dayTimesRibbon > button > span:first-child { font-size: calc(13px * var(--font-scale, 1)); }
 }
 #horizonKerahatBadge { white-space: nowrap; }
 @media (max-width: 380px) {
-  #horizonKerahatBadge { font-size: 12px; padding-left: 0.5rem; padding-right: 0.5rem; }
+  #horizonKerahatBadge { font-size: calc(12px * var(--font-scale, 1)); padding-left: 0.5rem; padding-right: 0.5rem; }
+}
+
+/* Büyük yazı ölçeklerinde 7 sütunlu imsakiye tablosu yatay taşmadan sığsın */
+:root[data-font-scale="large"] #monthlyModal table th,
+:root[data-font-scale="large"] #monthlyModal table td,
+:root[data-font-scale="xlarge"] #monthlyModal table th,
+:root[data-font-scale="xlarge"] #monthlyModal table td {
+  padding-left: 2px;
+  padding-right: 2px;
+}
+:root[data-font-scale="large"] #monthlyModal table th:first-child,
+:root[data-font-scale="large"] #monthlyModal table td:first-child,
+:root[data-font-scale="xlarge"] #monthlyModal table th:first-child,
+:root[data-font-scale="xlarge"] #monthlyModal table td:first-child {
+  padding-left: 8px;
+}
+:root[data-font-scale="large"] #monthlyModal table th:last-child,
+:root[data-font-scale="large"] #monthlyModal table td:last-child,
+:root[data-font-scale="xlarge"] #monthlyModal table th:last-child,
+:root[data-font-scale="xlarge"] #monthlyModal table td:last-child {
+  padding-right: 6px;
+}
+:root[data-font-scale="large"] #monthlyModal table th,
+:root[data-font-scale="large"] #monthlyTableBody,
+:root[data-font-scale="xlarge"] #monthlyModal table th,
+:root[data-font-scale="xlarge"] #monthlyTableBody {
+  letter-spacing: -0.01em;
+  font-size: clamp(11px, 3.1vw, calc(11.5px * var(--font-scale, 1)));
 }
 
 /* Dar ekranlarda (≤380 px) imsakiye tablosu yatay kaydırmasız sığsın (taban 11px) */
@@ -753,18 +908,28 @@ main:has(#viewQibla:not(.hidden)) {
   #monthlyModal table td:first-child { padding-left: 8px; }
   #monthlyModal table th:last-child,
   #monthlyModal table td:last-child { padding-right: 6px; }
-  #monthlyModal table th { letter-spacing: 0; font-size: 11px; }
-  #monthlyTableBody { font-size: 11px; }
+  #monthlyModal table th { letter-spacing: 0; font-size: clamp(11px, 3.1vw, calc(11px * var(--font-scale, 1))); }
+  #monthlyTableBody { font-size: clamp(11px, 3.1vw, calc(11px * var(--font-scale, 1))); }
 }
 @media (max-width: 340px) {
+  :root[data-font-scale] #monthlyModal table th,
+  :root[data-font-scale] #monthlyModal table td,
   #monthlyModal table th,
   #monthlyModal table td { padding-left: 1px; padding-right: 1px; }
+  :root[data-font-scale] #monthlyModal table th:first-child,
+  :root[data-font-scale] #monthlyModal table td:first-child,
   #monthlyModal table th:first-child,
   #monthlyModal table td:first-child { padding-left: 6px; }
+  :root[data-font-scale] #monthlyModal table th:last-child,
+  :root[data-font-scale] #monthlyModal table td:last-child,
   #monthlyModal table th:last-child,
   #monthlyModal table td:last-child { padding-right: 5px; }
+  :root[data-font-scale] #monthlyModal table th,
   #monthlyModal table th { font-size: 11px; letter-spacing: -0.02em; text-transform: none; }
+  :root[data-font-scale] #monthlyTableBody,
   #monthlyTableBody { font-size: 11px; }
+  :root[data-font-scale] .monthly-today-badge,
+  .monthly-today-badge { font-size: 11px; padding: 1px 4px; }
 }
 
 /* İmsakiye tablosu: sticky başlığı bozmadan yatay taşmayı kırp */
@@ -791,6 +956,14 @@ main:has(#viewQibla:not(.hidden)) {
 }
 .vakit-nefes { animation: vakit-nefes 4s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
   .vakit-nefes,
   .pulse-amber,
   .radar-circle-1,
@@ -804,6 +977,28 @@ main:has(#viewQibla:not(.hidden)) {
     animation: none !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+:root[data-reduced-motion="true"] *,
+:root[data-reduced-motion="true"] *::before,
+:root[data-reduced-motion="true"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+:root[data-reduced-motion="true"] .vakit-nefes,
+:root[data-reduced-motion="true"] .pulse-amber,
+:root[data-reduced-motion="true"] .radar-circle-1,
+:root[data-reduced-motion="true"] .radar-circle-2,
+:root[data-reduced-motion="true"] .gps-banner-pulse,
+:root[data-reduced-motion="true"] .sheet-panel,
+:root[data-reduced-motion="true"] .modal-panel,
+:root[data-reduced-motion="true"] .onboarding-step-pane,
+:root[data-reduced-motion="true"] .animate-pulse,
+:root[data-reduced-motion="true"] .animate-ping {
+  animation: none !important;
+  transition-duration: 0.01ms !important;
 }
 
 /* ---- Ana ekran Sade (Odak) / Detay geçişi (tahribatsız data-mode) ---- */
@@ -826,9 +1021,9 @@ main:has(#viewQibla:not(.hidden)) {
   margin-top: auto;
 }
 #viewPrayer[data-mode="focus"] #mainCountdown {
-  font-size: clamp(3.1rem, 10dvh, 4.7rem) !important;
+  font-size: clamp(2.5rem, min(calc(10dvh * var(--font-scale, 1)), 18.5vw), calc(4.7rem * var(--font-scale, 1))) !important;
 }
-#viewPrayer[data-mode="focus"] #homeModeToggleIcon {
+.minimal-app:has(#viewPrayer[data-mode="focus"]) #homeModeToggleIcon {
   transform: rotate(180deg);
 }
 

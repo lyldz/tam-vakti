@@ -11,6 +11,8 @@
   ]);
   const VALID_NOTIF_MODES = new Set(['bip', 'sessiz']);
   const VALID_HOME_MODES = new Set(['detail', 'focus']);
+  const VALID_THEMES = new Set(['arctic', 'amoled']);
+  const VALID_FONT_SCALES = new Set(['small', 'normal', 'large', 'xlarge']);
 
   function defaultPrayerAlerts() {
     const out = {};
@@ -24,6 +26,9 @@
       autoSilent: true,
       autoLocation: false,
       homeMode: 'detail',
+      theme: 'arctic',
+      fontScale: 'normal',
+      reducedMotion: false,
       notifMode: 'bip',
       kerahatAlert: true,
       fullScreenAlert: false,
@@ -97,6 +102,9 @@
       autoSilent: boolVal(s.autoSilent, def.autoSilent),
       autoLocation: boolVal(s.autoLocation, def.autoLocation),
       homeMode: VALID_HOME_MODES.has(s.homeMode) ? s.homeMode : def.homeMode,
+      theme: VALID_THEMES.has(s.theme) ? s.theme : def.theme,
+      fontScale: VALID_FONT_SCALES.has(s.fontScale) ? s.fontScale : def.fontScale,
+      reducedMotion: boolVal(s.reducedMotion, def.reducedMotion),
       notifMode: VALID_NOTIF_MODES.has(s.notifMode) ? s.notifMode : def.notifMode,
       kerahatAlert: boolVal(s.kerahatAlert, def.kerahatAlert),
       fullScreenAlert: boolVal(s.fullScreenAlert, def.fullScreenAlert),

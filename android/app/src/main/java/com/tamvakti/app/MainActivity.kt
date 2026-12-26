@@ -56,6 +56,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
     }
 
     private lateinit var webView: WebView
+    private var rootContainer: FrameLayout? = null
     private val LOCATION_PERMISSION_REQUEST = 1001
     private val NOTIFICATION_PERMISSION_REQUEST = 1002
 
@@ -170,9 +171,11 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         // Android 15+ (targetSdk 35+) ekranı kenardan kenara çizer: durum/gezinme çubuğu ve
         // klavye boşluklarını burada içeriğe dolgu olarak veririz; arka plan uygulama rengidir.
         WindowCompat.setDecorFitsSystemWindows(window, false)
-        val root = FrameLayout(this).apply { setBackgroundColor(0xFF090E1A.toInt()) }
+        val root = FrameLayout(this)
+        rootContainer = root
         root.addView(webView, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         setContentView(root)
+        applyAppTheme(Store.appTheme(this))
         ViewCompat.setOnApplyWindowInsetsListener(root) { v, insets ->
             val bars = insets.getInsets(
                 WindowInsetsCompat.Type.systemBars() or
@@ -1035,6 +1038,30 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
                 try {
                     activity.openBackupLauncher.launch(arrayOf("application/json", "text/plain", "*/*"))
                 } catch (e: Exception) {}
+            }
+        }
+
+        @JavascriptInterface
+        fun setAppTheme(theme: String) {
+            val safe = if (theme == "amoled") "amoled" else "arctic"
+            Store.setAppTheme(activity, safe)
+            activity.runOnUiThread {
+                activity.applyAppTheme(safe)
+            }
+        }
+    }
+
+    private fun applyAppTheme(theme: String) {
+        val bgColor = if (theme == "amoled") 0xFF000000.toInt() else 0xFF090E1A.toInt()
+        rootContainer?.setBackgroundColor(bgColor)
+        if (::webView.isInitialized) {
+            webView.setBackgroundColor(bgColor)
+        }
+        if (Build.VERSION.SDK_INT < 35) {
+            @Suppress("DEPRECATION")
+            run {
+                window.statusBarColor = bgColor
+                window.navigationBarColor = bgColor
             }
         }
     }
