@@ -1,13 +1,117 @@
-/* Tam Vakti - Arctic koyu tema (lacivert & camgöbeği) */
+/* Tam Vakti - Arctic koyu tema (lacivert & camgöbeği)
+ * Merkezi tasarım token katmanı — rehber ve kurallar için: docs/DESIGN.md
+ */
 
 :root {
-  --bg-sage: #090e1a;
-  --text-dark: #f1f5f9;
-  --text-muted: #94a3b8;
-  --switch-track-off: #252f38;
-  --switch-track-on: #0ea5e9;
-  --switch-thumb: #ffffff;
   color-scheme: dark;
+
+  /* 1. Arka Planlar / Yüzeyler (yalnızca Arctic koyu tema; açık tema yok) */
+  --bg-base: #090e1a;              /* Ana uygulama zemini */
+  --bg-base-rgb: 9 14 26;
+  --bg-deep: #060a14;              /* Derin zemin (imsakiye, konum alt barı) */
+  --bg-deep-rgb: 6 10 20;
+  --bg-canvas: #050e15;            /* Sayfa gövdesi (body) zemini */
+  --bg-canvas-rgb: 5 14 21;
+  --bg-radial: #060a12;            /* Ana kapsayıcı radyal parıltı tabanı */
+  --bg-surface: #0d1527;           /* Yükseltilmiş kart, modal/sheet yüzeyi */
+  --bg-surface-rgb: 13 21 39;
+  --bg-surface-elevated: #111e38;  /* İmsakiye tablo başlığı / yükseltilmiş yüzey */
+  --bg-surface-elevated-rgb: 17 30 56;
+  --bg-surface-bar: rgba(9, 14, 26, 0.95);       /* Üst / alt yapışkan çubuk */
+  --bg-surface-bar-deep: rgba(6, 10, 20, 0.95);  /* İmsakiye yapışkan üst çubuğu */
+  --bg-surface-input: #0e1317;     /* Metin / arama giriş alanı */
+  --bg-surface-control: #1e293b;   /* İlerleme ve kalibrasyon izi */
+  --bg-surface-action: #12304a;    /* Konum GPS eylem yüzeyi */
+  --bg-surface-toast: #0c2340;     /* Alt toast ve GPS bilgi kartı yüzeyi */
+  --bg-surface-toast-rgb: 12 35 64;
+  --bg-surface-mihrab: rgba(12, 21, 29, 0.78);
+  --bg-surface-row-alt: rgba(15, 23, 42, 0.55);
+  --bg-surface-bubble: rgba(9, 14, 26, 0.7);
+  --bg-overlay: rgba(0, 0, 0, 0.75);             /* Modal arka plan perdesi */
+  --bg-onboarding-start: #081016;
+  --bg-onboarding-end: #0f1c26;
+
+  /* 2. Çizgiler / Kenarlıklar & Odak */
+  --border-subtle: rgba(56, 189, 248, 0.08);     /* İnce ayırıcı / tablo satırı */
+  --border-card: rgba(56, 189, 248, 0.2);        /* Kart, modal ve giriş kenarlığı */
+  --border-mihrab: rgba(113, 166, 210, 0.22);    /* Mihrap / kıble paneli kenarlığı */
+  --border-accent-soft: rgba(56, 189, 248, 0.25);
+  --border-accent: rgba(56, 189, 248, 0.35);     /* Vurgu kenarlığı */
+  --border-accent-dashed: rgba(56, 189, 248, 0.4);
+  --border-muted: #475569;                       /* Pasif işaret / ince kadran çizgisi */
+  --focus-ring: #38bdf8;                         /* Klavye odak halkası (:focus-visible) */
+
+  /* 3. Metinler (WCAG AA >= 4.5:1) */
+  --text-strong: #ffffff;          /* En yüksek vurgu (sayaç, bugünkü satır) */
+  --text-primary: #f1f5f9;         /* Birincil metin */
+  --text-heading: #f1f7fc;         /* Üst tarih başlığı */
+  --text-secondary: #e2e8f0;       /* İkincil metin (tablo satırları, içerik) */
+  --text-body: #d2dde6;            /* Sayfa temel gövde metni */
+  --text-soft: #cbd5e1;            /* Yumuşak yardımcı metin */
+  --text-muted: #94a3b8;           /* Soluk/yardımcı metin (AA >= 4.5:1) */
+  --text-inverse: #030a16;         /* Vurgu yüzeyi üzeri koyu metin */
+  --text-inverse-accent: #04121f;  /* Hizalı pusula rozeti koyu metin */
+
+  /* 4. Vurgu & Anlamsal Renkler */
+  --accent: #38bdf8;               /* Ana vurgu (sky-400) */
+  --accent-rgb: 56 189 248;
+  --accent-strong: #0ea5e9;        /* Dolu vurgu / birincil eylem (sky-500) */
+  --accent-strong-rgb: 14 165 233;
+  --accent-pressed: #0284c7;       /* Basılı durum (sky-600) */
+  --accent-pressed-rgb: 2 132 199;
+  --accent-soft: #7dd3fc;          /* Yumuşak vurgu metni (sky-300) */
+  --accent-pale: #bae6fd;          /* Açık vurgu metni (sky-200) */
+  --accent-bright: #e0f2fe;        /* Aktif vakit saati vurgusu (sky-100) */
+  --accent-tint: rgba(56, 189, 248, 0.15);
+  --accent-tint-soft: rgba(56, 189, 248, 0.1);
+  --accent-glow: rgba(56, 189, 248, 0.45);
+  --accent-glow-strong: rgba(56, 189, 248, 0.7);
+
+  --success: #6ee7b7;              /* Başarı metni (emerald-300) */
+  --success-bg: rgba(52, 211, 153, 0.15);
+  --success-border: rgba(52, 211, 153, 0.35);
+
+  --warning: #fb923c;              /* Uyarı / kerahat (orange-400) */
+  --warning-soft: #fdba74;         /* Yumuşak uyarı metni (orange-300) */
+  --warning-bg: rgba(251, 146, 60, 0.12);
+  --warning-bg-subtle: rgba(251, 146, 60, 0.07);
+  --warning-border: rgba(251, 146, 60, 0.35);
+
+  --amber-text: #fcd34d;           /* Amber uyarı metni (amber-300) */
+  --amber-bg: rgba(251, 191, 36, 0.15);
+  --amber-bg-soft: rgba(245, 158, 11, 0.12);
+  --amber-border: rgba(251, 191, 36, 0.35);
+
+  --danger: #f43f5e;               /* Tehlike / hata / kuzey ibresi (rose-500) */
+  --danger-soft: #fda4af;          /* Hata metni (rose-300) */
+  --danger-bg: rgba(244, 63, 94, 0.14);
+  --danger-border: rgba(244, 63, 94, 0.35);
+
+  /* 5. Bileşen Token'ları (Anahtar / Switch) */
+  --switch-track-off: #252f38;
+  --switch-track-on: var(--accent-strong);
+  --switch-thumb: var(--text-strong);
+
+  /* 6. Boşluk & Köşe Yarıçapı Ölçeği */
+  --space-1: 0.25rem;              /* 4px */
+  --space-2: 0.5rem;               /* 8px */
+  --space-3: 0.75rem;              /* 12px */
+  --space-4: 1rem;                 /* 16px */
+  --space-5: 1.25rem;              /* 20px */
+  --space-6: 1.5rem;               /* 24px */
+  --touch-min: 44px;               /* En küçük dokunma alanı */
+
+  --radius-xs: 2px;                /* Kalibrasyon çubuğu */
+  --radius-sm: 0.75rem;            /* 12px (rounded-xl) */
+  --radius-md: 1rem;               /* 16px (rounded-2xl: kartlar, satırlar, toast) */
+  --radius-lg: 1.5rem;             /* 24px (rounded-3xl: modallar, alt sayfalar) */
+  --radius-panel: 2rem;            /* 32px (kıble / mihrap paneli) */
+  --radius-arch: 120px;            /* Mihrap üst kemeri */
+  --radius-full: 9999px;           /* Haplar, switch, yuvarlak düğmeler */
+
+  /* Geriye dönük uyumluluk takma adları */
+  --bg-sage: var(--bg-base);
+  --text-dark: var(--text-primary);
 }
 
 /* Ortak Arctic koyu tema anahtar (switch) bileşeni */
@@ -16,7 +120,7 @@
   display: inline-block;
   width: 2.75rem;
   height: 1.5rem;
-  border-radius: 9999px;
+  border-radius: var(--radius-full);
   background-color: var(--switch-track-off);
   transition: background-color 0.2s ease, box-shadow 0.2s ease;
 }
@@ -27,7 +131,7 @@
   left: 2px;
   width: 1.25rem;
   height: 1.25rem;
-  border-radius: 9999px;
+  border-radius: var(--radius-full);
   background-color: var(--switch-thumb);
   transition: transform 0.2s ease;
 }
@@ -38,7 +142,7 @@
   transform: translateX(1.25rem);
 }
 .peer:focus-visible + .arctic-switch {
-  outline: 2px solid #38bdf8;
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
 
@@ -51,8 +155,8 @@
   position: absolute;
   top: 50%;
   left: 50%;
-  min-width: 44px;
-  min-height: 44px;
+  min-width: var(--touch-min);
+  min-height: var(--touch-min);
   width: 100%;
   height: 100%;
   transform: translate(-50%, -50%);
@@ -69,7 +173,7 @@
 }
 
 .arctic-radial-glow {
-  background-color: #060a12;
+  background-color: var(--bg-radial);
   background-image: radial-gradient(circle at 50% 18%, rgba(20, 38, 70, 0.5) 0%, rgba(6, 10, 18, 0.98) 72%);
 }
 
@@ -109,7 +213,7 @@ html, body {
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  padding: 16px 20px 20px 20px;
+  padding: var(--space-4) var(--space-5) var(--space-5) var(--space-5);
   position: relative;
 }
 
@@ -118,7 +222,7 @@ html, body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: var(--space-2);
   margin-bottom: 18px;
 }
 
@@ -126,8 +230,8 @@ html, body {
 .mihrab-frame {
   position: relative;
   width: 100%;
-  border-radius: 120px 120px 32px 32px;
-  padding: 24px 14px 18px 14px;
+  border-radius: var(--radius-arch) var(--radius-arch) var(--radius-panel) var(--radius-panel);
+  padding: var(--space-6) 14px 18px 14px;
 }
 
 
@@ -143,15 +247,15 @@ html, body {
   right: -2px;
   width: 10px;
   height: 10px;
-  border-radius: 9999px;
-  background: #38bdf8;
-  border: 2px solid #090e1a;
-  box-shadow: 0 0 8px rgba(56, 189, 248, 0.7);
+  border-radius: var(--radius-full);
+  background: var(--accent);
+  border: 2px solid var(--bg-base);
+  box-shadow: 0 0 8px var(--accent-glow-strong);
   pointer-events: none;
 }
 
 /* Kıble Pusulası (Arctic koyu) */
-.qibla-panel { border-radius: 32px !important; padding: 18px 14px 16px !important; }
+.qibla-panel { border-radius: var(--radius-panel) !important; padding: 18px 14px var(--space-4) !important; }
 .qibla-dial-wrap {
   width: min(17rem, 72vw);
   aspect-ratio: 1 / 1;
@@ -159,31 +263,31 @@ html, body {
 }
 .qibla-dial-wrap .qd-ring { transition: stroke 0.3s ease; }
 .qibla-dial-wrap.qibla-aligned { filter: drop-shadow(0 0 12px rgba(56, 189, 248, 0.6)); }
-.qibla-dial-wrap.qibla-aligned .qd-ring { stroke: #38bdf8; }
+.qibla-dial-wrap.qibla-aligned .qd-ring { stroke: var(--accent); }
 #qiblaKaaba { transition: filter 0.3s ease; }
 .qibla-dial-wrap.qibla-aligned #qiblaKaaba { filter: drop-shadow(0 0 8px rgba(251, 191, 36, 0.85)); }
 .compass-dial { will-change: transform; transform-origin: 50% 50%; }
 
 .qibla-warn {
-  background: rgba(251, 146, 60, 0.12);
-  border: 1px solid rgba(251, 146, 60, 0.35);
-  color: #fdba74;
+  background: var(--warning-bg);
+  border: 1px solid var(--warning-border);
+  color: var(--warning-soft);
 }
 
 /* Kalibrasyon */
-.qibla-calib-svg { width: 100%; max-width: 260px; height: auto; margin: 6px auto 4px; display: block; }
+.qibla-calib-svg { width: 100%; max-width: 260px; height: auto; margin: 6px auto var(--space-1); display: block; }
 .qibla-acc-bars { display: flex; align-items: flex-end; gap: 3px; height: 18px; }
 .qibla-acc-bars span {
-  width: 5px; border-radius: 2px; background: #1e293b; transition: background-color 0.25s;
+  width: 5px; border-radius: var(--radius-xs); background: var(--bg-surface-control); transition: background-color 0.25s;
 }
 .qibla-acc-bars span:nth-child(1) { height: 25%; }
 .qibla-acc-bars span:nth-child(2) { height: 50%; }
 .qibla-acc-bars span:nth-child(3) { height: 75%; }
 .qibla-acc-bars span:nth-child(4) { height: 100%; }
-.qibla-acc-bars span.on { background: #38bdf8; }
-.qibla-acc-bars.low span.on { background: #fb923c; }
-.qibla-progress { height: 4px; border-radius: 9999px; background: #1e293b; overflow: hidden; max-width: 220px; margin-left: auto; margin-right: auto; }
-.qibla-progress > div { height: 100%; width: 100%; background: #38bdf8; transform: scaleX(0); transform-origin: left; transition: transform 0.2s linear; }
+.qibla-acc-bars span.on { background: var(--accent); }
+.qibla-acc-bars.low span.on { background: var(--warning); }
+.qibla-progress { height: var(--space-1); border-radius: var(--radius-full); background: var(--bg-surface-control); overflow: hidden; max-width: 220px; margin-left: auto; margin-right: auto; }
+.qibla-progress > div { height: 100%; width: 100%; background: var(--accent); transform: scaleX(0); transform-origin: left; transition: transform 0.2s linear; }
 
 /* Dinamik Yönlendirme Rozeti */
 .qibla-guide-pill {
@@ -193,20 +297,20 @@ html, body {
   gap: 6px;
   font-size: 13px;
   font-weight: 800;
-  padding: 8px 18px;
-  border-radius: 9999px;
+  padding: var(--space-2) 18px;
+  border-radius: var(--radius-full);
   margin-top: 6px;
   transition: background-color 0.25s ease, color 0.25s ease;
 }
 .qibla-guide-pill.guide-aligned {
-  background: #0ea5e9;
-  color: #04121f;
+  background: var(--accent-strong);
+  color: var(--text-inverse-accent);
   box-shadow: 0 4px 15px rgba(14, 165, 233, 0.4);
 }
 .qibla-guide-pill.guide-turn {
-  background: rgba(56, 189, 248, 0.1);
-  color: #bae6fd;
-  border: 1px solid rgba(56, 189, 248, 0.25);
+  background: var(--accent-tint-soft);
+  color: var(--accent-pale);
+  border: 1px solid var(--border-accent-soft);
 }
 
 /* Su Terazisi (Bubble Level) */
@@ -217,8 +321,8 @@ html, body {
   width: 38px;
   height: 38px;
   border-radius: 50%;
-  border: 1.5px dashed rgba(56, 189, 248, 0.4);
-  background: rgba(9, 14, 26, 0.7);
+  border: 1.5px dashed var(--border-accent-dashed);
+  background: var(--bg-surface-bubble);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -229,11 +333,11 @@ html, body {
   width: 14px;
   height: 14px;
   border-radius: 50%;
-  background: #94a3b8;
+  background: var(--text-muted);
   transition: background-color 0.2s;
 }
 .bubble-dot.bubble-centered {
-  background: #38bdf8;
+  background: var(--accent);
   box-shadow: 0 0 10px rgba(56, 189, 248, 0.9);
 }
 
@@ -262,24 +366,24 @@ html, body {
   transition: opacity 0.75s ease-out, transform 0.75s ease-out, filter 0.75s ease-out;
 }
 #toastBadge[data-tone="ok"] {
-  background: rgba(52, 211, 153, 0.15);
-  border: 1px solid rgba(52, 211, 153, 0.35);
-  color: #6ee7b7;
+  background: var(--success-bg);
+  border: 1px solid var(--success-border);
+  color: var(--success);
 }
 #toastBadge[data-tone="warn"] {
-  background: rgba(251, 191, 36, 0.15);
-  border: 1px solid rgba(251, 191, 36, 0.35);
-  color: #fcd34d;
+  background: var(--amber-bg);
+  border: 1px solid var(--amber-border);
+  color: var(--amber-text);
 }
 #toastBadge[data-tone="info"] {
-  background: rgba(56, 189, 248, 0.15);
-  border: 1px solid rgba(56, 189, 248, 0.35);
-  color: #7dd3fc;
+  background: var(--accent-tint);
+  border: 1px solid var(--border-accent);
+  color: var(--accent-soft);
 }
 #toastBadge[data-tone="muted"] {
   background: rgba(148, 163, 184, 0.15);
   border: 1px solid rgba(148, 163, 184, 0.32);
-  color: #cbd5e1;
+  color: var(--text-soft);
 }
 
 /* GPS Konum Bulundu Kartı (yumuşak giriş + ekrandan silinerek kaybolma) */
@@ -308,7 +412,7 @@ html, body {
 .gps-banner-pulse {
   position: absolute;
   inset: -2px;
-  border-radius: 9999px;
+  border-radius: var(--radius-full);
   border: 1.5px solid rgba(56, 189, 248, 0.55);
   opacity: 0;
   pointer-events: none;
@@ -326,19 +430,19 @@ html, body {
    ========================================================= */
 
 html {
-  background-color: var(--bg-sage) !important;
-  color: var(--text-dark) !important;
+  background-color: var(--bg-base) !important;
+  color: var(--text-primary) !important;
 }
 
 /* Sayfa ve Arka Plan */
 .minimal-app {
-  background-color: var(--bg-sage);
+  background-color: var(--bg-base);
 }
 
 /* Sayfa gövdesi */
 body {
-  background-color: #050e15 !important;
-  color: #d2dde6 !important;
+  background-color: var(--bg-canvas) !important;
+  color: var(--text-body) !important;
   background-image: 
     radial-gradient(circle at 50% 0%, rgba(113, 166, 210, 0.12) 0%, transparent 60%),
     radial-gradient(circle at 100% 100%, rgba(217, 119, 7, 0.08) 0%, transparent 50%),
@@ -348,7 +452,7 @@ body {
 }
 
 #miladiDateMain {
-  color: #f1f7fc !important;
+  color: var(--text-heading) !important;
 }
 #hicriDateSub {
   color: var(--text-muted) !important;
@@ -356,30 +460,30 @@ body {
 
 /* Mihrap kubbesi çerçevesi */
 .mihrab-frame {
-  background: rgba(12, 21, 29, 0.78) !important;
+  background: var(--bg-surface-mihrab) !important;
   backdrop-filter: blur(20px);
-  border: 1.5px solid rgba(113, 166, 210, 0.22) !important;
+  border: 1.5px solid var(--border-mihrab) !important;
   box-shadow: 0 0 32px -8px rgba(56, 189, 248, 0.25), 0 0 12px -2px rgba(251, 191, 36, 0.12) !important;
 }
 
 /* Modallar (Şehir Seçici, Hakkında, Detay, Yeni Güncelleme) */
 .modal-overlay {
-  background-color: rgba(0, 0, 0, 0.75) !important;
+  background-color: var(--bg-overlay) !important;
 }
 #citySearchInput {
-  background-color: #0e1317 !important;
-  border-color: rgba(56, 189, 248, 0.2) !important;
-  color: #f1f5f9 !important;
+  background-color: var(--bg-surface-input) !important;
+  border-color: var(--border-card) !important;
+  color: var(--text-primary) !important;
 }
 #gpsLocateBtn {
-  background-color: #12304a !important;
+  background-color: var(--bg-surface-action) !important;
 }
 
 #updateNoticeCard,
 #updateModalChangelog {
-  background-color: #0d1527 !important;
-  border-color: rgba(56, 189, 248, 0.2) !important;
-  color: #e3e7ea !important;
+  background-color: var(--bg-surface) !important;
+  border-color: var(--border-card) !important;
+  color: var(--text-secondary) !important;
 }
 
 /* =========================================================
@@ -388,61 +492,61 @@ body {
    ========================================================= */
 
 #monthlyModal {
-  background-color: #060a14 !important;
-  color: #f1f5f9 !important;
+  background-color: var(--bg-deep) !important;
+  color: var(--text-primary) !important;
 }
 
 #monthlyModal > div:first-child {
-  background-color: rgba(6, 10, 20, 0.95) !important;
-  border-color: rgba(56, 189, 248, 0.2) !important;
+  background-color: var(--bg-surface-bar-deep) !important;
+  border-color: var(--border-card) !important;
 }
 
 #monthlyModal table thead tr {
-  background-color: #111e38 !important;
-  color: #38bdf8 !important;
-  border-color: rgba(56, 189, 248, 0.2) !important;
+  background-color: var(--bg-surface-elevated) !important;
+  color: var(--accent) !important;
+  border-color: var(--border-card) !important;
 }
 
 #monthlyModal table tbody tr {
-  border-color: rgba(56, 189, 248, 0.08) !important;
-  color: #e2e8f0 !important;
+  border-color: var(--border-subtle) !important;
+  color: var(--text-secondary) !important;
 }
 
 #monthlyModal table tbody tr:nth-child(even):not(.monthly-row-today) {
-  background-color: rgba(15, 23, 42, 0.55) !important;
+  background-color: var(--bg-surface-row-alt) !important;
 }
 
 #monthlyTableBody tr:not(.monthly-row-today):not(.monthly-row-friday) td {
-  color: #e2e8f0 !important;
+  color: var(--text-secondary) !important;
 }
 
 .monthly-row-today {
   background: linear-gradient(90deg, rgba(56, 189, 248, 0.28), rgba(15, 23, 42, 0.85)) !important;
-  color: #ffffff !important;
+  color: var(--text-strong) !important;
   font-weight: 800 !important;
-  border-top: 1.5px solid #38bdf8 !important;
-  border-bottom: 1.5px solid #38bdf8 !important;
+  border-top: 1.5px solid var(--accent) !important;
+  border-bottom: 1.5px solid var(--accent) !important;
   box-shadow: 0 0 16px rgba(56, 189, 248, 0.35) !important;
 }
 
 .monthly-today-badge {
   font-size: 11px;
   line-height: 1.25;
-  background: linear-gradient(90deg, #0284c7, #38bdf8) !important;
-  color: #030a16 !important;
+  background: linear-gradient(90deg, var(--accent-pressed), var(--accent)) !important;
+  color: var(--text-inverse) !important;
   padding: 1px 6px;
-  border-radius: 9999px;
+  border-radius: var(--radius-full);
   font-weight: 900;
-  margin-left: 4px;
+  margin-left: var(--space-1);
   display: inline-block;
   vertical-align: middle;
 }
 
 .monthly-row-friday {
-  background-color: rgba(251, 146, 60, 0.07) !important;
+  background-color: var(--warning-bg-subtle) !important;
 }
 .monthly-row-friday td {
-  color: #fdba74 !important;
+  color: var(--warning-soft) !important;
   font-weight: 700 !important;
 }
 
@@ -455,7 +559,7 @@ body {
 }
 
 #locationModal #citySearchInput:focus {
-  border-color: #0ea5e9;
+  border-color: var(--accent-strong);
   box-shadow: 0 0 0 3px rgba(16, 84, 139, 0.15);
 }
 
@@ -467,17 +571,17 @@ body {
   position: fixed;
   inset: 0;
   z-index: 99999 !important;
-  background: linear-gradient(180deg, #081016 0%, #0f1c26 100%);
+  background: linear-gradient(180deg, var(--bg-onboarding-start) 0%, var(--bg-onboarding-end) 100%);
   transition: opacity 0.3s ease, transform 0.3s ease;
-  padding-bottom: env(safe-area-inset-bottom, 16px);
+  padding-bottom: env(safe-area-inset-bottom, var(--space-4));
 }
 
 /* Sayfa Nokta İndikatörleri (görsel 8px/24px, etkin dokunma alanı yüksekliği 44px) */
 .onboarding-dot {
   position: relative;
-  flex: 0 1 44px;
+  flex: 0 1 var(--touch-min);
   min-width: 30px;
-  height: 44px;
+  height: var(--touch-min);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -488,16 +592,16 @@ body {
 }
 .onboarding-dot::before {
   content: "";
-  width: 8px;
-  height: 8px;
-  border-radius: 9999px;
+  width: var(--space-2);
+  height: var(--space-2);
+  border-radius: var(--radius-full);
   background-color: rgba(56, 189, 248, 0.28);
   transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .onboarding-dot.active::before {
-  width: 24px;
-  background-color: #38bdf8;
+  width: var(--space-6);
+  background-color: var(--accent);
   box-shadow: 0 0 10px rgba(56, 189, 248, 0.5);
 }
 
@@ -505,17 +609,17 @@ body {
 .ob-badge {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--space-1);
   font-size: 11px;
   font-weight: 800;
   padding: 3px 10px;
-  border-radius: 9999px;
+  border-radius: var(--radius-full);
   border: 1px solid transparent;
 }
-.ob-badge.ok   { color: #7dd3fc; background: rgba(14, 165, 233, 0.15); border-color: rgba(56, 189, 248, 0.35); }
-.ob-badge.bad  { color: #fcd34d; background: rgba(245, 158, 11, 0.12); border-color: rgba(245, 158, 11, 0.35); }
-.ob-badge.go   { color: #fcd34d; background: rgba(245, 158, 11, 0.12); border-color: rgba(245, 158, 11, 0.35); cursor: pointer; text-decoration: underline; }
-.ob-badge.wait { color: #94a3b8; background: rgba(148, 163, 184, 0.10); border-color: rgba(148, 163, 184, 0.25); }
+.ob-badge.ok   { color: var(--accent-soft); background: rgba(14, 165, 233, 0.15); border-color: var(--border-accent); }
+.ob-badge.bad  { color: var(--amber-text); background: var(--amber-bg-soft); border-color: rgba(245, 158, 11, 0.35); }
+.ob-badge.go   { color: var(--amber-text); background: var(--amber-bg-soft); border-color: rgba(245, 158, 11, 0.35); cursor: pointer; text-decoration: underline; }
+.ob-badge.wait { color: var(--text-muted); background: rgba(148, 163, 184, 0.10); border-color: rgba(148, 163, 184, 0.25); }
 
 /* Radar Dalga Animasyonu (Adım 2) */
 @keyframes radar-ripple {
@@ -567,7 +671,7 @@ body {
 }
 
 #mainCountdown .cd-sec {
-  color: #7dd3fc;
+  color: var(--accent-soft);
   font-size: 0.6em;
   opacity: 0.75;
 }
@@ -678,8 +782,8 @@ main:has(#viewQibla:not(.hidden)) {
 
 /* Şu anki vakit: yavaş nefes (parlaklık %70-100). Hareket azaltma açıksa durur. */
 @keyframes vakit-nefes {
-  0%, 100% { opacity: 0.72; box-shadow: 0 0 6px rgba(56,189,248,0.15); }
-  50% { opacity: 1; box-shadow: 0 0 18px rgba(56,189,248,0.45); }
+  0%, 100% { opacity: 0.72; box-shadow: 0 0 6px var(--accent-tint); }
+  50% { opacity: 1; box-shadow: 0 0 18px var(--accent-glow); }
 }
 .vakit-nefes { animation: vakit-nefes 4s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) {
@@ -727,7 +831,7 @@ main:has(#viewQibla:not(.hidden)) {
 
 /* Klavye odağı yalnızca :focus-visible ile görünür (fare/dokunma görünümü değişmez) */
 :focus-visible {
-  outline: 2px solid #38bdf8;
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
 [role="dialog"]:focus,
@@ -738,10 +842,10 @@ main:has(#viewQibla:not(.hidden)) {
 }
 #solarArcNodes .solar-mark:focus { outline: none; }
 #solarArcNodes .solar-mark:focus-visible {
-  outline: 2px solid #38bdf8;
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
 #solarArcNodes .solar-mark:focus-visible > circle:first-of-type {
-  stroke: #38bdf8;
+  stroke: var(--focus-ring);
   stroke-width: 2.5;
 }

@@ -175,9 +175,9 @@ class QiblaCompass {
       if (major || a % 15 === 0) dMajor += seg; else d += seg;
     }
     g.innerHTML =
-      `<path d="${d}" stroke="#475569" stroke-width="1" fill="none"/>` +
-      `<path d="${dMajor}" stroke="#94a3b8" stroke-width="2" fill="none"/>` +
-      `<path d="M0 -84L0 -100" stroke="#f43f5e" stroke-width="3" fill="none"/>`;
+      `<path d="${d}" stroke="var(--border-muted)" stroke-width="1" fill="none"/>` +
+      `<path d="${dMajor}" stroke="var(--text-muted)" stroke-width="2" fill="none"/>` +
+      `<path d="M0 -84L0 -100" stroke="var(--danger)" stroke-width="3" fill="none"/>`;
     this._ticksBuilt = true;
   }
 

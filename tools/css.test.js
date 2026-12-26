@@ -1,6 +1,6 @@
-// Önceden derlenmiş www/css/tailwind.css, kaynaklardan (www/) yeniden üretilenle aynı olmalı.
+// Önceden derlenmiş www/css/tailwind.css ve merkezi tasarım token katmanı denetimi.
 const test = require('node:test');
-const assert = require('node:assert');
+const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -8,6 +8,11 @@ const { execFileSync } = require('node:child_process');
 
 const ROOT = path.join(__dirname, '..');
 const OUTPUT = path.join(ROOT, 'www', 'css', 'tailwind.css');
+const STYLE_CSS = path.join(ROOT, 'www', 'css', 'style.css');
+const INDEX_HTML = path.join(ROOT, 'www', 'index.html');
+const APP_JS = path.join(ROOT, 'www', 'js', 'app.js');
+const COMPASS_JS = path.join(ROOT, 'www', 'js', 'compass.js');
+const DESIGN_DOC = path.join(ROOT, 'docs', 'DESIGN.md');
 const CLI = require.resolve('tailwindcss/lib/cli.js', { paths: [__dirname] });
 
 test('www/css/tailwind.css güncel (npm --prefix tools run css)', () => {
@@ -26,4 +31,67 @@ test('www/css/tailwind.css güncel (npm --prefix tools run css)', () => {
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test('tasarım tokenları: :root zorunlu tokenları tanımlı, style.css dışında sabit hex ve html.dark yok', () => {
+  const css = fs.readFileSync(STYLE_CSS, 'utf8');
+  const rootMatch = css.match(/:root\s*\{([\s\S]*?)\}/);
+  assert.ok(rootMatch, 'style.css içinde :root bloğu bulunamadı');
+  const rootBody = rootMatch[1];
+
+  const requiredTokens = [
+    // Yüzeyler
+    '--bg-base', '--bg-base-rgb', '--bg-deep', '--bg-deep-rgb',
+    '--bg-surface', '--bg-surface-rgb', '--bg-surface-elevated',
+    '--bg-surface-bar', '--bg-surface-toast', '--bg-overlay',
+    // Kenarlık & odak
+    '--border-subtle', '--border-card', '--border-accent', '--focus-ring',
+    // Metinler
+    '--text-strong', '--text-primary', '--text-secondary', '--text-muted', '--text-inverse',
+    // Vurgu & anlamsal
+    '--accent', '--accent-rgb', '--accent-strong', '--accent-soft', '--accent-glow',
+    '--success', '--warning', '--danger',
+    // Switch (PR #15 uyumu)
+    '--switch-track-off', '--switch-track-on', '--switch-thumb',
+    // Boşluk & yarıçap
+    '--space-1', '--space-2', '--space-4', '--touch-min',
+    '--radius-sm', '--radius-md', '--radius-lg', '--radius-panel', '--radius-full',
+    // Geriye dönük takma adlar
+    '--bg-sage', '--text-dark',
+  ];
+  for (const token of requiredTokens) {
+    assert.match(
+      rootBody,
+      new RegExp(`${token.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*:`),
+      `:root içinde zorunlu token eksik: ${token}`
+    );
+  }
+
+  // :root bloğu ve yorumlar çıkarıldığında style.css'te sabit hex kalmamalı
+  const withoutComments = css.replace(/\/\*[\s\S]*?\*\//g, '');
+  const outsideRoot = withoutComments.replace(/:root\s*\{[\s\S]*?\}/, '');
+  const strayHex = outsideRoot.match(/#[0-9a-fA-F]{3,8}\b/g) || [];
+  assert.deepEqual(strayHex, [], `style.css (:root dışı) sabit hex içeriyor: ${strayHex.join(', ')}`);
+
+  assert.doesNotMatch(withoutComments, /\bhtml\.dark\b/, 'style.css içinde tekrarlı html.dark kuralı olmamalı');
+});
+
+test('tasarım tokenları: HTML/JS içinde rastgele Tailwind hex sınıfı yok ve docs/DESIGN.md mevcut', () => {
+  const html = fs.readFileSync(INDEX_HTML, 'utf8');
+  const appJs = fs.readFileSync(APP_JS, 'utf8');
+  const compassJs = fs.readFileSync(COMPASS_JS, 'utf8');
+
+  const arbitraryHexRe = /\b(?:[a-z0-9-]+:)*(?:bg|text|border|from|to|via|ring|shadow)-\[[^\]]*#[0-9a-fA-F]{3,8}[^\]]*\]/g;
+  assert.deepEqual(html.match(arbitraryHexRe) || [], [], 'www/index.html içinde sabit hex Tailwind sınıfı kalmamalı');
+  const htmlWithoutSvg = html.replace(/<svg\b[\s\S]*?<\/svg>/g, '');
+  assert.deepEqual(htmlWithoutSvg.match(/#[0-9a-fA-F]{3,8}\b/g) || [], [], 'www/index.html (<svg> dışı) sabit hex içermemeli');
+  assert.deepEqual(appJs.match(arbitraryHexRe) || [], [], 'www/js/app.js içinde sabit hex Tailwind sınıfı kalmamalı');
+  assert.deepEqual(compassJs.match(/#[0-9a-fA-F]{3,8}\b/g) || [], [], 'www/js/compass.js içinde sabit hex kalmamalı');
+
+  assert.ok(fs.existsSync(DESIGN_DOC), 'docs/DESIGN.md dosyası eksik');
+  const doc = fs.readFileSync(DESIGN_DOC, 'utf8');
+  assert.match(doc, /Arctic koyu tema/i);
+  assert.match(doc, /--bg-base/);
+  assert.match(doc, /--text-muted/);
+  assert.match(doc, /Bilinçli İstisnalar/i);
 });

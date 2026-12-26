@@ -671,18 +671,18 @@ class TamVaktiApp {
       const lateYatsi = k === "yatsi" && min >= 1440;
       const x = xOf(min), y = yOf(altAt(min));
       const past = idx < curIdx, active = idx === curIdx;
-      const fill = active ? "#38bdf8" : past ? "#fb923c" : "#475569";
-      const nameCol = active ? "#7dd3fc" : past ? "#fdba74" : "#94a3b8";
+      const fill = active ? "var(--accent)" : past ? "var(--warning)" : "var(--border-muted)";
+      const nameCol = active ? "var(--accent-soft)" : past ? "var(--warning-soft)" : "var(--text-muted)";
       const pl = lateYatsi ? { anchor: "end", dx: -9, dy: -23 } : place[k];
       const tx = x + pl.dx, ty = y + pl.dy;
       const alertOff = !!(this.prayerAlerts && typeof this.isAlertOn === "function" && !this.isAlertOn(k));
       const label = `${names[k]} ${str}${alertOff ? ", uyarı kapalı" : ""}`;
       html += `
         <g onclick="app.showPrayerDetail('${k}')" onkeydown="app.onSolarMarkKeydown(event, '${k}')" role="button" tabindex="0" data-prayer-key="${k}" aria-label="${label}"${active ? ' aria-current="time"' : ''} class="cursor-pointer solar-mark">
-          <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${active ? 5 : 3.8}" fill="${fill}" stroke="#090e1a" stroke-width="1.5"/>
+          <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${active ? 5 : 3.8}" fill="${fill}" stroke="var(--bg-base)" stroke-width="1.5"/>
           <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="16" fill="transparent"/>
           <text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="${pl.anchor}" fill="${nameCol}" font-size="13.5" font-weight="${active ? 800 : 700}">${names[k]}</text>
-          <text x="${tx.toFixed(1)}" y="${(ty + 11.5).toFixed(1)}" text-anchor="${pl.anchor}" fill="${active ? "#e0f2fe" : "#94a3b8"}" font-size="12" font-family="'JetBrains Mono', monospace">${str}</text>
+          <text x="${tx.toFixed(1)}" y="${(ty + 11.5).toFixed(1)}" text-anchor="${pl.anchor}" fill="${active ? "var(--accent-bright)" : "var(--text-muted)"}" font-size="12" font-family="'JetBrains Mono', monospace">${str}</text>
         </g>`;
     });
     nodesEl.innerHTML = html;
@@ -1673,7 +1673,7 @@ class TamVaktiApp {
       const isCur = this.currentLocation && this.currentLocation.name === r.name;
       return `
         <button type="button" onclick="app.selectRecentLocation(${idx})" aria-pressed="${isCur ? "true" : "false"}"
-                class="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[40px] touch-target rounded-full text-[12px] font-semibold border transition-all active:scale-95 cursor-pointer ${isCur ? "bg-sky-500/20 border-sky-400/50 text-sky-200" : "bg-[#0d1527] border-slate-700/70 text-slate-200 hover:border-sky-400/40"}">
+                class="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[40px] touch-target rounded-full text-[12px] font-semibold border transition-all active:scale-95 cursor-pointer ${isCur ? "bg-sky-500/20 border-sky-400/50 text-sky-200" : "bg-surface-card border-slate-700/70 text-slate-200 hover:border-sky-400/40"}">
           <span class="w-1.5 h-1.5 rounded-full ${isCur ? "bg-sky-400" : "bg-slate-400"}" aria-hidden="true"></span>
           <span>${label}</span>
         </button>`;
@@ -1768,7 +1768,7 @@ class TamVaktiApp {
         const safeDist = d.name.replace(/'/g, "\\'");
         return `
           <button onclick="app.selectLocation('${safeCity}/${safeDist}', ${d.lat}, ${d.lon})"
-                  class="px-3.5 py-3 rounded-2xl bg-[#0d1527] border border-sky-400/15 hover:border-sky-400/45 text-left active:scale-95 transition-all cursor-pointer">
+                  class="px-3.5 py-3 rounded-2xl bg-surface-card border border-sky-400/15 hover:border-sky-400/45 text-left active:scale-95 transition-all cursor-pointer">
             <span class="block text-[13.5px] font-bold text-slate-100 truncate">${d.name}</span>
           </button>`;
       }).join("") + `</div>`;
@@ -1808,7 +1808,7 @@ class TamVaktiApp {
         return `
           <div class="flex items-center gap-1.5">
             <button onclick="app.selectLocation('${safeName}', ${r.lat}, ${r.lon})"
-                    class="flex-1 min-w-0 px-3.5 py-3 rounded-2xl bg-[#0d1527] border border-sky-400/15 hover:border-sky-400/45 flex items-center justify-between text-left active:scale-[0.99] transition-all cursor-pointer">
+                    class="flex-1 min-w-0 px-3.5 py-3 rounded-2xl bg-surface-card border border-sky-400/15 hover:border-sky-400/45 flex items-center justify-between text-left active:scale-[0.99] transition-all cursor-pointer">
               <span class="min-w-0">
                 <span class="block text-[14px] font-bold text-slate-100 truncate">${r.label}</span>
                 <span class="block text-[11px] text-slate-400 truncate">${r.sub}</span>
@@ -1835,7 +1835,7 @@ class TamVaktiApp {
       const distCount = (c.districts || []).length;
       return `
         <button type="button" onclick="app.openCityDistricts(${c.id})"
-                class="px-3 py-3 rounded-2xl bg-[#0d1527] border border-sky-400/15 hover:border-sky-400/45 flex items-center gap-2.5 text-left active:scale-95 transition-all cursor-pointer">
+                class="px-3 py-3 rounded-2xl bg-surface-card border border-sky-400/15 hover:border-sky-400/45 flex items-center gap-2.5 text-left active:scale-95 transition-all cursor-pointer">
           <span class="w-7 h-7 rounded-xl bg-sky-500/12 border border-sky-400/20 text-sky-300 font-mono text-[11px] font-bold flex items-center justify-center shrink-0">${plate}</span>
           <span class="min-w-0">
             <span class="block text-[13.5px] font-bold text-slate-100 truncate">${c.name}</span>
