@@ -49,6 +49,13 @@ function hasValidPrayerTimes(times) {
     typeof times[key] === 'string' && /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(times[key]));
 }
 
+function hasCompletePrayerMonth(days, year, month) {
+  const monthKey = `${year}-${String(month).padStart(2, '0')}`;
+  return Array.isArray(days) && days.length === new Date(year, month, 0).getDate() &&
+    days.every((row, index) => row?.day === index + 1 &&
+      row.dateStr === `${monthKey}-${String(index + 1).padStart(2, '0')}` && hasValidPrayerTimes(row));
+}
+
 // --- Saat dilimi dönüşümü (Aladhan konum dilimi -> telefon yerel saati) ---
 const _zoneFormatters = new Map();
 
@@ -522,8 +529,6 @@ class PrayerEngine {
     ];
     const trDaysShort = ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'];
     const trDaysFull = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
-    const isCompleteMonth = days => Array.isArray(days) && days.length === daysInMonth &&
-      days.every((day, index) => day?.day === index + 1 && hasValidPrayerTimes(day));
 
     const today = new Date();
     const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
@@ -533,7 +538,7 @@ class PrayerEngine {
     if (cached) {
       try {
         const parsed = JSON.parse(cached);
-        if (parsed && isCompleteMonth(parsed.days)) {
+        if (hasCompletePrayerMonth(parsed?.days, year, month)) {
           // Güncel 'isToday' durumunu yenile
           parsed.days.forEach(d => {
             d.isToday = (d.dateStr === todayStr);
@@ -598,7 +603,7 @@ class PrayerEngine {
             days,
             source: method === 'diyanet' ? 'diyanet-api' : 'api'
           };
-          if (isCompleteMonth(days)) {
+          if (hasCompletePrayerMonth(days, year, month)) {
             try {
               if (typeof localStorage !== "undefined") { localStorage.setItem(cacheKey, JSON.stringify(result)); }
             } catch(e) {}

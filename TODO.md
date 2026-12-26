@@ -17,6 +17,7 @@ Bir madde yapılamazsa `- [!]` ile işaretlenir ve altına nedeni yazılır.
 
 ## Tamamlananlar
 
+- [x] 2026-12-26 — Yapı ve bakım (#16). Alarm planı ayrıldı, kıble ve imsakiye hataları günlük akıştan yalıtıldı, native alarm testleri eklendi. [APK küçültme deneyi](docs/raporlar/alarm-plani-ve-apk-boyutu.md) ölçüldü. Telefonda denenmedi.
 - [x] 2026-12-24 — Kalan denetim maddeleri ve v2.16.0 yayını (#12). Telefonda denenmedi.
 - [x] 2026-12-24 — İkinci denetim düzeltmeleri ve v2.15.0 yayını (#11). Telefonda denenmedi.
 - [x] 2026-12-24 — Depo incelemesi ve vakit, alarm, WebView, yedek, güncelleme, kısa ekran ve CI düzeltmeleri. Bulgular ve açık işler: [depo incelemesi](docs/raporlar/depo-incelemesi-2026-12-24.md). Telefonda denenmedi.

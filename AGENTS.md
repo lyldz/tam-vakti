@@ -12,7 +12,7 @@ Reklamsız, sade, çevrimdışı çalışan Android namaz vakti uygulaması. Lac
 ## Mimari
 WebView içinde web arayüzü + Kotlin native katman.
 
-- **Web (`www/`):** `index.html`, `js/app.js` (ana mantık, ayarlar, sihirbaz, alarm olayı üretimi `syncNativeSchedule`), `js/prayer-engine.js` (çevrimdışı astronomi motoru; çevrimiçi Aladhan), `js/compass.js` (kıble), `js/cities.js` (il/ilçe; koordinat kaynağı `docs/KOORDINAT-KAYNAGI.md`), `js/location-fix.js` (eski yanlış koordinat göçü), `css/`, `lib/`, `assets/`.
+- **Web (`www/`):** `index.html`, `js/app.js` (ana mantık, ayarlar, sihirbaz, alarm verisi ve köprü eşitlemesi), `js/alarm-plan.js` (saf alarm planı üretimi), `js/prayer-engine.js` (çevrimdışı astronomi motoru; çevrimiçi Aladhan), `js/compass.js` (kıble), `js/cities.js` (il/ilçe; koordinat kaynağı `docs/KOORDINAT-KAYNAGI.md`), `js/location-fix.js` (eski yanlış koordinat göçü), `css/`, `lib/`, `assets/`.
 - **Native (`android/app/src/main/java/com/tamvakti/app/`):**
   - `MainActivity.kt`: WebView + JS köprüsü `AndroidBridge`, sensörler, izin yönlendirmeleri
   - `Scheduler.kt`, `AlarmReceiver.kt`, `BootReceiver.kt`: alarmlar. 7–30 günlük ufuk; aynı zamandaki olaylar tek alarmda teslim edilir, en yakın 120 alarm kurulur ve 30 kaldığında pencere yenilenir.
@@ -21,6 +21,7 @@ WebView içinde web arayüzü + Kotlin native katman.
   - `Widgets.kt`: 7 widget'ın ortak kodu; `PrayerWidget.kt` eski sınıf, yerleşik widget'lar bozulmasın diye kalıyor
   - `Store.kt`, `Silencer.kt`: kalıcı veri, Rahatsız Etmeyin
   - `PlanTime.kt`: saatle ilgili saf kurallar (dilime göre yazım, gecikmiş uyarı); testi `android/app/src/test/`
+  - `AlarmPlan.kt`: alarm gruplama, pencere ve teslim kuralları. CI'daki JUnit testleri bu kuralları ve `Silencer` süre kurallarını kapsar.
 - **Dağıtım flavor'ları:** `github` (APK, uygulama içi kendini güncelleme var) / `play` (AAB, `IS_PLAY=true`, kendini güncelleme yok).
 - **`www/` eşitleme:** `www/` değişince `cp -r www/. android/app/src/main/assets/www/`; silinen dosyayı iki yerden de sil. Sonra `diff -rq www android/app/src/main/assets/www` ve `node --check` ile JS'i denetle.
 - **Tailwind CSS önceden derlenir:** sınıf ekleyip değiştirince `npm --prefix tools run css` (çıktı `www/css/tailwind.css`, elle düzenlenmez; bayatsa test kırılır).
@@ -66,7 +67,8 @@ Katı SemVer `MAJOR.MINOR.PATCH`. **Sürüm numarasını kullanıcıya sorma; de
 - `main`: **v2.16.0 Tulû** (`versionCode`: 25300, yayın commit'i `8082fb8`).
 - Son GitHub Release: [v2.16.0 Tulû](https://github.com/lyldz/tam-vakti/releases/tag/v2.16.0). İmzalı APK'nın sertifikası v2.15.0 ile aynı. Telefonda denenmedi (özellikle açılış, yakınlaştırma, tam ekran bilgi satırı; v2.15.0'dan da otomatik titreşim ve widget).
 - [PR #12](https://github.com/lyldz/tam-vakti/pull/12) birleşti: yarın/dün vakit kaynağı, güneş yayı, yöntem sınırı, erişilebilirlik, CI SHA sabitleme, önceden derlenen CSS, saat dilimi (telefon saatine çevrilir).
-- Açık kalanlar (sürüme alınmadı): CSP'de `unsafe-inline`; Android testleri yalnız saf saat kurallarını kapsar (`PlanTime`); alarm planı en çok 30 gün sürer (uygulama açılmazsa biter, iki gün önce uyarır).
+- Açık kalanlar (sürüme alınmadı): CSP'de `unsafe-inline`; alarm planı en çok 30 gün sürer (uygulama açılmazsa biter, iki gün önce uyarır).
+- Yapı ve bakım PR'ı [#16](https://github.com/lyldz/tam-vakti/pull/16). R8 ve kaynak küçültme ölçüldü, etkinleştirme kararı için cihaz doğrulaması bekleniyor. [Ölçüm ve test raporu](docs/raporlar/alarm-plani-ve-apk-boyutu.md).
 - Vakit/alarm tutarlılığı (sürüme alınmadı, telefonda denenmedi): şehir ile telefon dilimi ayrışınca doğru gün/an, saat dilimi değişince native saat yazıları, gecikmiş uyarıların atlanması, internet gelince tazeleme.
 - BEKLEMEDE, kullanıcıya HATIRLAT: arka plan konum takibi (opsiyonel anahtar, yalnızca github flavor). Rapor: `docs/ARKA-PLAN-KONUM-RAPORU.md`. Kullanıcı karar verince yapılır.
 - Sırada (`TODO.md`): Ramazan modu (beklemede, "erken" denildi); gerçek kısa tekbir klibi (`[!]`, lisans); Google Play hazırlığı (ertelendi, `store/PLAY_STORE.md`).

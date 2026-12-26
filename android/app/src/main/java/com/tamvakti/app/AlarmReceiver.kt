@@ -13,17 +13,8 @@ class AlarmReceiver : BroadcastReceiver() {
         val batch = intent.getStringExtra("events")
         if (batch != null) {
             val app = context.applicationContext
-            val events = JSONArray(batch)
-            var silentUntil = 0L
-            var hasVakit = false
-            for (i in 0 until events.length()) {
-                val event = events.optJSONObject(i) ?: continue
-                if (PlanTime.isStale(event.optString("type"), event.optLong("t"), System.currentTimeMillis())) continue
-                if (event.optString("type") == "silent_start") {
-                    silentUntil = event.optLong("until")
-                    continue
-                }
-                if (event.optString("type") == "vakit") hasVakit = true
+            val delivery = AlarmPlan.delivery(JSONArray(batch), System.currentTimeMillis())
+            for (event in delivery.events) {
                 handle(
                     app, event.optString("type"), event.optString("title"), event.optString("body"),
                     event.optString("mode"), 0, event.optString("name"), event.optString("time"),
@@ -32,10 +23,11 @@ class AlarmReceiver : BroadcastReceiver() {
             }
             refresh(app)
             Scheduler.rescheduleIfNeeded(app)
+            val silentUntil = delivery.silentUntil
             if (silentUntil > 0L) {
                 // Aynı alarmda teslim: ikinci bir alarm uyku modunda gecikebiliyor.
                 // Vakit sesi başlayabilsin diye titreşime kısa bir süre sonra geçilir.
-                if (hasVakit) {
+                if (delivery.delaySilencing) {
                     val pending = goAsync()
                     Handler(Looper.getMainLooper()).postDelayed({
                         try { Silencer.start(app, silentUntil) } finally { pending.finish() }

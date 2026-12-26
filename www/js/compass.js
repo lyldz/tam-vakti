@@ -210,8 +210,12 @@ class QiblaCompass {
     this._pausedByVisibility = false;
     let label = null;
     if (window.AndroidBridge && window.AndroidBridge.startCompass) {
-      window.AndroidBridge.startCompass(this.userLat, this.userLon);
-      label = "Donanım sensörü";
+      try {
+        window.AndroidBridge.startCompass(this.userLat, this.userLon);
+        label = "Donanım sensörü";
+      } catch (error) {
+        console.warn("Kıble sensörü başlatılamadı:", error);
+      }
     } else if (window.DeviceOrientationEvent) {
       this._bindWebOrientation();
       label = "Web sensörü";
@@ -236,7 +240,11 @@ class QiblaCompass {
       this._raf = 0;
     }
     if (window.AndroidBridge && window.AndroidBridge.stopCompass) {
-      window.AndroidBridge.stopCompass();
+      try {
+        window.AndroidBridge.stopCompass();
+      } catch (error) {
+        console.warn("Kıble sensörü durdurulamadı:", error);
+      }
     }
     if (this._webHandler) {
       window.removeEventListener("deviceorientationabsolute", this._webHandler, true);
@@ -369,8 +377,15 @@ class QiblaCompass {
     const dt = this._lastFrame ? Math.min(now - this._lastFrame, 100) : 16;
     this._lastFrame = now;
 
-    if (this.phase === "calib") this._tickCalib(now);
-    else this._tickCompass(now, dt);
+    try {
+      if (this.phase === "calib") this._tickCalib(now);
+      else this._tickCompass(now, dt);
+    } catch (error) {
+      this.stopCompass();
+      this._setBadge("Pusula kullanılamıyor", "low");
+      console.warn("Kıble pusulası çizilemedi:", error);
+      return;
+    }
 
     this._raf = requestAnimationFrame(this._tick);
   }

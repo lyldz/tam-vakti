@@ -6,6 +6,7 @@ Bu klasör, `Tam Vakti Uygulama Raporu` sohbetinde (21–24 Kasım 2026) üretil
 
 | Rapor | Konu |
 |---|---|
+| [alarm-plani-ve-apk-boyutu.md](./alarm-plani-ve-apk-boyutu.md) | Alarm planı, hata sınırları, native testler ve küçültme ölçümü |
 | [depo-incelemesi-2026-12-24.md](./depo-incelemesi-2026-12-24.md) | Çalışma akışı, güvenlik, alarmlar, veri tutarlılığı ve doğrulama |
 | [tam-vakti-rapor.md](./tam-vakti-rapor.md) | `v2.12.0` genel teknik inceleme, güvenilirlik, pil ve hijyen bulguları |
 | [odak-modu-tasarim-raporu.md](./odak-modu-tasarim-raporu.md) | Sade / Odak ↔ Detay ana ekran modu tasarım taslağı |
