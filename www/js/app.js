@@ -488,7 +488,7 @@ class TamVaktiApp {
   }
 
   updateMiladiDate() {
-    const now = new Date();
+    const now = this.prayerDay(new Date()); // seçili yerin günü
     const months = [
       "Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran",
       "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"
@@ -547,7 +547,13 @@ class TamVaktiApp {
     const W = 340, PAD = 16, Y0 = 150, K = 1.9;
     const { lat, lon } = this.currentLocation;
     const now = new Date();
-    const dayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const day = this.prayerDay(now);
+    const dayStart = this.dayStart(now);
+    // Vaktin, yerin günü içindeki dakikası (0-1440); gün dışına taşan uçta kalır.
+    const arcMin = (key) => {
+      const t = this.prayerDate(key, this.currentTimes[key], day);
+      return t ? Math.max(0, Math.min(1440, (t.getTime() - dayStart.getTime()) / 60000)) : null;
+    };
     const xOf = (min) => PAD + (min / 1440) * (W - 2 * PAD);
     const altAt = (min) => {
       const d = new Date(dayStart.getTime() + min * 60000);
@@ -555,10 +561,10 @@ class TamVaktiApp {
     };
     // Ufkun üstü tam ölçek, altı sıkıştırılmış (eğri kırpılmadan sığsın)
     const yOf = (alt) => alt >= 0 ? Y0 - Math.min(alt, 80) * K : Y0 - Math.max(alt, -75) * 0.7;
-    const nowMin = now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
+    const nowMin = Math.max(0, Math.min(1440, (now.getTime() - dayStart.getTime()) / 60000));
 
     // Eğri: 10 dakikalık adımlar gün+konum başına bir kez hesaplanır, dakikada yalnızca geçen yay ve güneş güncellenir
-    const cacheKey = `${dayStart.getFullYear()}-${dayStart.getMonth()}-${dayStart.getDate()}_${lat.toFixed(3)}_${lon.toFixed(3)}`;
+    const cacheKey = `${dayStart.getTime()}_${lat.toFixed(3)}_${lon.toFixed(3)}`;
     if (!this._solarBaseCache || this._solarBaseCache.key !== cacheKey) {
       let dBaseCalc = "";
       let maxAltCalc = 10;
@@ -639,10 +645,9 @@ class TamVaktiApp {
     keys.forEach((k, idx) => {
       const str = this.currentTimes[k];
       if (!/^\d{1,2}:\d{2}$/.test(str || "")) return;
-      const [h, mi] = str.split(":").map(Number);
       // Gece yarısını aşan yatsı (00:11 gibi) gün sonuna (24:00) çizilir; etiketi sağa taşmasın.
-      const lateYatsi = k === "yatsi" && h < 12;
-      const min = lateYatsi ? 1440 : h * 60 + mi;
+      const min = arcMin(k);
+      const lateYatsi = k === "yatsi" && min >= 1440;
       const x = xOf(min), y = yOf(altAt(min));
       const past = idx < curIdx, active = idx === curIdx;
       const fill = active ? "#38bdf8" : past ? "#fb923c" : "#475569";
@@ -686,9 +691,8 @@ class TamVaktiApp {
           <circle r="${(parseFloat(coreR) + 2.4).toFixed(1)}" fill="none" stroke="#fde047" stroke-opacity="${(0.25 + 0.35 * dayGlow).toFixed(2)}" stroke-width="1.2"/>
         </g>`;
     } else {
-      const toMin = (s, fb) => /^\d{1,2}:\d{2}$/.test(s || "") ? s.split(":").map(Number).reduce((h, m) => h * 60 + m) : fb;
-      const aksamMin = toMin(this.currentTimes.aksam, 18 * 60);
-      const gunesMin = toMin(this.currentTimes.gunes, 7 * 60);
+      const aksamMin = arcMin("aksam") ?? 18 * 60;
+      const gunesMin = arcMin("gunes") ?? 7 * 60;
       const elapsedNight = nowMin >= aksamMin ? (nowMin - aksamMin) : (1440 - aksamMin + nowMin);
       const totalNight = Math.max(60, (1440 - aksamMin) + gunesMin);
       const nightProgress = Math.max(0, Math.min(1, elapsedNight / totalNight));
@@ -1106,13 +1110,27 @@ class TamVaktiApp {
   // Vakitlerin ait olduğu gün. Telefon dilimi seçili yerin boylamıyla uyuşuyorsa telefon günüdür;
   // belirgin biçimde ayrışıyorsa (ör. telefon New York'ta, şehir İstanbul) o yerin günü alınır.
   prayerDay(now) {
-    const lon = this.currentLocation && this.currentLocation.lon;
-    const solar = Number(lon) / 15;
-    if (lon != null && Number.isFinite(solar) && Math.abs(-now.getTimezoneOffset() / 60 - solar) > 3.5) {
+    const solar = this.solarOffsetHours(now);
+    if (solar !== null) {
       const d = new Date(now.getTime() + solar * 3600000);
       return new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
     }
     return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  }
+
+  // Yalnızca ayrışma varsa seçili yerin boylama göre saat farkı; uyuşuyorsa null.
+  solarOffsetHours(now) {
+    const lon = this.currentLocation && this.currentLocation.lon;
+    const solar = Number(lon) / 15;
+    if (lon == null || !Number.isFinite(solar)) return null;
+    return Math.abs(-now.getTimezoneOffset() / 60 - solar) > 3.5 ? solar : null;
+  }
+
+  // Seçili yerin gününün başladığı an (güneş yayının sol ucu).
+  dayStart(now) {
+    const d = this.prayerDay(now);
+    const solar = this.solarOffsetHours(now);
+    return solar === null ? d : new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - solar * 3600000);
   }
 
   dayKey(now) {
@@ -1434,7 +1452,7 @@ class TamVaktiApp {
     const modal = document.getElementById("monthlyModal");
     if (!modal) return;
 
-    const now = new Date();
+    const now = this.prayerDay(new Date());
     if (!this.monthlyYear || !this.monthlyMonth) {
       this.monthlyYear = now.getFullYear();
       this.monthlyMonth = now.getMonth() + 1;
@@ -1476,7 +1494,7 @@ class TamVaktiApp {
       todayRow.scrollIntoView({ behavior: 'smooth', block: 'center' });
       this.showToast("Bugünkü vakitler gösteriliyor");
     } else {
-      const now = new Date();
+      const now = this.prayerDay(new Date());
       this.monthlyYear = now.getFullYear();
       this.monthlyMonth = now.getMonth() + 1;
       this.loadMonthlyData(true);
@@ -1545,9 +1563,13 @@ class TamVaktiApp {
         return `${p[0]} ${p[1].slice(0, 4)}${p[1].length > 4 ? "." : ""}`;
       };
 
+      // "Bugün" seçili yerin günüdür (motor telefon gününü işaretler).
+      const today = this.prayerDay(new Date());
+      const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+
       tableBody.innerHTML = data.days.map(d0 => {
         const shifted = this.applyOffset(d0);
-        const d = shifted === d0 ? d0 : { ...d0, ...shifted };
+        const d = { ...d0, ...shifted, isToday: d0.dateStr ? d0.dateStr === todayStr : d0.isToday };
         const rowClass = d.isToday ? 'monthly-row-today' : (d.isFriday ? 'monthly-row-friday' : '');
         const rowId = d.isToday ? 'id="monthlyRow-today"' : '';
         const todayBadge = d.isToday ? '<span class="monthly-today-badge">Bugün</span>' : '';

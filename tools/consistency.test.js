@@ -183,3 +183,48 @@ test('30 günlük plan: her şey açıkken kırpılmaz ve ufkun sonuna kadar sü
   near(last.t, utc('2027-11-03T20:00:00+03:00'), 180, 'son vakit 30. günde');
   assert.equal(new Set(plan.prayers.map(p => p.day)).size, 31, 'dün + 30 gün');
 });
+
+// Telefon New York'ta 15 Temmuz 22:00, İstanbul'da 16 Temmuz (Cuma) 05:00.
+function mismatch(now = '2027-07-16T02:00:00Z') {
+  const s = setup({ tz: 'America/New_York', now });
+  delete s.app.updateMiladiDate;
+  delete s.app.updateSolarTransitCurve;
+  Object.assign(s.app, { showHijriDate: true, showSolarArc: true, isAlertOn: () => true });
+  return s;
+}
+
+test('gün sınırı: üstteki tarih ve Cuma şehrin gününe göre', async () => {
+  const s = mismatch();
+  await s.app.updatePrayers();
+  assert.equal(s.els.miladiDateMain.textContent, 'Cuma, 16 Temmuz');
+  assert.equal(s.app.isFriday, true);
+});
+
+test('gün sınırı: imsakiyede "Bugün" şehrin günüdür, ay sınırında doğru ay açılır', async () => {
+  const s = mismatch();
+  await s.app.updatePrayers();
+  s.app.monthlyYear = 2027;
+  s.app.monthlyMonth = 7;
+  await s.app.loadMonthlyData(false);
+  const today = s.els.monthlyTableBody.innerHTML.match(/<tr id="monthlyRow-today"[\s\S]*?<\/tr>/g);
+  assert.equal(today.length, 1);
+  assert.match(today[0], />16<\/span>/);
+
+  const edge = mismatch('2027-07-31T23:00:00Z');
+  edge.app.loadMonthlyData = () => {};
+  edge.els.monthlyModal = { classList: { remove() {} } };
+  edge.app.compass = null;
+  edge.app.openMonthlyModal();
+  assert.equal(edge.app.monthlyMonth, 8);
+});
+
+test('gün sınırı: güneş yayı şehrin gününe göre çizilir', async () => {
+  const s = mismatch();
+  await s.app.updatePrayers();
+  const x = Object.fromEntries([...s.els.solarArcNodes.innerHTML.matchAll(/data-prayer-key="(\w+)"[\s\S]*?<circle cx="([\d.]+)"/g)]
+    .map(m => [m[1], Number(m[2])]));
+  for (let i = 1; i < KEYS.length; i++) assert.ok(x[KEYS[i]] > x[KEYS[i - 1]], `sıra: ${JSON.stringify(x)}`);
+  near(x.ogle * 60000, 170 * 60000, 12, 'öğle yayın ortasında');
+  const sun = Number(s.els.solarArcSun.innerHTML.match(/translate\(([\d.]+)/)[1]);
+  assert.ok(sun > x.imsak && sun < x.gunes, `güneş imsak ile güneş arasında: ${sun} ${JSON.stringify(x)}`);
+});
