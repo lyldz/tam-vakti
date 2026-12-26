@@ -66,8 +66,7 @@ Katı SemVer `MAJOR.MINOR.PATCH`. **Sürüm numarasını kullanıcıya sorma; de
 - Güvenlik: WebView dosya erişimi kapalı, dış bağlantılar tarayıcıda açılır, APK indirme yalnızca GitHub'dan (`docs/GUVENLIK.md`).
 
 ## Durum (güncel: 2026-12-26)
-- Son GitHub Release: [v2.16.0 Tulû](https://github.com/lyldz/tam-vakti/releases/tag/v2.16.0) (`versionCode`: 25300, yayın commit'i `8082fb8`). Telefonda denenmedi (özellikle açılış, yakınlaştırma, tam ekran bilgi satırı; v2.15.0'dan da otomatik titreşim ve widget).
-- `main`'de olup sürüme alınmayanlar (telefonda denenmedi): il/ilçe koordinat düzeltmesi ve göçü (#13); vakit/alarm tutarlılığı, saat dilimi, gecikmiş uyarılar, internet gelince tazeleme (#14); kontrast, dokunma alanı, ARIA (#15); alarm planı ayrımı ve hata sınırları (#16); tasarım tokenları (#17).
+- Son GitHub Release: [v2.17.0 İşrak](https://github.com/lyldz/tam-vakti/releases/tag/v2.17.0) (`versionCode`: 25400, yayın commit'i `1bc6e1f`). Telefonda denenmedi (koordinat göçü, saat dilimi/alarm tutarlılığı, erişilebilirlik, yedek, Geri al, önizleme, yazı boyutu/hareket azaltma/AMOLED, alt çubuk).
 - Cihaz testi listesi (performans başlangıç ölçümü dahil): `docs/CIHAZ-TESTI.md`.
 - R8 ve kaynak küçültme ölçüldü, kapalı; etkinleştirmek için cihaz doğrulaması gerekiyor. [Ölçüm ve test raporu](docs/raporlar/alarm-plani-ve-apk-boyutu.md).
 - Açık kalanlar: CSP'de `unsafe-inline`; alarm planı en çok 30 gün sürer (uygulama açılmazsa biter, iki gün önce uyarır).
