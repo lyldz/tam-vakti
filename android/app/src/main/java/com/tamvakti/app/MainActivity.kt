@@ -427,7 +427,6 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
             if (registered) {
                 window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
             }
-            android.util.Log.d("TamVaktiCompass", "Started compass: ok=$registered, rv=${rotationSensor != null}, acc=${accelerometer != null}, mag=${magnetometer != null}")
         }
     }
 
@@ -453,7 +452,6 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         if (!isCompassListening) return
         isCompassListening = false
         resetCompassState()
-        android.util.Log.d("TamVaktiCompass", "Stopped compass listening")
     }
 
     override fun onPause() {
