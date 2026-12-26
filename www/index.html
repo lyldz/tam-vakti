@@ -182,16 +182,15 @@
           <div class="relative w-full h-3.5 rounded-full bg-slate-800/80 overflow-hidden flex p-[1px] border border-slate-700/50">
             <div id="horizonMorningKerahatZone" class="hidden absolute left-0 top-0 bottom-0 kerahat-stripes border-r border-amber-400/60 rounded-l-full pointer-events-none z-10"><div class="absolute inset-0 bg-amber-500/20"></div></div>
             <!-- Passed Time Segment -->
-            <div id="horizonPassedSegment" class="h-full w-full bg-sky-400 rounded-l-full relative origin-left transition-transform duration-200" style="transform: scaleX(0.63);">
-              <!-- Indicator head -->
-              <div class="absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/2 w-2.5 h-2.5 rounded-full bg-white border border-sky-400 z-20"></div>
-            </div>
+            <div id="horizonPassedSegment" class="h-full w-full bg-sky-400 rounded-l-full relative origin-left transition-transform duration-200" style="transform: scaleX(0.63);"></div>
             <!-- Safe Window Unelapsed (Muted track) -->
             <div class="h-full flex-1 bg-transparent"></div>
             <!-- Kerahat Danger Window Segment (Diagonal stripes) -->
             <div id="horizonKerahatZone" class="absolute right-0 top-0 bottom-0 h-full kerahat-stripes border-l border-amber-400/60 rounded-r-full z-20" style="width: 29%;" title="Kerahat Vakti: Mekruh Zaman">
               <div class="absolute inset-0 bg-amber-500/15"></div>
             </div>
+            <!-- Indicator head: scaled segment dışında, GPU dostu translateX ile konumlanır -->
+            <div id="horizonPassedHead" class="absolute top-1/2 left-0 w-2.5 h-2.5 rounded-full bg-white border border-sky-400 z-20 pointer-events-none" style="transform: translateX(0px) translateY(-50%);" aria-hidden="true"></div>
           </div>
 
           <!-- Footer Row Metrics -->

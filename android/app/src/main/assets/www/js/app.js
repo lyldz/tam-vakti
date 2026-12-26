@@ -1481,7 +1481,20 @@ class TamVaktiApp {
 
     const setText = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
     const hPassed = document.getElementById("horizonPassedSegment");
+    const hHead = document.getElementById("horizonPassedHead");
+    // Ölçüleri yazmadan önce oku (tek okuma, ardından yalnız transform): layout thrashing yok.
+    const passedW = hPassed ? hPassed.offsetWidth : 0;
+    const headW = hHead ? hHead.offsetWidth : 0;
+    const passedLeft = hPassed ? hPassed.offsetLeft : 0;
     if (hPassed) hPassed.style.transform = progressTransform;
+    if (hHead) {
+      if (passedW > 0 && headW > 0) {
+        const headX = passedLeft + progressRatio * passedW - headW / 2;
+        hHead.style.transform = `translateX(${headX.toFixed(2)}px) translateY(-50%)`;
+      } else {
+        hHead.style.transform = `translateX(${(progressRatio * 100).toFixed(2)}%) translateY(-50%)`;
+      }
+    }
     setText("horizonStartName", current.name);
     setText("horizonStartTime", current.startTimeStr || this.currentTimes[current.key] || "--:--");
     setText("horizonEndName", current.nextName);
