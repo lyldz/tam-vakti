@@ -26,6 +26,7 @@ android/keystore.properties
 *.log
 local.properties
 .gemini/
+.tear-failures/
 
 # Gizli bilgiler (ek güvenlik)
 *.p12
