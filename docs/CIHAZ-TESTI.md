@@ -61,6 +61,9 @@ Güncellemeden önce şunları not edin: seçili ilçe, hesaplama yöntemi, aç�
 - [ ] Birkaç farklı hatırlatma tonu seçin, her birini test edin. → Her biri kendi sesiyle çalar.
 - [ ] "Sessiz" seçin. → Bildirim yazı olarak gelir, ses çıkmaz.
 - [ ] Sabit bildirimi açın, uygulamayı son uygulamalardan silin, bir vakit geçmesini bekleyin. → Sayaç sıradaki vakte geçer. Kapatınca bildirim kaybolur.
+- [ ] **(yeni, Android 16 / HyperOS)** Sabit bildirim açıkken ana ekrana dönün. → Durum çubuğunda canlı ada/hap geri sayar; bildirimde geçen vakitten sıradakine ilerleme çubuğu var (dolu görünmüyor).
+- [ ] **(yeni, Android 16 / HyperOS)** Ayarlar › Bildirimler › Tam Vakti. → Canlı bildirim seçeneği listelenir ve açıktır. Kapatıp bir vakit bekleyin: bildirim panelde kalır, hap kaybolur.
+- [ ] **(yeni, Android 16 / HyperOS)** Uygulamayı açmadan bir vakit girmesini bekleyin. → Hap yeni vakte geri saymaya başlar, eksiye ya da ileri saymaya geçmez.
 - [ ] Test ve sorun giderme › **Tam ekranı dene**: telefon kilitliyken ve açıkken. → İki durumda da tam ekran açılır, o vakte ait kısa bilgi görünür, süresi dolunca kapanır.
 - [ ] "Namazda sessize al" açık, süre 10 dk. Bir vakti bekleyin. → Telefon titreşime geçer, 10 dakika sonra eski haline döner.
 - [ ] Aynı denemeyi süre bitmeden telefonu yeniden başlatarak yapın. → Süre dolunca (ya da uygulamayı açınca) eski haline döner; titreşimde takılı kalmaz.

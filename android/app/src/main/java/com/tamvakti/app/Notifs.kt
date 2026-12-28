@@ -244,6 +244,17 @@ object Notifs {
         createChannels(ctx)
         val now = System.currentTimeMillis()
         val prev = Store.prevPrayer(ctx)
+        val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        // Android 16+: canlı bildirim (HyperOS adası). Üretilemezse aşağıdaki özel görünüme düşülür.
+        if (Build.VERSION.SDK_INT >= 36 && prev != null && targetMillis > now && targetMillis > prev.millis) {
+            try {
+                nm.notify(ID_ONGOING, LiveUpdate.build(ctx, city, prev, nextName, nextTime, targetMillis, now))
+                scheduleTick(ctx, targetMillis)
+                return
+            } catch (e: Exception) {
+                android.util.Log.w("TamVakti", "Canlı bildirim üretilemedi", e)
+            }
+        }
         val rv = RemoteViews(ctx.packageName, R.layout.notif_ongoing)
         val compactRv = RemoteViews(ctx.packageName, R.layout.notif_ongoing_compact)
         rv.setTextViewText(R.id.nv_next, "$nextName $nextTime")
@@ -288,7 +299,6 @@ object Notifs {
             .setOnlyAlertOnce(true)
             .setContentIntent(openAppIntent(ctx))
             .setPriority(NotificationCompat.PRIORITY_LOW)
-        val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         nm.notify(ID_ONGOING, builder.build())
         scheduleTick(ctx, targetMillis)
     }

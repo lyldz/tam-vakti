@@ -10,6 +10,8 @@
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Android 16 canlı bildirim (HyperOS adası): sabit vakit bildirimi durum çubuğunda canlı görünür -->
+    <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS" />
 
     <!-- Vakit alarmları, sessize alma ve yeniden başlatma sonrası kurulum -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
