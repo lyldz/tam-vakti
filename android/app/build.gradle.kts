@@ -14,9 +14,9 @@ android {
         minSdk = 24
         targetSdk = 36
         
-        // Sürüm Yapılandırması: v2.18.1 "Dahve"
-        versionCode = 25600
-        versionName = "2.18.1"
+        // Sürüm Yapılandırması: v2.18.2 "Dahve"
+        versionCode = 25700
+        versionName = "2.18.2"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
