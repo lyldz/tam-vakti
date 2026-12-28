@@ -3,13 +3,14 @@
   "private": true,
   "description": "Tam Vakti test ve mağaza görseli araçları (uygulamaya dahil değil)",
   "scripts": {
-    "test": "node --test settings.test.js settings-tam.test.js engine.test.js location.test.js brand.test.js audit.test.js consistency.test.js alarm-plan.test.js css.test.js backup.test.js undo-preview.test.js personalization.test.js upgrade-v2.test.js",
+    "test": "node --test settings.test.js settings-tam.test.js engine.test.js prayer-engine.pbt.test.js location.test.js brand.test.js audit.test.js consistency.test.js alarm-plan.test.js alarm-plan.pbt.test.js css.test.js backup.test.js undo-preview.test.js personalization.test.js upgrade-v2.test.js",
     "smoke": "node smoke.js",
     "fit": "node fit.js",
     "store": "node store/make.js",
     "css": "tailwindcss -c tailwind.config.js -i tailwind.input.css -o ../www/css/tailwind.css"
   },
   "devDependencies": {
+    "@anomaly/tear": "^0.4.0",
     "playwright-core": "^1.52.0",
     "tailwindcss": "^3.4.17"
   }
