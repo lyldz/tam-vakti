@@ -73,7 +73,8 @@
     if (typeof v === 'boolean' || v === null || v === undefined || v === '') return fallback;
     const n = Number(v);
     if (!Number.isFinite(n)) return fallback;
-    return Math.min(max, Math.max(min, Math.round(n)));
+    const clamped = Math.min(max, Math.max(min, Math.round(n)));
+    return clamped === 0 ? 0 : clamped;
   }
 
   function boolVal(v, fallback) {

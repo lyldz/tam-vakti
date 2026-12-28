@@ -44,12 +44,11 @@ function toMin(hhmm) {
 
 const offlineSpecGen = gen.record({
   method: gen.constantFrom(...METHOD_KEYS),
-  // Note: Polar-circle latitudes (|lat| >= 66.5, e.g. lat=68 on 2026-01-01) hit a real
-  // ordering bug in _solarHours (imsak > gunes and aksam > yatsi during polar night, plus
-  // ogle >= ikindi at lat=66.5..67 winter solstice). Keep baseline scoped to [-65..66] until fixed.
+  // Kutuplar dahil: |lat| >= 66.5 (Arctic/Antarctic) kış dönencesi ve kutup gecesi/gündüzü
+  // sıralama düzeltmeleri bu aralıkta doğrulanır.
   lat: gen.oneOf(
-    gen.constantFrom(-65, -55, -34, 0, 21, 41, 49, 59, 64, 65, 66),
-    gen.int({ min: -60, max: 66 }),
+    gen.constantFrom(-75, -68, -67, -66.5, -66, -65, -55, -34, 0, 21, 41, 49, 59, 64, 65, 66, 66.5, 67, 68, 75),
+    gen.int({ min: -75, max: 75 }),
   ),
   lon: gen.oneOf(
     gen.constantFrom(-180, -74, 0, 18, 29, 40, 104, 151, 180),
@@ -72,7 +71,7 @@ propTest(
     const solarTz = Math.round(spec.lon / 15);
     const tz = Math.max(-12, Math.min(14, solarTz + spec.tzDelta));
 
-    cx.collect(Math.abs(spec.lat) >= 49 ? 'high-latitude' : 'standard-latitude');
+    cx.collect(Math.abs(spec.lat) >= 66.5 ? 'polar-latitude' : Math.abs(spec.lat) >= 49 ? 'high-latitude' : 'standard-latitude');
     cx.collect(`method:${spec.method}`);
 
     const times = engine.calculateTimesOffline(date, spec.lat, spec.lon, tz);

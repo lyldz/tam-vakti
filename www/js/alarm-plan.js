@@ -140,7 +140,7 @@ function evaluateScheduleHealth(scheduleInfo, permState, nowMs) {
       action: "open_notifications", actionType: "open_notifications", actionLabel: "İzni aç"
     };
   }
-  const exactOff = perm.exact === false || (perm.exact === undefined && info.exact === false);
+  const exactOff = perm.exact === false || (perm.exact == null && info.exact === false);
   if (exactOff) {
     return {
       code: "exact_off", reason: "exact_off", type: "exact_off",

@@ -2154,6 +2154,8 @@ class TamVaktiApp {
 
     if (!auto) this.setAutoLocation(false); // listeden elle seçim otomatik takibi kapatır
     this.saveLocation({ name, lat, lon });
+    // Konum değişince eski aya ait bekleyen imsakiye yanıtları (modal kapalı olsa bile) geçersiz olsun.
+    this._monthlySeq = (this._monthlySeq || 0) + 1;
     this.closeLocationModal();
 
     const onboardingModal = document.getElementById("onboardingModal");
@@ -2190,6 +2192,7 @@ class TamVaktiApp {
         () => {
           this.setAutoLocation(prevAutoLocation, true);
           this.currentLocation = { ...prevLoc };
+          this._monthlySeq = (this._monthlySeq || 0) + 1;
           try {
             localStorage.setItem("tamvakti_active_location", JSON.stringify(prevLoc));
             if (prevRecentRaw === null) localStorage.removeItem("tamvakti_recent_locations");
@@ -2336,6 +2339,7 @@ class TamVaktiApp {
       const km = (la, lo) => Math.hypot((lat - la) * 111.2, (lon - lo) * 111.2 * Math.cos(lat * Math.PI / 180));
       if (cur && !cur.isPlaceholder && km(n.lat, n.lon) > km(cur.lat, cur.lon) - this.autoLocationHysteresisKm) return;
       this.saveLocation({ name, lat: n.lat, lon: n.lon });
+      this._monthlySeq = (this._monthlySeq || 0) + 1;
       this.updatePrayers();
       this.showGpsBanner(name, "KONUM GÜNCELLENDİ");
     }, () => {}, { enableHighAccuracy: false, timeout: 10000, maximumAge: 600000 });
@@ -2365,6 +2369,11 @@ class TamVaktiApp {
           if (lbl) lbl.textContent = idleTxt;
         },
         (err) => {
+          // Beklerken elle başka şehir seçildiyse geç gelen hata eski Undo toast'ını ezmesin.
+          if (this.currentLocation !== locationAtRequest) {
+            if (lbl) lbl.textContent = idleTxt;
+            return;
+          }
           this.showToast("GPS konumu alınamadı. Lütfen listeden şehir seçiniz.", "⚠️");
           if (lbl) lbl.textContent = idleTxt;
         },
