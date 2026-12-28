@@ -331,6 +331,43 @@ test('imsakiye hatasında Tekrar dene, konum araması boşken Aramayı temizle a
   assert.match(status, /app\.checkForUpdates\(false\)/);
 });
 
+test('selectLocation gizli imsakiyeye gecikmiş ay yanıtının yazmasını engeller', async () => {
+  const s = await createAppHarness();
+  const { app } = s;
+  // Yalnızca konum değişiminin sekansı geçersiz kılması test edilir; UI yan etkileri sadeleştirilir.
+  app.updatePrayers = async () => {};
+  app.applyHomeMode = () => {};
+  app.updateSettingsLabels = () => {};
+  app.setAutoLocation = () => {};
+  app.showUndoToast = () => {};
+  app.showToast = () => {};
+
+  const oldData = await app.engine.getMonthlyPrayerTimes(2027, 10, 41.0082, 28.9784);
+  assert.ok(Array.isArray(oldData.days) && oldData.days.length === 31);
+
+  let resolveOld;
+  app.engine.getMonthlyPrayerTimes = () => new Promise(resolve => { resolveOld = resolve; });
+  app.monthlyYear = 2027;
+  app.monthlyMonth = 10;
+  const tableBody = s.get('monthlyTableBody');
+  tableBody.innerHTML = 'ONCEKI_GIZLI_TABLO';
+
+  const loadPromise = app.loadMonthlyData(false);
+  assert.equal(typeof resolveOld, 'function', 'loadMonthlyData aylık isteği başlatmalı');
+  const loadingHtml = tableBody.innerHTML;
+  const seqBefore = app._monthlySeq;
+
+  // Modal gizliyken konum değişir: eski aya ait yanıt artık geçersiz olmalı.
+  app.selectLocation('Ankara/Çankaya', 39.9208, 32.8541, false);
+  assert.equal(app._monthlySeq, seqBefore + 1, 'selectLocation _monthlySeq değerini artırmalı');
+
+  resolveOld(oldData);
+  await loadPromise;
+  assert.equal(tableBody.innerHTML, loadingHtml, 'gecikmiş eski ay yanıtı gizli tabloyu ezmemeli');
+  const staleImsak = oldData.days[0].imsak;
+  assert.ok(!tableBody.innerHTML.includes(`>${staleImsak}<`), 'eski ayın vakitleri gizli tabloya yazılmamalı');
+});
+
 test('arayüzdeki emojiler ve animasyon süreleri Paket B tasarım kurallarını karşılar', () => {
   const html = fs.readFileSync(path.join(ROOT, 'www', 'index.html'), 'utf8');
   const css = fs.readFileSync(path.join(ROOT, 'www', 'css', 'style.css'), 'utf8');

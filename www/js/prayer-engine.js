@@ -344,18 +344,44 @@ class PrayerEngine {
     const haIsha = M.ishaMin ? null : this.getHourAngle(lat, declination, -M.isha);
     const haAsr = this.getAsrHourAngle(lat, declination, 1);
 
-    // Yüksek enlemlerde (>48.5°) yazın güneş batış açısı yeterli derinliğe inmezse Açısal Yöntem (Angle-Based) uygulanır
-    const fajrOffset = haFajr !== null ? haFajr : (haSunrise + (M.fajr / 60) * night);
-    const ishaOffset = haIsha !== null ? haIsha : (haSunrise + (M.isha / 60) * night);
-
     // Temkin Payları (Diyanet Standart Temkini)
-    const imsak = solarNoon - fajrOffset + (tk.imsak / 60);
-    const gunes = solarNoon - haSunrise + (tk.gunes / 60);
-    const ogle = solarNoon + (tk.ogle / 60);
-    const ikindi = solarNoon + (haAsr !== null ? haAsr : 3) + (tk.ikindi / 60);
-    const aksam = solarNoon + haSunrise + (tk.aksam / 60);
+    const tkMin = {
+      imsak: (tk.imsak || 0) / 60,
+      gunes: (tk.gunes || 0) / 60,
+      ogle: (tk.ogle || 0) / 60,
+      ikindi: (tk.ikindi || 0) / 60,
+      aksam: (tk.aksam || 0) / 60,
+      yatsi: (tk.yatsi || 0) / 60
+    };
+
+    // Yüksek enlemlerde (>48.5°) yazın güneş batış açısı yeterli derinliğe inmezse Açısal Yöntem (Angle-Based) uygulanır
+    const rawFajrOffset = haFajr !== null ? haFajr : (haSunrise + (M.fajr / 60) * night);
+    const rawIshaOffset = haIsha !== null ? haIsha : (haSunrise + (M.isha / 60) * night);
+    const rawAsrOffset = haAsr !== null ? haAsr : 3;
+
+    // Kutup gecesi/gündüzü ve ufka çok yakın güneşte vakitlerin sırası bozulabilir (ör. imsak > güneş,
+    // yatsı < akşam veya kış dönencesinde öğle >= ikindi). Normal enlemlerdeki değerlere dokunmadan,
+    // yalnızca sıralama daraldığında her komşu vakit arasında en az 2 dakika bırak.
+    const MIN_GAP = 1.01 / 60; // saat (~1 dk, yuvarlamada kesin artış için)
+    let sunSpan = haSunrise;
+    sunSpan = Math.max(sunSpan, MIN_GAP - (tkMin.ogle - tkMin.gunes));
+    sunSpan = Math.max(sunSpan, 2 * MIN_GAP + (tkMin.ogle - tkMin.aksam));
+
+    const fajrOffset = Math.max(rawFajrOffset, sunSpan + MIN_GAP + (tkMin.imsak - tkMin.gunes));
+    const minAsr = MIN_GAP + (tkMin.ogle - tkMin.ikindi);
+    const maxAsr = Math.max(minAsr, sunSpan + (tkMin.aksam - tkMin.ikindi) - MIN_GAP);
+    const asrOffset = Math.min(Math.max(rawAsrOffset, minAsr), maxAsr);
+    const ishaOffset = M.ishaMin
+      ? null
+      : Math.max(rawIshaOffset, sunSpan + MIN_GAP + (tkMin.aksam - tkMin.yatsi));
+
+    const imsak = solarNoon - fajrOffset + tkMin.imsak;
+    const gunes = solarNoon - sunSpan + tkMin.gunes;
+    const ogle = solarNoon + tkMin.ogle;
+    const ikindi = solarNoon + asrOffset + tkMin.ikindi;
+    const aksam = solarNoon + sunSpan + tkMin.aksam;
     // Ümmü'l-Kurâ: yatsı = akşam + 90 dk; diğerleri açıya göre
-    const yatsi = M.ishaMin ? aksam + (M.ishaMin / 60) : solarNoon + ishaOffset + (tk.yatsi / 60);
+    const yatsi = M.ishaMin ? aksam + (M.ishaMin / 60) : solarNoon + ishaOffset + tkMin.yatsi;
 
     return { imsak, gunes, ogle, ikindi, aksam, yatsi };
   }

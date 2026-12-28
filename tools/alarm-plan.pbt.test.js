@@ -1,7 +1,8 @@
+const test = require('node:test');
 const assert = require('node:assert/strict');
 const { gen, property } = require('@anomaly/tear/pbt');
 const { propTest } = require('@anomaly/tear/pbt/node');
-const { buildAlarmPlan, scheduleDayKey } = require('../www/js/alarm-plan.js');
+const { buildAlarmPlan, scheduleDayKey, evaluateScheduleHealth } = require('../www/js/alarm-plan.js');
 
 const MIN = 60000;
 const BASE_YEAR = 2027;
@@ -267,3 +268,157 @@ propTest(
     }
   }),
 );
+
+const DAY_MS = 86400000;
+const BASE_NOW_MS = new Date(2027, 9, 8, 12, 0, 0).getTime();
+
+const healthSpecGen = gen.record({
+  infoMode: gen.constantFrom('object', 'object', 'object', 'object', 'null', 'undefined'),
+  remainingDeltaMs: gen.oneOf(
+    gen.constantFrom(
+      -DAY_MS, 0,
+      3 * DAY_MS - 1, 3 * DAY_MS, 3 * DAY_MS + 1,
+      7 * DAY_MS, null, NaN,
+    ),
+    gen.int({ min: -2 * DAY_MS, max: 10 * DAY_MS }),
+  ),
+  count: gen.constantFrom(undefined, -1, 0, 1, 10, 120, NaN),
+  infoExact: gen.constantFrom(undefined, true, false),
+  permMode: gen.constantFrom('object', 'object', 'object', 'null', 'undefined'),
+  notif: gen.constantFrom(undefined, true, false),
+  chan: gen.constantFrom(undefined, true, false),
+  exact: gen.constantFrom(undefined, null, true, false),
+});
+
+propTest(
+  'evaluateScheduleHealth enforces strict priority order (low_horizon > notif_off > exact_off > null) and 3-day boundary',
+  property(healthSpecGen, (spec, cx) => {
+    const nowMs = BASE_NOW_MS;
+    const lastT = typeof spec.remainingDeltaMs === 'number' && Number.isFinite(spec.remainingDeltaMs)
+      ? nowMs + spec.remainingDeltaMs
+      : spec.remainingDeltaMs;
+
+    const scheduleInfo = spec.infoMode === 'null'
+      ? null
+      : spec.infoMode === 'undefined'
+        ? undefined
+        : { lastT, count: spec.count, exact: spec.infoExact };
+
+    const permState = spec.permMode === 'null'
+      ? null
+      : spec.permMode === 'undefined'
+        ? undefined
+        : { notif: spec.notif, chan: spec.chan, exact: spec.exact };
+
+    const res = evaluateScheduleHealth(scheduleInfo, permState, nowMs);
+
+    const hasHorizon = spec.infoMode === 'object' && typeof lastT === 'number' && Number.isFinite(lastT) && lastT > 0;
+    const remainingDays = hasHorizon ? (lastT - nowMs) / DAY_MS : -Infinity;
+    const zeroCount = spec.infoMode === 'object' && typeof spec.count === 'number' && Number.isFinite(spec.count) && spec.count <= 0;
+    const isLowHorizon = spec.infoMode !== 'object' || zeroCount || !hasHorizon || remainingDays <= 3;
+    const isNotifOff = spec.permMode === 'object' && (spec.notif === false || spec.chan === false);
+    const exactMissing = spec.permMode !== 'object' || spec.exact === undefined || spec.exact === null;
+    const isExactOff = (spec.permMode === 'object' && spec.exact === false) ||
+      (exactMissing && spec.infoMode === 'object' && spec.infoExact === false);
+
+    const expectedCode = isLowHorizon
+      ? 'low_horizon'
+      : isNotifOff
+        ? 'notif_off'
+        : isExactOff
+          ? 'exact_off'
+          : null;
+
+    cx.collect(expectedCode || 'healthy');
+
+    if (expectedCode === null) {
+      assert.equal(res, null, 'healthy schedule with enabled permissions must return null');
+    } else {
+      assert.ok(res && typeof res === 'object', `expected ${expectedCode} object, got ${res}`);
+      assert.equal(res.code, expectedCode, `expected priority code ${expectedCode}, got ${res.code}`);
+      assert.equal(res.reason, res.code);
+      assert.equal(res.type, res.code);
+      assert.equal(res.action, res.actionType);
+      assert.equal(res.message, res.text);
+      assert.equal(res.message, res.summary);
+      assert.ok(typeof res.message === 'string' && res.message.length > 0);
+      assert.ok(typeof res.actionLabel === 'string' && res.actionLabel.length > 0);
+    }
+  }),
+);
+
+const invalidMutationGen = gen.record({
+  kind: gen.constantFrom(
+    'badHorizonLow',
+    'badHorizonHigh',
+    'badHorizonFloat',
+    'missingRow',
+    'extraRow',
+    'wrongDateStr',
+    'wrongDayNum',
+    'badPrayerTime',
+    'invalidStartDate',
+    'nanPrayerDate',
+  ),
+  badTime: gen.constantFrom('', '24:00', '12:60', '5:00', 'ab:cd', null),
+  badRowIdx: gen.int({ min: 0, max: 7 }),
+  badPrayerKey: gen.constantFrom('imsak', 'gunes', 'ogle', 'ikindi', 'aksam', 'yatsi'),
+});
+
+propTest(
+  'buildAlarmPlan rejects invalid horizon, mismatched calendar rows, and malformed timestamps by returning null',
+  property(invalidMutationGen, (mut, cx) => {
+    cx.collect(mut.kind);
+    const inputs = buildInputs({
+      horizonDays: 7,
+      startOffsetDays: 0,
+      nowMin: 600,
+      imsakMin: 300,
+      gapGunes: 80,
+      gapOgle: 360,
+      gapIkindi: 180,
+      gapAksam: 180,
+      midnightYatsi: false,
+      yatsiDelta: 75,
+      useCurrentTimes: false,
+      mode: 'bip',
+      autoSilent: true,
+      silentDurationMin: 30,
+      fridaySilentDurationMin: 60,
+      kerahatAlert: true,
+      kerahatMinutes: 45,
+      prayerAlerts: {
+        imsak: { at: true, before: 0 },
+        gunes: { at: false, before: 0 },
+        ogle: { at: true, before: 10 },
+        ikindi: { at: true, before: 0 },
+        aksam: { at: true, before: 0 },
+        yatsi: { at: true, before: 0 },
+      },
+    });
+
+    if (mut.kind === 'badHorizonLow') inputs.horizonDays = 6;
+    else if (mut.kind === 'badHorizonHigh') inputs.horizonDays = 31;
+    else if (mut.kind === 'badHorizonFloat') inputs.horizonDays = 7.5;
+    else if (mut.kind === 'missingRow') inputs.rows.pop();
+    else if (mut.kind === 'extraRow') inputs.rows.push({ ...inputs.rows[inputs.rows.length - 1] });
+    else if (mut.kind === 'wrongDateStr') inputs.rows[mut.badRowIdx].dateStr = '2020-01-01';
+    else if (mut.kind === 'wrongDayNum') inputs.rows[mut.badRowIdx].day = 99;
+    else if (mut.kind === 'badPrayerTime') inputs.rows[mut.badRowIdx][mut.badPrayerKey] = mut.badTime;
+    else if (mut.kind === 'invalidStartDate') inputs.start = new Date(NaN);
+    else if (mut.kind === 'nanPrayerDate') inputs.prayerDate = () => new Date(NaN);
+
+    assert.equal(buildAlarmPlan(inputs), null, `mutation ${mut.kind} must return null`);
+  }),
+);
+
+
+test('evaluateScheduleHealth treats explicit null exact permission as missing and reports exact_off when scheduleInfo.exact is false', () => {
+  const nowMs = BASE_NOW_MS;
+  const info = { lastT: nowMs + 10 * DAY_MS, count: 30, exact: false };
+  const perm = { notif: true, chan: true, exact: null };
+  const res = evaluateScheduleHealth(info, perm, nowMs);
+  assert.ok(res, 'exact null + scheduleInfo.exact=false must not be treated as healthy');
+  assert.equal(res.code, 'exact_off');
+  assert.equal(res.action, 'open_exact');
+});
