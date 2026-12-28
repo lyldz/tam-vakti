@@ -65,8 +65,9 @@ Katı SemVer `MAJOR.MINOR.PATCH`. **Sürüm numarasını kullanıcıya sorma; de
 - Android 16 Canlı Güncelleme (HyperOS adası) kullanıcı isteğiyle Fasıla'daki yapıyla geri eklendi (`LiveUpdate.kt`; v2.7.2 denemesi v2.7.4'te kaldırılmıştı). API 36+ sabit bildirim `ProgressStyle` kullanır, özel `RemoteViews` yalnızca eski sürümlerde ve yedek olarak kalır (canlı bildirim özel görünüm kabul etmez). Telefonda denenmedi.
 - Güvenlik: WebView dosya erişimi kapalı, dış bağlantılar tarayıcıda açılır, APK indirme yalnızca GitHub'dan (`docs/GUVENLIK.md`).
 
-## Durum (güncel: 2026-12-26)
-- Son GitHub Release: [v2.17.0 İşrak](https://github.com/lyldz/tam-vakti/releases/tag/v2.17.0) (`versionCode`: 25400, yayın commit'i `1bc6e1f`). Telefonda denenmedi (koordinat göçü, saat dilimi/alarm tutarlılığı, erişilebilirlik, yedek, Geri al, önizleme, yazı boyutu/hareket azaltma/AMOLED, alt çubuk).
+## Durum (güncel: 2026-12-28)
+- Son GitHub Release: [v2.18.2 Dahve](https://github.com/lyldz/tam-vakti/releases/tag/v2.18.2) (`versionCode`: 25700, yayın commit'i `d864db5`). Canlı bildirim (HyperOS adası) telefonda denenmedi.
+- v2.17.0'daki koordinat göçü, saat dilimi/alarm tutarlılığı, erişilebilirlik, yedek, Geri al, önizleme, yazı boyutu/hareket azaltma/AMOLED ve alt çubuk da telefonda denenmedi olarak kayıtlı.
 - Cihaz testi listesi (performans başlangıç ölçümü dahil): `docs/CIHAZ-TESTI.md`.
 - R8 ve kaynak küçültme ölçüldü, kapalı; etkinleştirmek için cihaz doğrulaması gerekiyor. [Ölçüm ve test raporu](docs/raporlar/alarm-plani-ve-apk-boyutu.md).
 - Açık kalanlar: CSP'de `unsafe-inline`; alarm planı en çok 30 gün sürer (uygulama açılmazsa biter, iki gün önce uyarır).
