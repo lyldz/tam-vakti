@@ -81,7 +81,7 @@ Paket adı: `com.tamvakti.app`
 
 - Her vakit için ayrı "vakit girince" ve "vakitten önce" uyarısı
 - Telefonun bildirim sesi ya da uygulamayla gelen 10 özgün sentez ton (uygulamada ezan kaydı yoktur)
-- Sabit bildirimde canlı sayaç
+- Sabit bildirimde canlı sayaç (Android 16+ cihazlarda canlı bildirim / HyperOS adası)
 - İsteğe bağlı tam ekran vakit bildirimi
 - Vakitte telefonu titreşime alıp sonra eski haline döndürme; Cuma için ayrı süre
 - Yeniden başlatma, güncelleme ve saat değişikliğinden sonra alarmların yeniden kurulması

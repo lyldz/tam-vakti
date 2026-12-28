@@ -62,7 +62,7 @@ Katı SemVer `MAJOR.MINOR.PATCH`. **Sürüm numarasını kullanıcıya sorma; de
 - Uygulamada "ezan" adlı ses yok. Diyanet/TRT kaydı ve sentetik ezan kullanılmaz. "Diyanet onaylı" denmez. Gerçek ezan/tekbir klibi ancak lisansı kesinse (`docs/EZAN-SESI-ARASTIRMA.md`).
 - Reklam yok. Gelir modeli: temel özellikler ücretsiz, isteğe bağlı tek seferlik "Destekçi" (`docs/GELIR-MODELI.md`).
 - Açık tema yok; yeni arayüz Arctic koyu temaya uymalı.
-- Android 16 Canlı Güncelleme v2.7.2'de denendi, Xiaomi'de başarısız oldu, v2.7.4'te kaldırıldı. İstenmedikçe önerme.
+- Android 16 Canlı Güncelleme (HyperOS adası) kullanıcı isteğiyle Fasıla'daki yapıyla geri eklendi (`LiveUpdate.kt`; v2.7.2 denemesi v2.7.4'te kaldırılmıştı). API 36+ sabit bildirim `ProgressStyle` kullanır, özel `RemoteViews` yalnızca eski sürümlerde ve yedek olarak kalır (canlı bildirim özel görünüm kabul etmez). Telefonda denenmedi.
 - Güvenlik: WebView dosya erişimi kapalı, dış bağlantılar tarayıcıda açılır, APK indirme yalnızca GitHub'dan (`docs/GUVENLIK.md`).
 
 ## Durum (güncel: 2026-12-26)

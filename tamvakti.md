@@ -8,6 +8,10 @@ Bu dosya, Tam Vakti uygulamasının **canlı hafıza ve takip dosyasıdır**: ya
 
 ---
 
+## 28 Aralık 2026 — Canlı bildirim (HyperOS adası)
+
+Sabit bildirim Android 16+ cihazlarda Fasıla'daki yapıyı kullanır: `Notification.ProgressStyle` + `android.requestPromotedOngoing` + `POST_PROMOTED_NOTIFICATIONS`. Hap, sıradaki vakte geri sayan chronometer ile beslenir. v2.7.2 denemesindeki dolu görünen çubuk `styledByProgress(true)` ile giderildi. Eski sürümlerde özel görünüm değişmedi. Telefonda denenmedi.
+
 ## 26 Aralık 2026 — Yapı ve bakım
 
 [PR #16](https://github.com/lyldz/tam-vakti/pull/16) alarm planı üretimini `alarm-plan.js` dosyasına aldı. Eksik ve bozuk aylık veri köprüye ulaşmaz. Kıble ve imsakiye hataları günlük vakitleri ve geri sayımı durdurmaz. Native gruplama, kayan pencere ve otomatik titreşim süresi CI birim testleriyle kapsanır.
