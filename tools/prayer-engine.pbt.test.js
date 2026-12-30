@@ -1,6 +1,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const test = require('node:test');
 const vm = require('node:vm');
 const { gen, property } = require('@anomaly/tear/pbt');
 const { propTest } = require('@anomaly/tear/pbt/node');
@@ -110,18 +111,79 @@ propTest(
       );
     }
 
-    // Near solar meridian at non-polar latitudes, formatted HH:MM minutes must also stay strictly increasing
+    // Near solar meridian at non-polar latitudes, formatted HH:MM must match the continuous local
+    // timeline. A prayer can legitimately wrap across midnight there (e.g. Diyanet imsak=23:59
+    // on the previous day at 49°N in early July), so wall-clock HH:MM is only compared within
+    // the same calendar day.
     if (spec.tzDelta === 0 && Math.abs(spec.lat) <= 55) {
+      const dayStart = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate());
+      const localMins = PRAYER_KEYS.map((k) => Math.round((ref[k] - dayStart) / 60000) + tz * 60);
       const mins = PRAYER_KEYS.map((k) => toMin(times[k]));
-      for (let i = 1; i < mins.length; i++) {
-        assert.ok(
-          mins[i] > mins[i - 1],
-          `formatted HH:MM must stay ordered near meridian (${PRAYER_KEYS[i - 1]}=${times[PRAYER_KEYS[i - 1]]} < ${PRAYER_KEYS[i]}=${times[PRAYER_KEYS[i]]})`,
+      for (let i = 0; i < PRAYER_KEYS.length; i++) {
+        const expected = ((localMins[i] % 1440) + 1440) % 1440;
+        assert.equal(
+          mins[i],
+          expected,
+          `formatted ${PRAYER_KEYS[i]}=${times[PRAYER_KEYS[i]]} must match local reference minute ${expected} for ${spec.method} lat=${spec.lat} lon=${spec.lon} date=${times.date}`,
         );
+        if (i > 0) {
+          assert.ok(
+            localMins[i] > localMins[i - 1],
+            `local minutes must stay ordered near meridian (${PRAYER_KEYS[i - 1]}=${localMins[i - 1]} < ${PRAYER_KEYS[i]}=${localMins[i]})`,
+          );
+          if (Math.floor(localMins[i - 1] / 1440) === Math.floor(localMins[i] / 1440)) {
+            assert.ok(
+              mins[i] > mins[i - 1],
+              `formatted HH:MM must stay ordered near meridian within the same day (${PRAYER_KEYS[i - 1]}=${times[PRAYER_KEYS[i - 1]]} < ${PRAYER_KEYS[i]}=${times[PRAYER_KEYS[i]]})`,
+            );
+          }
+        }
       }
     }
-  }),
+  }).example([{ method: 'diyanet', lat: 49, lon: 3, dayOfYear: 183, tzDelta: 0 }]),
 );
+
+// Regression for lyldz/tam-vakti#27: at 49°N on 2026-07-03 with a UTC (solar-meridian)
+// timezone, Diyanet imsak is genuinely 23:59 on the previous UTC day and precedes gunes=03:46
+// on the continuous timeline even though its HH:MM string is numerically larger.
+test('#27: pre-midnight Diyanet imsak stays ordered on the continuous timeline while HH:MM wraps', () => {
+  const engine = new PrayerEngine();
+  engine.setMethod('diyanet');
+  const date = new Date(2026, 0, 1 + 183, 12, 0, 0);
+  const lat = 49;
+  const lon = 3;
+  const tz = 0; // Math.round(lon / 15) + tzDelta(0)
+  const times = engine.calculateTimesOffline(date, lat, lon, tz);
+  assert.equal(times.date, '2026-07-03');
+  assert.equal(times.imsak, '23:59');
+  assert.equal(times.gunes, '03:46');
+  assert.equal(times.ogle, '11:58');
+  assert.equal(times.ikindi, '16:14');
+  assert.equal(times.aksam, '20:02');
+  assert.equal(times.yatsi, '22:58');
+
+  const ref = engine.referenceInstants(date, lat, lon);
+  assert.equal(new Date(ref.imsak).toISOString(), '2026-07-02T23:59:00.000Z');
+  assert.equal(new Date(ref.gunes).toISOString(), '2026-07-03T03:46:00.000Z');
+  for (let i = 1; i < PRAYER_KEYS.length; i++) {
+    const prev = PRAYER_KEYS[i - 1];
+    const k = PRAYER_KEYS[i];
+    assert.ok(
+      ref[k] > ref[prev],
+      `referenceInstants must stay strictly increasing (${prev}=${ref[prev]} < ${k}=${ref[k]})`,
+    );
+  }
+
+  const deviceTimes = engine.calculateTimesOffline(date, lat, lon);
+  assert.ok(hasValidPrayerTimes(deviceTimes), 'device-timezone offline times must be valid HH:MM');
+  for (const key of PRAYER_KEYS) {
+    assert.equal(
+      engine.instantOf(date, key, deviceTimes[key], lat, lon).getTime(),
+      ref[key],
+      `instantOf(${key}) must recover the reference instant`,
+    );
+  }
+});
 
 const IANA_ZONES = [
   'UTC',
