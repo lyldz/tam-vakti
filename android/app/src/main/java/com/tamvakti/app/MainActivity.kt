@@ -32,6 +32,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
+import androidx.core.content.pm.PackageInfoCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -67,6 +68,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
     private val page = PageQueue { webView.evaluateJavascript(it, null) }
     @Volatile private var isApkDownloading = false
     @Volatile private var downloadedApkUrl: String? = null
+    private val updateCacheLock = Any()
     private val syncExecutor = java.util.concurrent.Executors.newSingleThreadExecutor()
 
     private val createBackupLauncher = registerForActivityResult(
@@ -165,6 +167,8 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         pendingExportJson = savedInstanceState?.getString(STATE_PENDING_EXPORT)
 
         Notifs.createChannels(this)
+        // Güncelleyicinin önbellekte bıraktığı eski/bozuk APK ve yarım indirmeleri arka planda temizle
+        scheduleUpdateCacheCleanup()
 
         webView = WebView(this)
 
@@ -1065,11 +1069,19 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
     }
 
     fun startApkDownload(downloadUrl: String) {
-        if (isApkDownloading) return
-
-        val updateDir = File(cacheDir, "updates")
-        val cachedApk = File(updateDir, "TamVakti-update.apk")
-        if (downloadUrl == downloadedApkUrl && cachedApk.exists() && cachedApk.length() > 0L) {
+        val updateDir = File(cacheDir, UpdateCacheCleanup.UPDATE_DIR_NAME)
+        val cachedApk = File(updateDir, UpdateCacheCleanup.CACHED_APK_NAME)
+        val reuseCached = synchronized(updateCacheLock) {
+            if (isApkDownloading) return
+            if (downloadUrl == downloadedApkUrl && cachedApk.exists() && cachedApk.length() > 0L) {
+                true
+            } else {
+                isApkDownloading = true
+                downloadedApkUrl = null
+                false
+            }
+        }
+        if (reuseCached) {
             runOnUiThread {
                 if (!isFinishing && !isDestroyed && ::webView.isInitialized) {
                     webView.evaluateJavascript("window.app && window.app.onUpdateDownloadProgress(100, 'Kuruluma hazır!');", null)
@@ -1079,8 +1091,6 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
             return
         }
 
-        isApkDownloading = true
-        downloadedApkUrl = null
         val evalJs: (String) -> Unit = { script ->
             runOnUiThread {
                 if (!isFinishing && !isDestroyed && ::webView.isInitialized) {
@@ -1090,7 +1100,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         }
         thread {
             var connection: HttpURLConnection? = null
-            val tmpFile = File(updateDir, "TamVakti-partial.apk")
+            val tmpFile = File(updateDir, UpdateCacheCleanup.PARTIAL_APK_NAME)
             try {
                 if (!updateDir.isDirectory && !updateDir.mkdirs()) throw IOException("Güncelleme klasörü açılamadı")
                 evalJs("window.app && window.app.onUpdateDownloadProgress(0, 'İndirme başlatılıyor...');")
@@ -1198,6 +1208,40 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
                 isApkDownloading = false
             }
         }
+    }
+
+    /** Uygulama açılışında eski/geçersiz güncelleme önbelleğini ana thread'i bloklamadan temizler. */
+    private fun scheduleUpdateCacheCleanup() {
+        val cacheRoot = cacheDir
+        val installedVersionCode = BuildConfig.VERSION_CODE.toLong()
+        val pm = packageManager
+        val expectedPackage = packageName
+        try {
+            syncExecutor.execute {
+                synchronized(updateCacheLock) {
+                    try {
+                        UpdateCacheCleanup.cleanup(
+                            cacheDir = cacheRoot,
+                            installedVersionCode = installedVersionCode,
+                            isDownloading = isApkDownloading,
+                            readVersionCode = { file ->
+                                try {
+                                    @Suppress("DEPRECATION")
+                                    val info = pm.getPackageArchiveInfo(file.absolutePath, 0)
+                                    if (info == null || info.packageName != expectedPackage) {
+                                        null
+                                    } else {
+                                        PackageInfoCompat.getLongVersionCode(info)
+                                    }
+                                } catch (_: Exception) {
+                                    null
+                                }
+                            }
+                        )
+                    } catch (_: Exception) {}
+                }
+            }
+        } catch (_: Exception) {}
     }
 
     private fun promptInstallApk(apkFile: File) {
